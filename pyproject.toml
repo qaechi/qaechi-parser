@@ -23,13 +23,17 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Topic :: Text Processing",
 ]
+# The engine needs only pydantic. The HTTP service, loaders and LLM route are extras,
+# so `pip install qaechi-parser` stays light for library use.
 dependencies = [
-  "fastapi>=0.110,<1",
-  "uvicorn[standard]>=0.29,<1",
   "pydantic>=2.6,<3",
 ]
 
 [project.optional-dependencies]
+server = [
+  "fastapi>=0.110,<1",
+  "uvicorn[standard]>=0.29,<1",
+]
 parse = [
   "httpx>=0.27,<1",
   "openpyxl>=3.1,<4",
@@ -42,8 +46,9 @@ llm = [
   "langchain-text-splitters>=1.0,<2",
   "langgraph>=1.0,<2",
 ]
-all = ["qaechi-parser[parse,llm]"]
+all = ["qaechi-parser[parse,llm,server]"]
 dev = [
+  "qaechi-parser[server]",
   "pytest>=8,<10",
   "httpx>=0.27,<1",
   "openpyxl>=3.1,<4",

@@ -45,6 +45,7 @@ description: Install qaechi-parser and parse your first document from the CLI, P
 === "HTTP API"
 
     ```bash
+    pip install "qaechi-parser[parse,server] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
     qaechi-parser serve   # 127.0.0.1:3100
     curl -X POST http://127.0.0.1:3100/jobs \
       -H "X-Internal-Token: $QAECHI_INTERNAL_TOKEN" -H "Content-Type: application/json" \

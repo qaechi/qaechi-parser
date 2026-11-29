@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/brand/qaechi-social-preview-2560x1280.png" alt="qaechi: evidence-first document extraction. Each value comes back with its quote and page." width="100%">
+<img src="https://raw.githubusercontent.com/qaechi/qaechi-parser/main/docs/assets/brand/qaechi-social-preview-2560x1280.png" alt="qaechi: evidence-first document extraction. Each value comes back with its quote and page." width="100%">
 
 # qaechi-parser
 
@@ -9,11 +9,11 @@ Every value comes back with the exact quote and page it was read from.
 
 [![CI](https://github.com/qaechi/qaechi-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/qaechi/qaechi-parser/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/qaechi/qaechi-parser?sort=semver)](https://github.com/qaechi/qaechi-parser/releases)
-[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/qaechi/qaechi-parser/blob/main/pyproject.toml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-green)](https://github.com/qaechi/qaechi-parser/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/docs-qaechi--foundation.github.io-ffd84d?labelColor=101418)](https://qaechi.github.io/qaechi-parser/)
 
-[Quickstart](#quickstart) | [How it works](#how-it-works) | [Parsing rules](#parsing-rules) | [Benchmarks](#benchmarks) | [Plugins](#write-a-parser-plugin) | [API](#http-api) | [Config](#configuration) | [Contact](#contact) | [Maintainer](#maintainer) | [한국어](README.ko.md)
+[Quickstart](#quickstart) | [How it works](#how-it-works) | [Parsing rules](#parsing-rules) | [Benchmarks](#benchmarks) | [Plugins](#write-a-parser-plugin) | [API](#http-api) | [Config](#configuration) | [Contact](#contact) | [Maintainer](#maintainer) | [한국어](https://github.com/qaechi/qaechi-parser/blob/main/README.ko.md)
 
 </div>
 
@@ -179,8 +179,8 @@ What these rules buy you, measured on a seeded synthetic corpus (20 decks, 20 wo
 - **qaechi-parser 1.2**: the rules described above.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/benchmark-dark.png">
-  <img alt="Benchmark chart: qaechi-parser 1.2 recovers 100% of PPTX text (naive 11%, 1.1 70%), reaches 100% of XLSX values (naive 34%), keeps 100% of tables whole (naive 22%), keeps 100% of chunks within budget (1.1 0%), matches 100% of genuine quotes (1.1 75%) and flags 100% of invented quotes (naive 0%), while sending 78% less XLSX text than 1.1." src="docs/assets/benchmark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/qaechi/qaechi-parser/main/docs/assets/benchmark-dark.png">
+  <img alt="Benchmark chart: qaechi-parser 1.2 recovers 100% of PPTX text (naive 11%, 1.1 70%), reaches 100% of XLSX values (naive 34%), keeps 100% of tables whole (naive 22%), keeps 100% of chunks within budget (1.1 0%), matches 100% of genuine quotes (1.1 75%) and flags 100% of invented quotes (naive 0%), while sending 78% less XLSX text than 1.1." src="https://raw.githubusercontent.com/qaechi/qaechi-parser/main/docs/assets/benchmark.png">
 </picture>
 
 | Metric | Naive | v1.1 | **v1.2** |
@@ -231,11 +231,12 @@ Load it with `QAECHI_PLUGINS=my_package.acme`, or ship it as a package with an e
 acme = "my_package.acme"
 ```
 
-See [`examples/key_value_parser.py`](examples/key_value_parser.py) for a runnable one.
+See [`examples/key_value_parser.py`](https://github.com/qaechi/qaechi-parser/blob/main/examples/key_value_parser.py) for a runnable one.
 
 ## HTTP API
 
 ```bash
+pip install "qaechi-parser[parse,server] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
 cp .env.example .env            # sets QAECHI_INTERNAL_TOKEN and QAECHI_SOURCE_DIR
 qaechi-parser serve                # 127.0.0.1:3100
 ```
@@ -255,7 +256,7 @@ curl -X POST http://127.0.0.1:3100/jobs \
   -d '{"documentId":"doc-1","source":"ledger.csv","docType":"ledger"}'
 ```
 
-JSON is camelCase. Full contract: [`docs/api.md`](docs/api.md).
+JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaechi-parser/blob/main/docs/api.md).
 
 ## Configuration
 
@@ -270,16 +271,17 @@ JSON is camelCase. Full contract: [`docs/api.md`](docs/api.md).
 | `QAECHI_PLUGINS` | | comma-separated modules to import |
 | `QAECHI_PDF_PASSWORD` | | for encrypted PDFs |
 
-All variables: [`.env.example`](.env.example).
+All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/main/.env.example).
 
 ## Install options
 
 | Extra | Adds |
 |---|---|
-| *(none)* | service, CSV/TXT, stub mode |
+| *(none)* | the library: CSV/TXT, parser plugins, stub mode |
+| `server` | the HTTP service (`qaechi-parser serve`): FastAPI, Uvicorn |
 | `parse` | PDF, PPTX, XLSX, HTTP sources |
 | `llm` | LLM extraction, grading, LangGraph |
-| `all` | both |
+| `all` | `parse`, `llm` and `server` |
 
 Docker: `docker build -t qaechi-parser . && docker run -p 127.0.0.1:3100:3100 --env-file .env qaechi-parser`
 
@@ -294,15 +296,15 @@ Ideas and votes are welcome in [Discussions](https://github.com/qaechi/qaechi-pa
 
 ## Contributing
 
-Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; commits follow
+Issues and PRs are welcome. Read [CONTRIBUTING.md](https://github.com/qaechi/qaechi-parser/blob/main/CONTRIBUTING.md) first; commits follow
 [Conventional Commits](https://www.conventionalcommits.org/) so releases are automatic.
-Security reports go through [SECURITY.md](SECURITY.md), not public issues.
+Security reports go through [SECURITY.md](https://github.com/qaechi/qaechi-parser/blob/main/SECURITY.md), not public issues.
 
 ## Contact
 
 Questions, ideas and use-case reports: [GitHub Discussions](https://github.com/qaechi/qaechi-parser/discussions)
 or email [ddaeyongee@gmail.com](mailto:ddaeyongee@gmail.com).
-Bugs go to [Issues](https://github.com/qaechi/qaechi-parser/issues); security reports follow [SECURITY.md](SECURITY.md).
+Bugs go to [Issues](https://github.com/qaechi/qaechi-parser/issues); security reports follow [SECURITY.md](https://github.com/qaechi/qaechi-parser/blob/main/SECURITY.md).
 
 ## Maintainer
 
@@ -327,4 +329,4 @@ This background shapes Qaechi's next modules: batch processing and event streami
 
 ## License
 
-[Apache-2.0](LICENSE) © 2026 Taeyong Kang
+[Apache-2.0](https://github.com/qaechi/qaechi-parser/blob/main/LICENSE) © 2026 Taeyong Kang

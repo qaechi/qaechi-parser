@@ -60,6 +60,7 @@ hide: [navigation, toc, path]
 === "HTTP"
 
     ```bash
+    pip install "qaechi-parser[parse,server] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
     QAECHI_INTERNAL_TOKEN=dev QAECHI_SOURCE_DIR=./docs qaechi-parser serve
     curl -X POST localhost:3100/jobs -H "X-Internal-Token: dev" -H "Content-Type: application/json"          -d '{"documentId":"l-1","source":"ledger.csv","docType":"ledger","lines":true}'
     ```
