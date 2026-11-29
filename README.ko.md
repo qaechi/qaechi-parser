@@ -133,6 +133,24 @@ NBSP), 따옴표·대시 모양, 로더가 붙인 마크다운(`|`, `**`, `__`, 
 또는 이메일 [ddaeyongee@gmail.com](mailto:ddaeyongee@gmail.com) 으로 보내 주세요.
 버그는 [Issues](https://github.com/qaechi/qaechi-parser/issues), 보안 문제는 [SECURITY.md](SECURITY.md) 를 따라 주세요.
 
+## 메인테이너
+
+**강태용 (Taeyong Kang)** ([@ddaeyongee](https://github.com/ddaeyongee)), 대한민국 서울
+
+**LG CNS** Application Architect (2021년~현재), **CNTSOFT** 창업자 (2026년~현재), 이전 **POSCO DX**.
+11년 이상 엔터프라이즈 애플리케이션을 설계해 왔고, MSA 설계와 실시간 대용량 이벤트 스트리밍을 주로 다룹니다.
+
+- **MSA 설계:** Amazon EKS 위 마이크로서비스 약 200개, 동시 사용자 약 5만 명 규모 플랫폼의 애플리케이션 아키텍트.
+  재사용 가능한 MSA 애플리케이션 표준을 은행, 보험, 공공 프로그램에 적용.
+- **이벤트 스트리밍:** Apache Kafka, Amazon MSK 기반 Transactional Outbox와 CDC로 메시지 유실과 중복 없는
+  비동기 메시징 설계. 오픈소스 Eventuate CDC에 원저자와 함께 병렬 처리(swimlane dispatcher)를 설계하고 구현해
+  운영 TPS 목표 달성.
+- **텔레메트리와 관측성:** Kafka 기반 로그 파이프라인(Amazon MSK + ELK), CloudWatch, Prometheus와 Grafana,
+  VictoriaMetrics와 Grafana Alloy.
+- **AI 문서 파이프라인:** LangGraph 기반 RAG와 LLM 구조화 출력. 이 프로젝트의 출발점입니다.
+
+이 경험이 Qaechi의 다음 모듈인 대량 문서 배치 처리와 이벤트 스트리밍의 바탕이 됩니다.
+
 ## 라이선스
 
 [Apache-2.0](LICENSE) © 2026 Taeyong Kang

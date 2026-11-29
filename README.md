@@ -13,7 +13,7 @@ Every value comes back with the exact quote and page it was read from.
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-qaechi--foundation.github.io-ffd84d?labelColor=101418)](https://qaechi.github.io/qaechi-parser/)
 
-[Quickstart](#quickstart) | [How it works](#how-it-works) | [Parsing rules](#parsing-rules) | [Benchmarks](#benchmarks) | [Plugins](#write-a-parser-plugin) | [API](#http-api) | [Config](#configuration) | [Contact](#contact) | [한국어](README.ko.md)
+[Quickstart](#quickstart) | [How it works](#how-it-works) | [Parsing rules](#parsing-rules) | [Benchmarks](#benchmarks) | [Plugins](#write-a-parser-plugin) | [API](#http-api) | [Config](#configuration) | [Contact](#contact) | [Maintainer](#maintainer) | [한국어](README.ko.md)
 
 </div>
 
@@ -303,6 +303,27 @@ Security reports go through [SECURITY.md](SECURITY.md), not public issues.
 Questions, ideas and use-case reports: [GitHub Discussions](https://github.com/qaechi/qaechi-parser/discussions)
 or email [ddaeyongee@gmail.com](mailto:ddaeyongee@gmail.com).
 Bugs go to [Issues](https://github.com/qaechi/qaechi-parser/issues); security reports follow [SECURITY.md](SECURITY.md).
+
+## Maintainer
+
+**Taeyong Kang** ([@ddaeyongee](https://github.com/ddaeyongee)), Seoul, South Korea
+
+Application Architect at **LG CNS** (2021 to present) and Founder of **CNTSOFT** (2026 to present),
+previously at **POSCO DX**. 11+ years designing enterprise applications, focused on microservice
+architecture and real-time, high-volume event streaming.
+
+- **Microservice architecture:** application architect for a platform of about 200 microservices on
+  Amazon EKS serving about 50,000 concurrent users; reusable MSA application standards adopted
+  across banking, insurance and public-sector programs.
+- **Event streaming:** Apache Kafka and Amazon MSK with the transactional outbox pattern and change
+  data capture, with no message loss or duplication. Designed and built parallel processing
+  (a swimlane dispatcher) in the open-source Eventuate CDC framework together with its original
+  author, to meet production TPS targets.
+- **Telemetry and observability:** Kafka-based log pipelines (Amazon MSK + ELK), CloudWatch,
+  Prometheus and Grafana, VictoriaMetrics and Grafana Alloy.
+- **AI document pipelines:** RAG and LLM structured output with LangGraph, the groundwork for this project.
+
+This background shapes Qaechi's next modules: batch processing and event streaming for documents at scale.
 
 ## License
 

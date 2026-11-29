@@ -142,6 +142,9 @@ extra:
 extra_css:
   - stylesheets/extra.css
 
+extra_javascript:
+  - javascripts/evidence.js
+
 not_in_nav: |
   /overrides/**
 
