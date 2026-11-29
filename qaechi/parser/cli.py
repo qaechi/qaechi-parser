@@ -23,7 +23,13 @@ def _field(text: str) -> dict[str, str]:
 
 
 def _serve(args: argparse.Namespace) -> int:
-    import uvicorn
+    try:
+        import fastapi  # noqa: F401
+        import uvicorn
+    except ImportError:
+        print("The HTTP service needs the server extra: pip install 'qaechi-parser[server]'",
+              file=sys.stderr)
+        return 2
 
     uvicorn.run("qaechi.parser.api:app", host=args.host, port=args.port, reload=args.reload)
     return 0

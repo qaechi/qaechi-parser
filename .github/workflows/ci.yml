@@ -68,7 +68,21 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install build && python -m build
+      - run: pip install build twine && python -m build
+      - name: Check the package renders and installs cleanly
+        run: twine check --strict dist/*
+      # qaechi.* is a namespace shared by several distributions (qaechi-parser, qaechi-client, ...).
+      # A qaechi/__init__.py in any of them breaks the others' imports.
+      - name: Namespace guard
+        run: |
+          python - <<'EOF'
+          import glob, sys, zipfile
+          for whl in glob.glob("dist/*.whl"):
+              names = zipfile.ZipFile(whl).namelist()
+              if "qaechi/__init__.py" in names:
+                  sys.exit(f"{whl}: qaechi/__init__.py must not be shipped (namespace package)")
+          print("namespace OK")
+          EOF
       - uses: actions/upload-artifact@v7
         with:
           name: dist

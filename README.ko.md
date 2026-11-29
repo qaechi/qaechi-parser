@@ -45,6 +45,7 @@ qaechi-parser parse contract.pdf --doc-type contract \
 서버로 띄울 때:
 
 ```bash
+pip install "qaechi-parser[parse,server] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
 cp .env.example .env
 qaechi-parser serve        # 127.0.0.1:3100
 ```
