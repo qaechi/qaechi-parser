@@ -1235,6 +1235,45 @@ Put an OCR step in front.</p>
 
 
 
+  <h2 id="__comments">Comments</h2>
+  <script src="https://giscus.app/client.js"
+          data-repo="qaechi/qaechi-parser"
+          data-repo-id="R_kgDOWAUF_w"
+          data-category="Q&A"
+          data-category-id="DIC_kwDOWAUF_84DMPmk"
+          data-mapping="specific"
+          data-term="community/faq/"
+          data-strict="1"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="en"
+          data-loading="lazy"
+          crossorigin="anonymous" async></script>
+  <script>
+    // Follow Material's light/dark toggle, not only the OS setting.
+    var palette = __md_get("__palette");
+    function qaechiGiscusTheme(scheme) {
+      var frame = document.querySelector(".giscus-frame");
+      if (!frame) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: scheme === "slate" ? "dark" : "light" } } },
+        "https://giscus.app");
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("input[name=__palette]").forEach(function (input) {
+        input.addEventListener("change", function () {
+          qaechiGiscusTheme(document.body.getAttribute("data-md-color-scheme"));
+        });
+      });
+    });
+    window.addEventListener("message", function (e) {
+      if (e.origin === "https://giscus.app" && palette && palette.color)
+        qaechiGiscusTheme(palette.color.scheme);
+    }, { once: true });
+  </script>
+
                 
               </article>
             </div>
@@ -1354,6 +1393,8 @@ Put an OCR step in front.</p>
     
     
       <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/evidence.js"></script>
       
     
   </body>

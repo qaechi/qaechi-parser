@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to declare qaechi-parser as a dependency and call it from Python, Node.js, TypeScript and Java applications, with runnable samples in qaechi-examples.">
+        <meta name="description" content="How to declare qaechi-parser as a dependency and call it from Python, Node.js, TypeScript and Java applications, read its evidence JSON, handle errors and run it in production.">
       
       
         <meta name="author" content="Taeyong Kang">
@@ -79,14 +79,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="qaechi-parser">
   <meta property="og:title" content="Use from your app - qaechi-parser">
-  <meta property="og:description" content="How to declare qaechi-parser as a dependency and call it from Python, Node.js, TypeScript and Java applications, with runnable samples in qaechi-examples.">
+  <meta property="og:description" content="How to declare qaechi-parser as a dependency and call it from Python, Node.js, TypeScript and Java applications, read its evidence JSON, handle errors and run it in production.">
   <meta property="og:url" content="https://qaechi.github.io/qaechi-parser/latest/use-from-your-app/">
   <meta property="og:image" content="https://qaechi.github.io/qaechi-parser/latestassets/brand/qaechi-social-preview-1280x640.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Use from your app - qaechi-parser">
-  <meta name="twitter:description" content="How to declare qaechi-parser as a dependency and call it from Python, Node.js, TypeScript and Java applications, with runnable samples in qaechi-examples.">
+  <meta name="twitter:description" content="How to declare qaechi-parser as a dependency and call it from Python, Node.js, TypeScript and Java applications, read its evidence JSON, handle errors and run it in production.">
   <meta name="twitter:image" content="https://qaechi.github.io/qaechi-parser/latestassets/brand/qaechi-social-preview-1280x640.png">
   <meta name="theme-color" content="#101418">
 
@@ -698,6 +698,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#pick-a-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pick a way
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#declare-the-dependency" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -713,6 +724,28 @@
     <span class="md-ellipsis">
       
         Call it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read the result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When something goes wrong
       
     </span>
   </a>
@@ -1212,6 +1245,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#pick-a-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pick a way
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#declare-the-dependency" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1227,6 +1271,28 @@
     <span class="md-ellipsis">
       
         Call it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read the result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When something goes wrong
       
     </span>
   </a>
@@ -1313,8 +1379,29 @@
 <p>qaechi-parser is a Python engine. <strong>Python apps import it. Apps in other languages run it as a
 service and call its HTTP API.</strong> Both return the same JSON: every value with its <code>quote</code> and
 <code>page</code>.</p>
-<p>Runnable, tested samples for each language live in
-<strong><a href="https://github.com/qaechi/qaechi-examples">qaechi/qaechi-examples</a></strong>.</p>
+<p>Runnable samples for every language live in
+<strong><a href="https://github.com/qaechi/qaechi-examples">qaechi/qaechi-examples</a></strong>, and CI runs each of them
+against a real qaechi-parser on every change.</p>
+<h2 id="pick-a-way">Pick a way<a class="headerlink" href="#pick-a-way" title="Permanent link">&para;</a></h2>
+<div class="grid cards">
+<ul>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.14 7.5A2.86 2.86 0 0 1 22 10.36v3.78A2.86 2.86 0 0 1 19.14 17H12c0 .39.32.96.71.96H17v1.68a2.86 2.86 0 0 1-2.86 2.86H9.86A2.86 2.86 0 0 1 7 19.64v-3.75a2.85 2.85 0 0 1 2.86-2.85h5.25a2.85 2.85 0 0 0 2.85-2.86V7.5zm-4.28 11.79c-.4 0-.72.3-.72.89s.32.71.72.71a.71.71 0 0 0 .71-.71c0-.59-.32-.89-.71-.89m-10-1.79A2.86 2.86 0 0 1 2 14.64v-3.78A2.86 2.86 0 0 1 4.86 8H12c0-.39-.32-.96-.71-.96H7V5.36A2.86 2.86 0 0 1 9.86 2.5h4.28A2.86 2.86 0 0 1 17 5.36v3.75a2.85 2.85 0 0 1-2.86 2.85H8.89a2.85 2.85 0 0 0-2.85 2.86v2.68zM9.14 5.71c.4 0 .72-.3.72-.89s-.32-.71-.72-.71c-.39 0-.71.12-.71.71s.32.89.71.89"/></svg></span> <strong>Library, in your process</strong></p>
+<hr />
+<p><code>import qaechi.parser</code> and call <code>parse()</code>. No server, no token, no network hop.</p>
+<p><strong>Use when</strong> your app is Python: scripts, notebooks, FastAPI or Django back ends, batch jobs.</p>
+<p><a href="https://github.com/qaechi/qaechi-examples/tree/main/parser/python-library"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Python samples</a></p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 19h1a1 1 0 0 1 1 1h7v2h-7a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1H2v-2h7a1 1 0 0 1 1-1h1v-2H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7zM4 3h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1m5 4h1V5H9zm0 8h1v-2H9zM5 5v2h2V5zm0 8v2h2v-2z"/></svg></span> <strong>Service, over HTTP</strong></p>
+<hr />
+<p>Run qaechi-parser next to your app and call <code>POST /jobs</code>. Jobs run in the background.</p>
+<p><strong>Use when</strong> your app is Node.js, TypeScript, Java or anything else, when documents are large,
+or when several apps share one parser.</p>
+<p><a href="https://github.com/qaechi/qaechi-examples#pick-a-sample"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> HTTP samples</a></p>
+</li>
+</ul>
+</div>
 <h2 id="declare-the-dependency">Declare the dependency<a class="headerlink" href="#declare-the-dependency" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">Node.js / TypeScript</label><label for="__tabbed_1_3">Java</label></div>
 <div class="tabbed-content">
@@ -1359,7 +1446,7 @@ Extras: <code>parse</code> (PDF, PPTX, XLSX), <code>llm</code> (LLM route), <cod
 </div>
 <p>Always pin a release tag. <code>main</code> can change between releases.</p>
 <h2 id="call-it">Call it<a class="headerlink" href="#call-it" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:4"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Python</label><label for="__tabbed_2_2">JavaScript</label><label for="__tabbed_2_3">TypeScript</label><label for="__tabbed_2_4">Java</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:5"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><input id="__tabbed_2_5" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Python</label><label for="__tabbed_2_2">JavaScript</label><label for="__tabbed_2_3">TypeScript</label><label for="__tabbed_2_4">Java</label><label for="__tabbed_2_5">curl</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">qaechi.parser</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qp</span>
@@ -1388,6 +1475,13 @@ Extras: <code>parse</code> (PDF, PPTX, XLSX), <code>llm</code> (LLM route), <cod
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">result</span><span class="p">.</span><span class="na">total</span><span class="p">().</span><span class="na">provenance</span><span class="p">().</span><span class="na">quote</span><span class="p">();</span><span class="w">   </span><span class="c1">// "Total |  | 1225000"</span>
 </span></code></pre></div>
 </div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:3100/jobs<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"X-Internal-Token: </span><span class="nv">$QAECHI_INTERNAL_TOKEN</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"documentId":"ledger-2026-11","source":"ledger.csv","docType":"ledger","lines":true}'</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># -&gt; {"jobId":"...","status":"queued",...}   then poll GET /jobs/{jobId}</span>
+</span></code></pre></div>
+</div>
 </div>
 </div>
 <p>Through the service, one <code>extract</code> call does three requests:</p>
@@ -1402,16 +1496,124 @@ Extras: <code>parse</code> (PDF, PPTX, XLSX), <code>llm</code> (LLM route), <cod
   App-&gt;&gt;Q: GET /results/{resultId}
   Q--&gt;&gt;App: Extraction (values with quote and page)</code></pre>
 <p><code>source</code> is a path relative to the service's <code>QAECHI_SOURCE_DIR</code>, or a key in its object store
-(<code>QAECHI_SOURCE_URL</code>). Every call except <code>/health</code> sends the <code>X-Internal-Token</code> header. See the
-<a href="../api/">HTTP API</a> for every field.</p>
+(<code>QAECHI_SOURCE_URL</code>). The service reads the file itself; you send a name, not bytes. Every call
+except <code>/health</code> sends the <code>X-Internal-Token</code> header. See the <a href="../api/">HTTP API</a> for every field.</p>
+<h2 id="read-the-result">Read the result<a class="headerlink" href="#read-the-result" title="Permanent link">&para;</a></h2>
+<p>Every value carries its evidence. Click the numbers for what each field means.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">"route"</span><span class="p">:</span><span class="w"> </span><span class="s2">"parser"</span><span class="p">,</span><span class="w"> </span><span class="c1">// (1)!</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">"groundedness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yes"</span><span class="p">,</span><span class="w"> </span><span class="c1">// (2)!</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">"lines"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">      </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Design work"</span><span class="p">,</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">        </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mi">1200000</span><span class="p">,</span><span class="w"> </span><span class="c1">// (3)!</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">        </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">        </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Design work | 1 | 1,200,000"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// (4)!</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span><span class="p">],</span>
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">    </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mi">1225000</span><span class="p">,</span>
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">    </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Total |  | 1225000"</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="w">    </span><span class="nt">"fee"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// (5)!</span>
+</span><span id="__span-8-20"><a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-8-21"><a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="w">  </span><span class="nt">"quoteCheck"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"checked"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"notInSource"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (6)!</span>
+</span><span id="__span-8-22"><a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="w">  </span><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="c1">// (7)!</span>
+</span><span id="__span-8-23"><a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="p">}</span>
+</span></code></pre></div>
+<ol>
+<li>How it was read: <code>parser</code> (a deterministic plugin, zero tokens), <code>llm</code>, or <code>stub</code> (no source or no model configured; every value is <code>null</code>).</li>
+<li>A second check on the LLM route: <code>yes</code>, <code>no</code> or <code>unknown</code>. Treat it as a signal, not a guarantee.</li>
+<li>Numbers come back as numbers: <code>(5000)</code> becomes <code>-5000</code>, <code>1,200,000</code> becomes <code>1200000</code>.</li>
+<li>The exact text the value was read from, and its page. Show it next to the value in your UI.</li>
+<li><code>null</code> means <strong>no evidence was found</strong>. It is never a guess. Route it to review, do not store it as zero.</li>
+<li>Quotes the model gave that are not in the document. Anything listed here needs a human.</li>
+<li>What the parser could not read, such as pages with no text (a scan without OCR).</li>
+</ol>
+<h2 id="when-something-goes-wrong">When something goes wrong<a class="headerlink" href="#when-something-goes-wrong" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Why</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>401</code></td>
+<td>Missing or wrong <code>X-Internal-Token</code></td>
+<td>Send the same token the service was started with</td>
+</tr>
+<tr>
+<td><code>500</code> with "QAECHI_INTERNAL_TOKEN is not set"</td>
+<td>The service has no token configured</td>
+<td>Set <code>QAECHI_INTERNAL_TOKEN</code> on the service</td>
+</tr>
+<tr>
+<td><code>422</code></td>
+<td>The request body does not match the schema</td>
+<td>Check field names (camelCase) and that <code>source</code> and <code>docType</code> are set</td>
+</tr>
+<tr>
+<td><code>404</code> on <code>/jobs/{id}</code> or <code>/results/{id}</code></td>
+<td>Unknown ID, or the service restarted</td>
+<td>Results live in memory by default; see <em>Before production</em></td>
+</tr>
+<tr>
+<td>Job <code>status: failed</code></td>
+<td>The file was missing, unreadable, or a layout did not match</td>
+<td>Read <code>error</code> on the job; fix the file or the <code>docType</code></td>
+</tr>
+<tr>
+<td>Every value is <code>null</code>, <code>route: stub</code></td>
+<td>No source folder or no model configured</td>
+<td>Set <code>QAECHI_SOURCE_DIR</code>, and a model for free-form documents</td>
+</tr>
+<tr>
+<td>Java: <code>400</code> or <code>422</code> with an empty body</td>
+<td>The JDK HTTP client asked the server to upgrade to HTTP/2</td>
+<td>Build the client with <code>HttpClient.Version.HTTP_1_1</code>, as the sample does</td>
+</tr>
+<tr>
+<td>Poll never finishes</td>
+<td>Large document on the LLM route</td>
+<td>Keep polling with a deadline; jobs stop at <code>QAECHI_JOB_TIMEOUT_SECONDS</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="before-production">Before production<a class="headerlink" href="#before-production" title="Permanent link">&para;</a></h2>
+<div class="grid cards">
 <ul>
-<li><strong>Keep the service private.</strong> Bind it to loopback or a private network; anyone with the token can read documents in its source folder.</li>
-<li><strong>Treat <code>null</code> as "needs review".</strong> A value without evidence is <code>null</code>, never a guess.</li>
-<li><strong>Check <code>quoteCheck.notInSource</code>.</strong> It lists quotes the model gave that are not in the file.</li>
-<li><strong>Set timeouts.</strong> Large documents can take minutes on the LLM route; poll, do not hold one request open.</li>
-<li><strong>Pick a model on purpose.</strong> See <a href="../models/">Choosing an LLM</a>; the samples need no key because they use a built-in parser.</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5zm0 6c1.4 0 2.8 1.1 2.8 2.5V11c.6 0 1.2.6 1.2 1.3v3.5c0 .6-.6 1.2-1.3 1.2H9.2c-.6 0-1.2-.6-1.2-1.3v-3.5c0-.6.6-1.2 1.2-1.2V9.5C9.2 8.1 10.6 7 12 7m0 1.2c-.8 0-1.5.5-1.5 1.3V11h3V9.5c0-.8-.7-1.3-1.5-1.3"/></svg></span> <strong>Security</strong></p>
+<hr />
+<p>Bind the service to loopback or a private network; anyone with the token can read documents
+in its source folder. Keep the token in a secret store, rotate it, and leave <code>/docs</code> off.</p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3C7.58 3 4 4.79 4 7s3.58 4 8 4 8-1.79 8-4-3.58-4-8-4M4 9v3c0 2.21 3.58 4 8 4s8-1.79 8-4V9c0 2.21-3.58 4-8 4s-8-1.79-8-4m0 5v3c0 2.21 3.58 4 8 4s8-1.79 8-4v-3c0 2.21-3.58 4-8 4s-8-1.79-8-4"/></svg></span> <strong>State</strong></p>
+<hr />
+<p>Jobs and results are kept <strong>in memory</strong> by default and are lost on restart. Copy each result
+into your own database as soon as the job succeeds, or plug in a persistent <code>Store</code>.</p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 4A5.5 5.5 0 0 0 2 9.5c0 .5.09 1 .22 1.5H6.3l1.27-3.37c.3-.8 1.48-.88 1.86 0L11.5 13l.59-1.42c.13-.33.48-.58.91-.58h8.78c.13-.5.22-1 .22-1.5A5.5 5.5 0 0 0 16.5 4c-1.86 0-3.5.93-4.5 2.34C11 4.93 9.36 4 7.5 4M3 12.5a1 1 0 0 0-1 1 1 1 0 0 0 1 1h2.44L11 20c1 .9 1 .9 2 0l5.56-5.5H21a1 1 0 0 0 1-1 1 1 0 0 0-1-1h-7.6l-.93 2.3c-.4 1.01-1.55.87-1.92.03L8.5 9.5l-.96 2.33c-.15.38-.49.67-.94.67z"/></svg></span> <strong>Health</strong></p>
+<hr />
+<p><code>GET /health</code> needs no token and reports the version, source backend, model and parsers.
+Point your load balancer and monitoring at it.</p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2z"/></svg></span> <strong>Versions and models</strong></p>
+<hr />
+<p>Pin the release tag and the model ID (<code>QAECHI_LLM_MODEL</code>), and re-run your own samples before
+changing either. See <a href="../models/">Choosing an LLM</a>.</p>
+</li>
 </ul>
+</div>
 <p><a href="../ko/use-from-your-app/">한국어</a></p>
 
 
@@ -1548,6 +1750,8 @@ Extras: <code>parse</code> (PDF, PPTX, XLSX), <code>llm</code> (LLM route), <cod
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/evidence.js"></script>
       
     
   </body>
