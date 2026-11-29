@@ -3,6 +3,14 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [1.2.8](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v1.2.7...qaechi-parser-v1.2.8) (2026-11-29)
+
+
+### Documentation
+
+* maintainer section, richer app guide and home page ([#5](https://github.com/qaechi/qaechi-parser/issues/5)) ([ae43a45](https://github.com/qaechi/qaechi-parser/commit/ae43a45e9a35145cc151ee3f1e6a7344633ee077))
+* show the XLSX text saving on the benchmark chart ([#3](https://github.com/qaechi/qaechi-parser/issues/3)) ([7246e6d](https://github.com/qaechi/qaechi-parser/commit/7246e6dc458d91c5670ffeae421d9d20b1382af2))
+
 ## 1.2.7 (2026-11-29)
 
 
