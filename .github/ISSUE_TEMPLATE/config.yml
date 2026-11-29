@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/qaechi/qaechi-parser/discussions
+    about: Ask and share in Discussions
+  - name: Security report
+    url: https://github.com/qaechi/qaechi-parser/security/advisories/new
+    about: Report vulnerabilities privately

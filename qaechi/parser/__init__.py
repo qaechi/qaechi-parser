@@ -1,0 +1,23 @@
+"""qaechi-parser: evidence-first document extraction engine."""
+
+from .schemas import Extraction, FieldSpec, FieldValue, JobRequest, LineItem, Provenance
+
+__version__ = "1.2.7"  # x-release-please-version
+
+__all__ = [
+    "Extraction",
+    "FieldSpec",
+    "FieldValue",
+    "JobRequest",
+    "LineItem",
+    "Provenance",
+    "__version__",
+    "parse",
+]
+
+
+def parse(path: str, doc_type: str, **kwargs: object) -> Extraction:
+    """Parse a local file without running the server. See `pipeline.parse_file`."""
+    from .pipeline import parse_file
+
+    return parse_file(path, doc_type, **kwargs)  # type: ignore[arg-type]

@@ -1,0 +1,29 @@
+name: Parser request
+description: Propose a deterministic parser for a fixed document layout
+labels: ["parser", "enhancement"]
+body:
+  - type: input
+    id: doc_type
+    attributes:
+      label: docType and file format
+      placeholder: "invoice, .xlsx"
+    validations:
+      required: true
+  - type: textarea
+    id: layout
+    attributes:
+      label: Layout
+      description: How to recognize the document and where each value lives. Use a made-up sample, never a real one.
+    validations:
+      required: true
+  - type: textarea
+    id: fields
+    attributes:
+      label: Values to extract
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: The sample I attached contains no real personal or business data
+          required: true

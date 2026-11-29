@@ -1,0 +1,167 @@
+# Docs site for qaechi-parser: https://qaechi.github.io/qaechi-parser/
+# Theme: MkDocs Material. Versions: mike (gh-pages branch). Deploy: .github/workflows/docs.yml
+# Local preview:  pip install -r requirements-docs.txt && mkdocs serve
+
+site_name: qaechi-parser
+site_description: >-
+  Evidence-first document extraction for RAG and business systems.
+  Every value comes back with the exact quote and page it was read from.
+site_author: Taeyong Kang
+site_url: https://qaechi.github.io/qaechi-parser/
+repo_url: https://github.com/qaechi/qaechi-parser
+repo_name: qaechi/qaechi-parser
+# No "Edit this page" button: changes go through pull requests by maintainers.
+edit_uri: ""
+copyright: Copyright &copy; 2026 Qaechi Foundation Apache-2.0
+
+theme:
+  name: material
+  custom_dir: docs/overrides
+  language: en
+  logo: assets/logo.svg
+  favicon: assets/brand/qaechi-avatar-64.png
+  icon:
+    repo: fontawesome/brands/github
+    edit: material/pencil
+    admonition:
+      note: material/marker
+  font:
+    text: Jost            # Futura-like fallback; extra.css puts Futura first
+    code: JetBrains Mono
+  # Brand: the Qaechi Foundation mark, a yellow highlighter over a line of text.
+  # Colors are defined in docs/stylesheets/extra.css (primary/accent: custom).
+  # Light by default: the first entry is used until a visitor picks another with the
+  # toggle (their choice is then remembered). No media queries, so OS dark mode does
+  # not switch the site on its own.
+  palette:
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Switch to dark mode }
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Switch to light mode }
+  features:
+    - announce.dismiss
+    - content.code.annotate
+    - content.code.copy
+    - content.tabs.link
+    - content.tooltips
+    - navigation.footer
+    - navigation.indexes
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.path
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+    - search.share
+    - search.suggest
+    - toc.follow
+
+plugins:
+  - search
+  # Canonical URLs and the sitemap point at /latest/, so search ranking carries over
+  # from release to release instead of restarting at /1.3/, /1.4/ ...
+  - mike:
+      canonical_version: latest
+      version_selector: true
+  - blog:
+      blog_dir: releases
+      blog_toc: true
+      post_url_format: "{slug}"
+      post_readtime: true
+      archive: false
+      categories: false
+  - tags
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.mark
+  - pymdownx.tilde
+  - pymdownx.details
+  - pymdownx.highlight: { anchor_linenums: true, line_spans: __span, pygments_lang_class: true }
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.snippets: { base_path: ["."], check_paths: true }
+  - pymdownx.tabbed: { alternate_style: true }
+  - pymdownx.tasklist: { custom_checkbox: true }
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra:
+  # Search Console HTML-tag token (Settings > Ownership verification > HTML tag: the
+  # value of content="..."). Keep empty: the property https://qaechi.github.io/ is
+  # verified from the org site home page (qaechi.github.io repo), not from here.
+  google_site_verification: ""
+  # Page comments (giscus). Get both IDs at https://giscus.app for qaechi/qaechi-parser.
+  giscus:
+    repo_id: ""
+    category_id: ""
+  generator: false        # footer: drop the "Made with Material for MkDocs" credit
+  version:
+    provider: mike        # header version switcher: latest / 1.2 / dev
+    default: latest
+    alias: true
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/qaechi/qaechi-parser
+      name: qaechi-parser on GitHub
+    - icon: material/forum
+      link: https://github.com/qaechi/qaechi-parser/discussions
+      name: Discussions
+    - icon: material/home-variant
+      link: https://qaechi.github.io/
+      name: Qaechi Foundation
+  # Optional. Create a GA4 property, then uncomment both blocks.
+  # analytics:
+  #   provider: google
+  #   property: G-XXXXXXXXXX
+  # consent:
+  #   title: Cookie consent
+  #   description: We use cookies to learn which pages help people most.
+
+extra_css:
+  - stylesheets/extra.css
+
+not_in_nav: |
+  /overrides/**
+
+nav:
+  - Home: index.md
+  - Docs:
+      - Getting started: getting-started.md
+      - Parsing rules: parsing-rules.md
+      - Choosing an LLM: models.md
+      - Use from your app: use-from-your-app.md
+      - HTTP API: api.md
+  - Versions:
+      - versions/index.md
+      - Changelog: versions/changelog.md
+  - Releases:
+      - releases/index.md
+  - Community:
+      - community/index.md
+      - FAQ: community/faq.md
+  - 한국어:
+      - ko/index.md
+      - LLM 모델 선택: ko/models.md
+      - 내 앱에서 사용하기: ko/use-from-your-app.md

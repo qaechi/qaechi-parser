@@ -1,0 +1,149 @@
+---
+title: LLM 모델 선택 가이드
+description: qaechi-parser를 OpenAI, Gemini, 로컬 모델에 연결하는 방법과 비용, 그리고 문서와 도메인에 맞는 모델 고르는 법. 무료 모델부터 안내합니다.
+---
+
+# LLM 모델 선택 가이드
+
+qaechi-parser는 [파서 플러그인](../parsing-rules.md)이 읽지 못하는 문서에만 LLM을 씁니다.
+양식이 고정된 문서는 파서 경로로 처리되고, 어떤 모델을 설정하든 **토큰을 쓰지 않습니다**.
+먼저 파서로 처리할 수 있는지 보고, 나머지 문서에 모델을 붙이세요.
+
+!!! tip "기본 권장"
+    **무료로 시작하세요.** 문서가 기밀이면 Ollama로 로컬 모델을, 공개해도 되는 문서면
+    Gemini API 무료 등급을 쓰세요. 유료 모델로 바꾸는 건 *내 문서*로 비교해 봤을 때
+    무료 모델이 값을 놓치는 경우에만 하면 됩니다.
+
+## 모델 설정 방법
+
+qaechi-parser는 **도구(function) 호출을 지원하는 OpenAI Chat Completions API 형식**의 서버라면
+어디든 연결할 수 있습니다. 환경 변수 3개로 서버와 모델을 정합니다.
+
+| 변수 | 역할 | 기본값 |
+|---|---|---|
+| `OPENAI_API_KEY` | LLM 경로를 켭니다. 사용하는 서비스의 키를 넣고, 로컬 서버는 비어 있지 않은 아무 값이나 넣습니다. | *(없음: stub 모드)* |
+| `OPENAI_BASE_URL` | OpenAI 대신 다른 OpenAI 호환 서버로 요청을 보냅니다. | `https://api.openai.com/v1` |
+| `QAECHI_LLM_MODEL` | 그 서버에서 사용할 모델 ID입니다. | `gpt-4o-mini` |
+
+관련 설정: `QAECHI_LLM_TIMEOUT_SECONDS`(120), `QAECHI_LLM_MAX_RETRIES`(2),
+`QAECHI_LLM_MAX_INPUT_CHARS`(200,000자. 이보다 긴 입력은 잘라 내지 않고 실패 처리합니다).
+
+qaechi-parser가 모델에 요구하는 것:
+
+- **도구 호출.** 추출과 등급 판정에 function calling 기반 구조화 출력을 쓰므로 모델이 도구 호출을 지원해야 합니다.
+- **`temperature=0`.** 같은 문서에서 같은 결과가 나오도록 고정합니다. 이 값을 거부하는 서비스가 있으면 모델 ID와 함께 이슈를 남겨 주세요.
+- **충분히 긴 컨텍스트.** 검색 기능을 끄면 문서 전체를 한 번의 요청으로 보냅니다.
+
+!!! warning "검색 기능과 임베딩"
+    `QAECHI_RETRIEVE`(기본값 꺼짐)는 임베딩 API도 필요하며, 같은 `OPENAI_BASE_URL`을 씁니다.
+    OpenAI 임베딩으로만 동작을 확인했습니다. 다른 서버를 쓸 때는 꺼 두세요. 이때
+    qaechi-parser는 모든 청크를 그대로 보내며, 대부분의 문서에서는 이것으로 충분합니다.
+
+## 설정 예시
+
+=== "로컬 (Ollama), 무료"
+
+    문서가 내 컴퓨터 밖으로 나가지 않습니다. 모델을 올릴 만큼 메모리가 있는 GPU나
+    Apple Silicon이 필요합니다.
+
+    ```bash
+    ollama pull qwen3.8:27b           # 18GB, 도구 호출 + 이미지 입력, 256K 컨텍스트
+    export OPENAI_BASE_URL=http://localhost:11434/v1
+    export OPENAI_API_KEY=ollama      # 비어 있지 않은 아무 값
+    export QAECHI_LLM_MODEL=qwen3.8:27b
+    qaechi-parser parse contract.pdf --doc-type contract
+    ```
+
+    Ollama에서 **tools** 태그가 붙은 모델이면 같은 방식으로 쓸 수 있습니다.
+    [도구 호출 지원 모델 목록](https://ollama.com/search?c=tools)을 참고하세요.
+    vLLM과 LM Studio도 같은 `/v1` API를 제공합니다.
+
+=== "Gemini API 무료 등급"
+
+    카드 등록이 필요 없습니다. [Google AI Studio](https://aistudio.google.com/)에서 키를 만드세요.
+
+    ```bash
+    export OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+    export OPENAI_API_KEY=$GEMINI_API_KEY
+    export QAECHI_LLM_MODEL=gemini-3.5-flash-lite   # 또는 gemini-3.8-flash
+    ```
+
+    !!! danger "무료 등급에 보낸 내용은 Google 제품 개선에 쓰입니다"
+        Google 가격표에는 무료 등급의 입력 내용이 *제품 개선에 사용됨*으로 표시되어 있고,
+        유료 등급은 그렇지 않습니다. 계약서, 개인정보, NDA 대상 자료는 무료 등급으로 보내지
+        마세요. 이런 문서는 결제를 켜거나 로컬에서 처리하세요.
+
+=== "OpenAI (유료)"
+
+    ```bash
+    export OPENAI_API_KEY=sk-...
+    export QAECHI_LLM_MODEL=gpt-6-luna     # 현재 가장 저렴한 모델
+    ```
+
+    `OPENAI_BASE_URL`은 설정하지 않습니다.
+
+## 선택지 비교
+
+가격은 표준 등급, 100만 토큰당 USD(입력 / 출력)이며 **2026년 11월** 각 사 가격표 기준입니다.
+가격은 자주 바뀌므로 예산을 잡기 전에 [OpenAI](https://developers.openai.com/api/docs/pricing)와
+[Gemini](https://aistudio.google.com/docs/pricing) 가격표를 확인하세요.
+
+| 구분 | 예시 모델 | 비용 | 장점 | 단점 |
+|---|---|---|---|---|
+| **로컬 오픈 모델** | `qwen3.8:27b`, `nemotron-3.5-lightning` (Ollama) | 무료 (내 장비 사용) | 문서가 외부로 나가지 않음, 호출 제한 없음, 토큰 요금 없음 | 쓸 만한 모델은 GPU/통합 메모리 20GB 이상 필요, CPU에서는 느림, 복잡한 레이아웃에서 최상위 모델보다 정확도 낮음 |
+| **Gemini 무료 등급** | `gemini-3.5-flash-lite`, `gemini-3.8-flash` | 무료 (호출 제한 있음) | 무료치고 품질이 좋음, 긴 컨텍스트, 키만 있으면 바로 사용 | 입력 내용이 Google 제품 개선에 쓰임, 프로젝트별 호출 제한, 모델과 할당량이 예고 없이 바뀜 |
+| **저가 유료** | `gpt-6-luna` ($0.10 / $0.50), `gemini-3.5-flash-lite` 유료 ($0.30 / $2.50), `gpt-4o-mini` ($0.15 / $0.60, 현재 기본값) | 수백 쪽에 몇 센트 | 대량 처리에 저렴, 내 데이터로 학습하지 않음, 호출 한도가 높음 | 빽빽한 표나 긴 계약서에서 값을 놓칠 수 있음 |
+| **중간 유료** | `gpt-6.1-terra` ($1 / $5), `gemini-3.8-flash` 유료 ($0.75 / $3.75, 2026년 12월 31일까지) | 낮음 | 표와 여러 쪽짜리 문서에서 정확도가 좋음 | 대량 처리 시 비용이 쌓임 |
+| **고정확 유료** | `gpt-6.2-sol` ($2 / $10), `gpt-6.2-astra` ($8 / $40) | 가장 높음 | 애매한 문구, 쪽을 넘나드는 참조, 텍스트로 변환한 지저분한 스캔본에 가장 강함 | 저가 등급의 10~80배 비용, 더 느림 |
+
+!!! note "Claude"
+    Claude 모델은 아직 지원하지 않습니다. Anthropic의 OpenAI 호환 주소는 테스트용이고 도구
+    출력 형식을 보장하지 않아서 qaechi-parser는 이 방식을 쓰지 않습니다. "More model providers"가
+    [로드맵](https://github.com/qaechi/qaechi-parser/blob/main/README.ko.md)에 있습니다.
+
+어떤 모델을 고르든 qaechi-parser의 검증은 그대로 동작합니다. 모든 인용은 원문과 글자 그대로
+대조되고, 근거가 없는 값은 `null`로 돌아옵니다. 그래서 약한 모델을 쓰면 틀린 숫자가 조용히
+섞이는 게 아니라, **`null`과 `quoteCheck.notInSource` 항목이 늘어나는 것**으로 드러납니다.
+
+## 나에게 맞는 선택
+
+### 문서 성격별
+
+| 문서가 이런 경우 | 시작할 선택 | 이유 |
+|---|---|---|
+| **기밀** (계약서, 인사, 의료, NDA 대상) | **로컬** (Ollama) | 문서가 사내 네트워크 밖으로 나가지 않습니다. 유료 등급은 받아들일 수 있는 데이터 계약이 있을 때만 쓰세요. |
+| **공개 또는 민감하지 않음** (공시 보고서, 마케팅 자료) | **Gemini 무료 등급** | 비용 없이 가장 좋은 품질을 얻습니다. |
+| **양식이 고정되고 반복됨** (특정 은행 거래내역서, 특정 ERP 내보내기) | **파서 플러그인, LLM 없음** | 토큰 0개, 신뢰도 1.0. [플러그인 작성하기](https://github.com/qaechi/qaechi-parser/blob/main/README.ko.md) |
+| **스캔 이미지** | **OCR을 먼저 거친 뒤** 아무 모델 | qaechi-parser는 텍스트 레이어를 읽습니다. 텍스트가 없는 쪽은 `notes`에 기록됩니다. |
+
+### 도메인별
+
+| 도메인 | 주요 문서 | 권장 |
+|---|---|---|
+| **재무/회계** | 원장, 세금계산서, 거래내역서 | 반복 양식은 파서 플러그인. LLM 경로는 로컬 또는 `gemini-3.8-flash`로 시작하고, 합계나 품목이 `null`로 나오면 `gpt-6.1-terra`로 올리세요. |
+| **법무** | 계약서, 변경 계약, NDA | 로컬 우선. 정확도가 부족하면 내 데이터로 학습하지 않는 유료 등급(`gpt-6.1-terra` 또는 `gpt-6.2-sol`). 무료 등급은 쓰지 마세요. |
+| **의료/인사/공공** | 개인정보가 담긴 기록 | 컴플라이언스 부서가 승인한 서비스가 아니라면 로컬만. |
+| **영업/마케팅** | 제안서, 소개 자료, 브로슈어 | Gemini 무료 등급. 호출 제한 없이 대량 처리가 필요하면 `gpt-6-luna`. |
+| **운영/물류** | 스프레드시트, 납품서, 신청서 | 안정된 양식은 파서 플러그인, 나머지는 저가 유료. |
+| **연구/RAG** | 긴 논문, 매뉴얼 | 긴 컨텍스트 모델(Gemini 또는 `qwen3.8:27b`, 256K). OpenAI 임베딩을 쓰지 않는다면 `QAECHI_RETRIEVE`는 끄세요. |
+
+### 목적별
+
+| 목적 | 선택 |
+|---|---|
+| 오늘 바로 무료로 써 보기 | 민감하지 않은 파일로 Gemini 무료 등급, 또는 키 없이 stub 모드 |
+| 모든 문서를 외부에 보내지 않기 | Ollama 로컬 모델 |
+| 대량 처리 최저 비용 | `gpt-6-luna`, 장비가 있다면 로컬 모델 |
+| 어려운 문서에서 최고 정확도 | `gpt-6.2-sol`, 가장 어려운 경우 `gpt-6.2-astra` |
+| 몇 달이 지나도 같은 결과 | `QAECHI_LLM_MODEL`에 정확한 모델 ID를 고정하고, 바꾸기 전에 다시 테스트 |
+
+## 바꾸기 전에 측정하기
+
+모델 순위는 문서에 따라 달라집니다. 더 비싼 모델에 돈을 쓰기 전에:
+
+1. 실제 문서 20~50개를 골라 기대하는 값을 적어 둡니다.
+2. 후보 모델 두 개로 돌립니다(예: 로컬 모델과 `gemini-3.8-flash`).
+3. 필드별로 비교합니다: 맞은 값의 수, `null`로 나온 값의 수, `quoteCheck.notInSource`에 들어간 인용의 수.
+4. 기준을 만족하는 가장 저렴한 모델을 골라 고정합니다.
+
+[영문 페이지](../models.md)

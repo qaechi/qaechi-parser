@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qaechi-parser"
+version = "1.2.7"
+description = "Evidence-first document extraction engine: every value comes with its quote and page."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Taeyong Kang" }]
+requires-python = ">=3.11"
+keywords = ["rag", "document-parsing", "extraction", "llm", "provenance", "fastapi", "langgraph"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Framework :: FastAPI",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Text Processing",
+]
+dependencies = [
+  "fastapi>=0.110,<1",
+  "uvicorn[standard]>=0.29,<1",
+  "pydantic>=2.6,<3",
+]
+
+[project.optional-dependencies]
+parse = [
+  "httpx>=0.27,<1",
+  "openpyxl>=3.1,<4",
+  "pymupdf>=1.24,<3",
+  "pymupdf4llm>=0.0.17",
+  "python-pptx>=1.0,<2",
+]
+llm = [
+  "langchain-openai>=1.0,<2",
+  "langchain-text-splitters>=1.0,<2",
+  "langgraph>=1.0,<2",
+]
+all = ["qaechi-parser[parse,llm]"]
+dev = [
+  "pytest>=8,<10",
+  "httpx>=0.27,<1",
+  "openpyxl>=3.1,<4",
+  "python-dotenv>=1,<2",
+  # Pinned: minor releases change the default rule set and break CI without a code change.
+  "ruff==0.16.*",
+]
+
+[project.scripts]
+qaechi-parser = "qaechi.parser.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/qaechi/qaechi-parser"
+Documentation = "https://qaechi.github.io/qaechi-parser/"
+Issues = "https://github.com/qaechi/qaechi-parser/issues"
+Changelog = "https://github.com/qaechi/qaechi-parser/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+include = ["qaechi*"]
+namespaces = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

@@ -1,0 +1,82 @@
+# Changelog
+
+All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
+and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
+
+## 1.2.7 (2026-11-29)
+
+
+### Documentation
+
+* add Korean model guide and remove the edit button
+
+## 1.2.6 (2026-11-29)
+
+
+### Documentation
+
+* model guide, detailed pipeline diagrams, light theme by default
+
+## 1.2.5 (2026-11-29)
+
+
+### Bug Fixes
+
+* add google_site_verification 3
+
+## 1.2.4 (2026-11-29)
+
+
+### Bug Fixes
+
+* add google_site_verification 2
+
+## 1.2.3 (2026-11-29)
+
+
+### Bug Fixes
+
+* add google_site_verification
+
+## 1.2.2 (2026-11-29)
+
+
+### Bug Fixes
+
+* connect to website
+
+## 1.2.1 (2026-11-29)
+
+
+### Documentation
+
+* add MkDocs Material site and move to qaechi
+
+## 1.2.0 (2026-11-29)
+
+
+### Features
+
+* document parsing rules, improve PPTX/XLSX/PDF loading, add benchmark
+
+## 1.1.0 (2026-11-29)
+
+
+### Features
+
+* initial public release of qaechi-parser
+
+## 1.0.0 (2026-11-29)
+
+First public release.
+
+### Features
+
+* Evidence-first extraction: every value carries `quote`, `page` and `chunkId`
+* Verbatim quote check against the source text (`quoteCheck.notInSource`)
+* Parser plugin registry with `QAECHI_PLUGINS` and the `qaechi.parser.parsers` entry point group
+* Built-in `ledger` parser for CSV and XLSX (every sheet)
+* LLM route with field specs, groundedness grade, optional retrieve and rewrite
+* LangGraph pipeline with a sequential fallback runner
+* HTTP API (`/jobs`, `/results`, `/parsers`, `/health`) and `qaechi-parser` CLI
+* Stub mode that starts with no keys and never invents values

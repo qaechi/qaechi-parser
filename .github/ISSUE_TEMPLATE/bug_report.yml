@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove personal or confidential data from any document or log you share.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. qaechi-parser parse sample.xlsx --doc-type ledger
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: qaechi-parser version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: health
+    attributes:
+      label: /health output
+      render: json
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      placeholder: OS, Python version, extras installed

@@ -1,0 +1,3 @@
+Store: Example Coffee
+Date: 2026-01-15
+Total: 9800

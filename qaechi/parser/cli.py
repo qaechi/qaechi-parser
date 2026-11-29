@@ -1,0 +1,81 @@
+"""Command line.
+
+  qaechi-parser serve                       run the HTTP service on 127.0.0.1:3100
+  qaechi-parser parse FILE --doc-type T     parse one file and print JSON
+  qaechi-parser parsers                     list registered parsers
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+
+from . import __version__
+
+
+def _field(text: str) -> dict[str, str]:
+    # name[:kind[:description]]
+    name, _, rest = text.partition(":")
+    kind, _, description = rest.partition(":")
+    return {"name": name, "kind": kind or "text", "description": description}
+
+
+def _serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    uvicorn.run("qaechi.parser.api:app", host=args.host, port=args.port, reload=args.reload)
+    return 0
+
+
+def _parse(args: argparse.Namespace) -> int:
+    from .pipeline import parse_file
+
+    result = parse_file(args.file, args.doc_type, fields=[_field(f) for f in args.field],
+                        lines=args.lines, period=args.period, source_kind=args.source_kind)
+    print(json.dumps(result.model_dump(mode="json", by_alias=True), ensure_ascii=False, indent=2))
+    return 0
+
+
+def _parsers(_args: argparse.Namespace) -> int:
+    from . import registry
+
+    for spec in registry.parsers():
+        print(f"{spec.name}\t{spec.version}\t{','.join(sorted(spec.doc_types))}\t"
+              f"{','.join(spec.extensions)}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="qaechi-parser", description="Evidence-first extraction.")
+    parser.add_argument("--version", action="version", version=f"qaechi-parser {__version__}")
+    parser.add_argument("-v", "--verbose", action="store_true")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    serve = sub.add_parser("serve", help="run the HTTP service")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=3100)
+    serve.add_argument("--reload", action="store_true")
+    serve.set_defaults(func=_serve)
+
+    parse = sub.add_parser("parse", help="parse one local file")
+    parse.add_argument("file")
+    parse.add_argument("--doc-type", required=True)
+    parse.add_argument("--field", action="append", default=[],
+                       help="name[:kind[:description]], repeatable")
+    parse.add_argument("--lines", action="store_true", help="also extract line items and total")
+    parse.add_argument("--period")
+    parse.add_argument("--source-kind")
+    parse.set_defaults(func=_parse)
+
+    sub.add_parser("parsers", help="list registered parsers").set_defaults(func=_parsers)
+
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
+                        format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

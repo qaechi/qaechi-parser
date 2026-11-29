@@ -1,0 +1,138 @@
+<div align="center">
+
+<img src="docs/assets/brand/qaechi-social-preview-2560x1280.png" alt="qaechi: 근거부터 남기는 문서 추출. 뽑아낸 값마다 원문 인용과 쪽 번호가 함께 따라옵니다." width="100%">
+
+# qaechi-parser
+
+**근거부터 남기는 문서 추출 엔진.**<br>
+뽑아낸 값마다 원문 인용과 쪽 번호가 함께 따라옵니다.
+
+[파싱 기준](#파싱-기준) | [벤치마크](#벤치마크) | [문의](#문의) | [English](README.md)
+
+</div>
+
+---
+
+## 왜 만들었나
+
+LLM 추출은 시연하기는 쉽고 믿기는 어렵습니다. 숫자가 틀렸을 때는 **어디서 읽었는지** 알아야 하고,
+모델이 확신하지 못할 때는 추측 대신 `null` 이 나와야 합니다.
+
+qaechi-parser 는 **Qaechi** 프레임워크의 추출 계층입니다. 문서를 읽어 값을 근거와 함께 **제안**하고,
+받아들일지는 호출하는 쪽(ERP, 검수 화면, 에이전트)이 정합니다.
+
+| 한다 | 하지 않는다 |
+|---|---|
+| 적재, 청킹, 색인, 추출, 심판 | 사용자 인증, 인가 |
+| 값마다 `quote`, `page` 를 함께 반환 | 승인, 확정, 전기 |
+| 원문에서 못 찾은 인용을 따로 알림 | 합계를 맞추려고 값을 고치기 |
+| 건너뛰거나 자른 것을 센 값으로 반환 | 행이나 시트를 조용히 버리기 |
+
+## 빠른 시작
+
+```bash
+pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+qaechi-parser parse examples/ledger.csv --doc-type ledger
+```
+
+LLM 으로 원하는 칸을 뽑을 때 (`pip install "qaechi-parser[all]"`, `OPENAI_API_KEY` 필요):
+
+```bash
+qaechi-parser parse contract.pdf --doc-type contract \
+  --field "party:text:계약 상대방" --field "fee:integer:월 수수료"
+```
+
+서버로 띄울 때:
+
+```bash
+cp .env.example .env
+qaechi-parser serve        # 127.0.0.1:3100
+```
+
+## 처리 흐름
+
+1. **fetch**: 로컬 폴더나 HTTP 객체 저장소에서 원본을 가져옵니다.
+2. **경로 선택**: `docType` 과 확장자(와 `sourceKind`)가 맞는 파서 플러그인이 있으면 그것을, 없으면 LLM, 둘 다 없으면 스텁으로 갑니다.
+3. **load / chunk**: PDF, PPTX, XLSX(모든 시트), CSV, TXT, MD. 표는 쪼개지 않습니다.
+4. **retrieve** *(선택)*: 긴 문서는 근거가 있는 청크만 골라 넣습니다.
+5. **extract**: 값마다 인용을 붙인 구조화 출력.
+6. **grade**: 근거 여부를 보조 신호로 매기고, 확실한 `no` 면 문맥을 넓혀 한 번만 다시 뽑습니다 *(선택)*.
+7. **save**: 인용 대조 결과와 함께 제안으로 저장합니다.
+
+## 파싱 기준
+
+qaechi-parser 는 무엇을 읽고, 어떻게 자르고, 무엇을 근거로 인정할지를 모델 판단이 아니라 고정된
+규칙으로 정합니다. 같은 파일을 넣으면 같은 페이지와 청크가 나옵니다.
+
+**1. 경로** — 등록된 파서가 `docType` + 확장자(+ 선언했다면 `sourceKind`)에 맞으면 `parser`
+(토큰 0, 신뢰도 1.0), 파서가 없고 파일과 LLM 키가 있으면 `llm`, 그 밖에는 `stub`(모두 `null`,
+사유는 `notes`). 양식이 다르면 파서는 추측하지 않고 `LayoutError` 로 멈춥니다.
+
+**2. 형식별 로딩** — 모든 로더는 페이지를 돌려주고, 페이지 번호가 `provenance.page` 까지 갑니다.
+
+| 형식 | 페이지 단위 | 규칙 |
+|---|---|---|
+| **PDF** | PDF 쪽 | pymupdf4llm 으로 텍스트 레이어를 읽고 표는 마크다운으로 유지. 텍스트가 없는 쪽은 비워 두고 `notes` 에 `no text on N page(s)` 로 알림(스캔본일 가능성, OCR 을 앞단에). 암호화 파일은 `QAECHI_PDF_PASSWORD` 가 없으면 실패. |
+| **PPTX** | 슬라이드 | 제목을 `# 제목` 으로 맨 앞에. 도형은 **읽는 순서**(위→아래, 왼→오른쪽)로, **그룹 안 도형까지** 읽음. 표는 `\| a \| b \|` 행, **차트**는 시리즈·카테고리 값 표로, 발표자 노트는 `[notes]` 뒤에. |
+| **XLSX / XLSM** | 시트 | **모든 시트**, 숨김 시트도 `(hidden)` 표시와 함께. 수식이 아닌 저장된 값. 빈 행은 빼고 행 끝 빈 셀은 잘라 토큰 낭비를 막되, 중간 빈 셀은 열 정렬을 위해 유지. `1200000.0` → `1200000`, 자정 날짜 → `2026-01-31`, 반올림은 하지 않음. 파서는 시트당 20,000행, LLM 에는 빈 행 제외 앞 300행까지(시트 머리말에 명시). |
+| **CSV** | 파일 전체 | 구분자 자동 감지(`, ; tab \|`), BOM 유무 무관. 행 규칙은 XLSX 와 같음. |
+| **TXT / MD** | 파일 전체 | 그대로. |
+
+**3. 청킹** — 시트 페이지는 길어도 한 청크. 나머지 페이지는 **표 블록**(`|` 2개 이상인 줄)과
+**본문 블록**으로 나누고, 표 블록은 절대 자르지 않으며 1,000자를 넘는 본문만 100자 겹침으로
+자릅니다. 작은 이웃 블록은 1,000자까지 합쳐 표가 자신을 소개하는 문장과 함께 남습니다. 청크마다
+`[doc | period | p.N]` 머리말이 붙고 본문은 원문 그대로입니다.
+
+**4. 근거 인정** — LLM 인용은 청크 원문에서 찾습니다. 비교 전에는 유니코드 호환 형태(전각 숫자,
+NBSP), 따옴표·대시 모양, 로더가 붙인 마크다운(`|`, `**`, `__`, `<br>`), 공백만 맞춥니다. 글자와
+숫자, 그 순서는 그대로 비교하므로 숫자 하나만 바뀌어도 `quoteCheck.notInSource` 에 보고됩니다.
+
+**5. 평가와 저장** — 근거 평가는 `yes` / `no` / `unknown`, 키가 없으면 `unknown` 이지 `yes` 가
+아닙니다. 건너뛴 행·시트, 잘린 시트, 빈 쪽, 원문에 없는 인용은 모두 결과에 집계되며 조용히 버리는
+것은 없습니다.
+
+## 벤치마크
+
+시드를 고정한 합성 코퍼스(덱 20개, 워크북 20개, PDF 형태 페이지 60개, 인용 시험 380회)에서 같은
+파일을 세 방식으로 읽어 비교했습니다. **Naive** 는 흔한 RAG 프로토타입 방식(텍스트 프레임만, 활성
+시트만, 1,000자 고정 창, "숫자가 인용에 있나" 검사), **1.1** 은 이전 릴리스, **1.2** 는 위 규칙입니다.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/benchmark-dark.png">
+  <img alt="벤치마크 차트: qaechi-parser 1.2 는 PPTX 텍스트 100%(naive 11%, 1.1 70%), XLSX 값 100%(naive 34%), 표 보존 100%(naive 22%), 예산 내 청크 100%(1.1 0%), 실제 인용 일치 100%(1.1 75%), 조작 인용 탐지 100%(naive 0%), XLSX 입력 텍스트는 1.1 대비 78% 감소." src="docs/assets/benchmark.png">
+</picture>
+
+| 지표 | Naive | 1.1 | **1.2** |
+|---|---:|---:|---:|
+| PPTX 텍스트 회수율(그룹·표·차트·노트) | 11% | 70% | **100%** |
+| XLSX 값 도달률(숨김 포함 전 시트) | 34% | 100% | **100%** |
+| LLM 에 보내는 XLSX 텍스트(1.1 대비) | 34%¹ | 100% | **22%** |
+| 헤더와 함께 온전히 남은 표 | 22% | 100% | **100%** |
+| 1,000자 예산 안의 청크 | 100% | 0%² | **100%** |
+| 서식이 달라도 일치한 실제 인용 | 100% | 75% | **100%** |
+| 숫자 하나를 바꾼 조작 인용 탐지 | 0% | 100% | **100%** |
+
+¹ 세 시트 중 한 시트만 읽어서 작을 뿐입니다. ² 1.1 은 표가 있는 쪽을 본문까지 통째로 한 청크로 두었습니다.
+
+지표마다 규칙 하나를 떼어 보도록 만든 코퍼스이며, 특정 실제 문서 집합에 대한 주장은 아닙니다.
+`python benchmarks/run.py` 로 재현할 수 있습니다.
+
+## 파서 플러그인
+
+양식이 고정된 문서는 LLM 없이 플러그인이 직접 읽습니다. 작성법은 [README.md](README.md#write-a-parser-plugin)
+와 [`examples/key_value_parser.py`](examples/key_value_parser.py) 를 보세요.
+
+## 참여하기
+
+이슈와 PR 을 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md) 를 먼저 읽어 주세요. 질문과 아이디어는
+[Discussions](https://github.com/qaechi/qaechi-parser/discussions) 에, 보안 문제는 [SECURITY.md](SECURITY.md) 로 알려 주세요.
+
+## 문의
+
+질문, 아이디어, 활용 사례는 [GitHub Discussions](https://github.com/qaechi/qaechi-parser/discussions)
+또는 이메일 [ddaeyongee@gmail.com](mailto:ddaeyongee@gmail.com) 으로 보내 주세요.
+버그는 [Issues](https://github.com/qaechi/qaechi-parser/issues), 보안 문제는 [SECURITY.md](SECURITY.md) 를 따라 주세요.
+
+## 라이선스
+
+[Apache-2.0](LICENSE) © 2026 Taeyong Kang

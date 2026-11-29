@@ -1,0 +1,185 @@
+"""Pipeline nodes and branches. LangGraph and the sequential runner use the same functions.
+
+There is no gate node. Accepting or rejecting a result is the caller's job:
+whoever extracts a value should not also be the one who approves it.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+import uuid
+from typing import Any, Literal
+
+from .. import config, registry, sources
+from ..schemas import Extraction, QuoteCheck
+from ..store import get_store, now
+from . import extract as ex
+from . import index as vector
+from .chunk import chunk_pages
+from .grade import grade
+from .load import empty_pages, load
+from .prompts import PROMPT_VERSION
+from .retrieve import MAX_REWRITES, can_broaden, narrow, queries
+from .state import PipelineState
+from .verbatim import check_quotes
+
+log = logging.getLogger("qaechi.parser.pipeline")
+
+
+def fetch(state: PipelineState) -> dict[str, Any]:
+    req = state["req"]
+    path = state.get("local_path")
+    if path is None:
+        fetched = sources.fetch(req.source)
+        if fetched is not None:
+            path = fetched.path
+            if fetched.temporary:
+                state["run"]["temp_path"] = path
+
+    spec = registry.find(req.doc_type, path, req.source_kind)
+    if spec is not None:
+        return {"path": path, "route": "parser", "parser": spec}
+    if path is None:
+        return {"path": None, "route": "stub", "parser": None,
+                "stub_reason": "no source backend configured"}
+    if not config.llm_available():
+        return {"path": path, "route": "stub", "parser": None,
+                "stub_reason": f"no parser for doc_type '{req.doc_type}' and no LLM configured"}
+    return {"path": path, "route": "llm", "parser": None}
+
+
+def after_fetch(state: PipelineState) -> Literal["parse", "load", "extract"]:
+    route = state["route"]
+    if route == "parser":
+        return "parse"
+    return "load" if route == "llm" else "extract"
+
+
+def parse(state: PipelineState) -> dict[str, Any]:
+    req = state["req"]
+    spec = state["parser"]
+    assert spec is not None and state.get("path")
+    doc = registry.ParseInput(path=state["path"], document_id=req.document_id,
+                              doc_type=req.doc_type, period=req.period,
+                              source_kind=req.source_kind, fields=tuple(req.fields))
+    t0 = time.monotonic()
+    out = ex.run_parser(spec, doc)
+    log.info("parser %s done in %.1fs, %d fields, %d lines", spec.name,
+             time.monotonic() - t0, len(out.fields), len(out.lines))
+    # Values read straight from cells are not generated, so they are not graded.
+    return {"output": out, "verdict": "yes", "context": []}
+
+
+def load_pages(state: PipelineState) -> dict[str, Any]:
+    return {"pages": load(state["path"] or "", config.pdf_password())}
+
+
+def chunk(state: PipelineState) -> dict[str, Any]:
+    req = state["req"]
+    return {"chunks": chunk_pages(state["pages"], req.doc_type, req.period)}
+
+
+def index(state: PipelineState) -> dict[str, Any]:
+    # Indexing only helps narrowing. Its failure must not fail extraction.
+    if not config.retrieve_enabled():
+        return {}
+    try:
+        stored = vector.index.store(state["req"].document_id, state["chunks"])
+        log.info("indexed %d chunks", stored)
+    except Exception:  # noqa: BLE001
+        log.warning("indexing failed, extraction continues", exc_info=True)
+    return {}
+
+
+def retrieve(state: PipelineState) -> dict[str, Any]:
+    chunks = state["chunks"]
+    if not config.retrieve_enabled():
+        return {"context": chunks, "retrieval": None}
+    req = state["req"]
+    context, info = narrow(req.document_id, chunks, queries(req.fields, req.lines))
+    return {"context": context, "retrieval": info}
+
+
+def extract(state: PipelineState) -> dict[str, Any]:
+    req = state["req"]
+    if state["route"] == "stub":
+        return {"output": ex.run_stub(req.fields, state.get("stub_reason", "no input")),
+                "context": []}
+    context = state.get("context", [])
+    t0 = time.monotonic()
+    out = ex.run_llm(req.document_id, req.fields, req.lines, context)
+    log.info("llm extraction done in %.1fs over %d chunks", time.monotonic() - t0, len(context))
+    return {"output": out}
+
+
+def grade_node(state: PipelineState) -> dict[str, Any]:
+    if state["route"] == "stub":
+        return {"verdict": "unknown"}
+    return {"verdict": grade(state["output"], state.get("context", []))}
+
+
+def after_grade(state: PipelineState) -> Literal["rewrite", "save"]:
+    # Retry only on a clear 'no', only once, and only if there is more context to add.
+    if (
+        config.rewrite_enabled()
+        and state.get("verdict") == "no"
+        and state.get("attempts", 0) < MAX_REWRITES
+        and can_broaden(state.get("chunks", []), state.get("context", []))
+    ):
+        return "rewrite"
+    return "save"
+
+
+def rewrite(state: PipelineState) -> dict[str, Any]:
+    log.info("grade said no, extracting again with the full context")
+    return {"context": state["chunks"], "attempts": state.get("attempts", 0) + 1}
+
+
+def save(state: PipelineState) -> dict[str, Any]:
+    req = state["req"]
+    out = state["output"]
+    spec = state.get("parser")
+    route = state["route"]
+    payload = dict(out.payload)
+    if state.get("retrieval") is not None:
+        payload["retrieval"] = {**(state["retrieval"] or {}), "attempts": state.get("attempts", 0)}
+
+    if route == "parser" and spec is not None:
+        version = f"{spec.name}-{spec.version}"
+    elif route == "llm":
+        version = f"llm-{config.llm_model()}-p{PROMPT_VERSION}"
+    else:
+        version = None
+
+    notes = list(out.notes)
+    empty = empty_pages(state.get("pages", []))
+    if route == "llm" and empty:
+        # Say which pages had nothing to read, so a scanned page is not a silent gap.
+        shown = ", ".join(map(str, empty[:20])) + (" ..." if len(empty) > 20 else "")
+        notes.append(f"no text on {len(empty)} page(s): {shown} (scanned? add OCR in front)")
+
+    result = Extraction(
+        id=str(uuid.uuid4()),
+        job_id=state.get("job_id"),
+        document_id=req.document_id,
+        doc_type=req.doc_type,
+        route=route,
+        parser=spec.name if spec else None,
+        parser_version=version,
+        fields=out.fields,
+        lines=out.lines,
+        total=out.total,
+        groundedness=state.get("verdict", "unknown"),
+        quote_check=check_quotes(out.fields, out.lines, out.total, state.get("context", []))
+        if route == "llm" else QuoteCheck(),
+        stub=route == "stub",
+        notes=notes,
+        payload=payload,
+        created_at=now(),
+    )
+    job_id = state.get("job_id")
+    if job_id is not None:
+        get_store().save_result(result)
+        get_store().update_job(job_id, "succeeded", result_id=result.id)
+    return {"result": result}

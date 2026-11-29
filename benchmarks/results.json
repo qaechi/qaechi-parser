@@ -1,0 +1,40 @@
+{
+  "seed": 7,
+  "pptx_text_coverage": {
+    "naive": 0.11111111111111112,
+    "v11": 0.6983333333333334,
+    "v12": 1.0
+  },
+  "xlsx_value_coverage": {
+    "naive": 0.3438712946622994,
+    "v11": 1.0,
+    "v12": 1.0
+  },
+  "xlsx_chars": {
+    "naive": 145657,
+    "v11": 424618,
+    "v12": 93017
+  },
+  "xlsx_load_seconds_per_book": 0.01982586833376748,
+  "table_intact": {
+    "naive": 0.21666666666666667,
+    "v11": 1.0,
+    "v12": 1.0
+  },
+  "chunks_in_budget": {
+    "naive": 1.0,
+    "v11": 0.0,
+    "v12": 1.0
+  },
+  "quotes_accepted": {
+    "naive": 1.0,
+    "v11": 0.75,
+    "v12": 1.0
+  },
+  "fakes_flagged": {
+    "naive": 0.0,
+    "v11": 1.0,
+    "v12": 1.0
+  },
+  "quote_trials": 380
+}

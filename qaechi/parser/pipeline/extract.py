@@ -1,0 +1,116 @@
+"""Extraction routes. All three produce the same `ParseOutput`.
+
+  parser  a registered plugin reads the file directly. No tokens, confidence 1.0
+  llm     structured output over the chunks, every value with a quote
+  stub    nothing to read (no source or no LLM). Values stay null; nothing is invented
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel, Field, create_model
+
+from .. import llm
+from ..registry import ParseInput, ParseOutput, ParserSpec
+from ..schemas import FieldKind, FieldSpec, FieldValue, LineItem, Provenance
+from .chunk import Chunk
+from .prompts import EXTRACT_SYSTEM_PROMPT, fence
+from .verbatim import find_chunk
+
+_TYPES: dict[FieldKind, type] = {"text": str, "integer": int, "number": float, "date": str}
+
+
+class Cited(BaseModel):
+    quote: str | None = Field(default=None, description="exact text copied from the document")
+    page: int | None = Field(default=None, description="page number from the chunk header")
+    confidence: float = Field(default=0.0, ge=0, le=1)
+
+
+class CitedLine(Cited):
+    label: str
+    amount: float | None = None
+
+
+def _field_model(spec: FieldSpec) -> type[Cited]:
+    hint = "ISO date YYYY-MM-DD" if spec.kind == "date" else spec.kind
+    return create_model(
+        f"Field_{spec.name}",
+        __base__=Cited,
+        value=(_TYPES[spec.kind] | None, Field(default=None, description=hint)),
+    )
+
+
+def output_model(fields: list[FieldSpec], lines: bool) -> type[BaseModel]:
+    """Build the structured-output schema from the requested fields."""
+    defs: dict[str, Any] = {
+        f.name: (_field_model(f) | None, Field(default=None, description=f.description or f.name))
+        for f in fields
+    }
+    if lines:
+        defs["lines"] = (list[CitedLine], Field(default_factory=list))
+        defs["total"] = (CitedLine | None, Field(default=None, description="document total"))
+    return create_model("Extracted", **defs)
+
+
+def _number(value: float | None) -> int | float | None:
+    # Keep integers as integers so amounts do not come back as 1000.0.
+    if value is None:
+        return None
+    return int(value) if float(value).is_integer() else value
+
+
+def cite(document_id: str, item: Cited | None, value: Any,
+         chunks: list[Chunk]) -> FieldValue:
+    if item is None:
+        return FieldValue(value=None, confidence=0.0)
+    prov = None
+    if item.quote:
+        chunk = find_chunk(item.quote, chunks)
+        prov = Provenance(document_id=document_id, quote=item.quote,
+                          chunk_id=chunk.ord if chunk else None,
+                          page=chunk.page_no if chunk else item.page)
+    return FieldValue(value=value, confidence=item.confidence, provenance=prov)
+
+
+def run_llm(document_id: str, fields: list[FieldSpec], lines: bool,
+            chunks: list[Chunk]) -> ParseOutput:
+    if not fields and not lines:
+        raise ValueError("nothing to extract: pass `fields` or set `lines` to true")
+    context = "\n\n".join(c.content for c in chunks)
+    llm.check_input_chars(context, "extract")
+    model = output_model(fields, lines)
+    structured = llm.chat_model().with_structured_output(model, method="function_calling")
+    data = structured.invoke([
+        {"role": "system", "content": EXTRACT_SYSTEM_PROMPT},
+        {"role": "user", "content": fence(context)},
+    ])
+    return to_output(document_id, fields, lines, data, chunks)
+
+
+def to_output(document_id: str, fields: list[FieldSpec], lines: bool, data: BaseModel,
+              chunks: list[Chunk]) -> ParseOutput:
+    out = ParseOutput()
+    for spec in fields:
+        item = getattr(data, spec.name, None)
+        raw = getattr(item, "value", None)
+        value = _number(raw) if spec.kind in ("integer", "number") else raw
+        out.fields[spec.name] = cite(document_id, item, value, chunks)
+    if lines:
+        for ln in getattr(data, "lines", []):
+            out.lines.append(LineItem(label=ln.label,
+                                      amount=cite(document_id, ln, _number(ln.amount), chunks)))
+        total = getattr(data, "total", None)
+        out.total = cite(document_id, total, _number(getattr(total, "amount", None)), chunks)
+    return out
+
+
+def run_stub(fields: list[FieldSpec], reason: str) -> ParseOutput:
+    return ParseOutput(
+        fields={f.name: FieldValue() for f in fields},
+        notes=[f"stub: {reason}"],
+    )
+
+
+def run_parser(spec: ParserSpec, doc: ParseInput) -> ParseOutput:
+    return spec.fn(doc)

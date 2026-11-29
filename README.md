@@ -1,0 +1,309 @@
+<div align="center">
+
+<img src="docs/assets/brand/qaechi-social-preview-2560x1280.png" alt="qaechi: evidence-first document extraction. Each value comes back with its quote and page." width="100%">
+
+# qaechi-parser
+
+**Evidence-first document extraction for RAG and business systems.**<br>
+Every value comes back with the exact quote and page it was read from.
+
+[![CI](https://github.com/qaechi/qaechi-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/qaechi/qaechi-parser/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/qaechi/qaechi-parser?sort=semver)](https://github.com/qaechi/qaechi-parser/releases)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-qaechi--foundation.github.io-ffd84d?labelColor=101418)](https://qaechi.github.io/qaechi-parser/)
+
+[Quickstart](#quickstart) | [How it works](#how-it-works) | [Parsing rules](#parsing-rules) | [Benchmarks](#benchmarks) | [Plugins](#write-a-parser-plugin) | [API](#http-api) | [Config](#configuration) | [Contact](#contact) | [한국어](README.ko.md)
+
+</div>
+
+---
+
+## Why qaechi-parser
+
+LLM extraction is easy to demo and hard to trust. When a number is wrong, you need to
+know **where it came from**. When the model is unsure, you want `null`, not a guess.
+
+qaechi-parser is the extraction layer of the **Qaechi** framework. It reads a document and
+**proposes** values with evidence. Your system (an ERP, a review queue, an agent)
+decides what to accept.
+
+| qaechi-parser does | qaechi-parser does not |
+|---|---|
+| Load, chunk, index, extract, grade | Authenticate or authorize users |
+| Return each value with `quote` and `page` | Approve, confirm or post anything |
+| Report quotes it could not find in the source | Fix values so totals add up |
+| Count what it skipped or truncated | Drop rows or sheets silently |
+
+## Features
+
+- **Provenance on every value.** `quote`, `page` and `chunkId` for each field and line item.
+- **Verbatim check.** Each LLM quote is matched against the source text; misses are listed in `quoteCheck.notInSource`.
+- **Deterministic parsers first.** Fixed layouts go to plugins that read the file directly: zero tokens, confidence 1.0.
+- **LLM route for the rest.** You describe the fields you want; qaechi-parser builds the structured-output schema.
+- **Groundedness grade.** A second pass labels results `yes` / `no` / `unknown`. No key means `unknown`, never an optimistic `yes`.
+- **Runs without anything.** With no keys and no storage it starts in stub mode and returns `null`s, so you can wire your UI first.
+- **LangGraph optional.** Same nodes and edges run on LangGraph or on a built-in sequential runner.
+- **Safe defaults.** Loopback bind, constant-time token check, API docs off, path traversal blocked, input size limits.
+
+## Quickstart
+
+```bash
+pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+
+# Parse a local file (built-in ledger parser)
+qaechi-parser parse examples/ledger.csv --doc-type ledger
+```
+
+```jsonc
+{
+  "route": "parser",
+  "parser": "ledger",
+  "lines": [
+    { "label": "Design work",
+      "amount": { "value": 1200000, "confidence": 1.0,
+                  "provenance": { "page": 1, "quote": "Design work | 1 | 1,200,000" } } }
+    // ...
+  ],
+  "total": { "value": 1225000, ... },
+  "groundedness": "yes"
+}
+```
+
+Ask an LLM for free-form fields (needs `pip install "qaechi-parser[all]"` and `OPENAI_API_KEY`):
+
+```bash
+qaechi-parser parse contract.pdf --doc-type contract \
+  --field "party:text:the counterparty name" \
+  --field "fee:integer:monthly fee" \
+  --field "start:date:contract start date"
+```
+
+Or from Python:
+
+```python
+import qaechi.parser as qp
+
+result = qp.parse("contract.pdf", "contract",
+                          fields=[{"name": "fee", "kind": "integer"}])
+print(result.fields["fee"].value, result.fields["fee"].provenance.quote)
+```
+
+## How it works
+
+```mermaid
+flowchart LR
+  F[fetch] -->|parser matches| P[parse]
+  F -->|no source / no LLM| S[stub]
+  F -->|LLM route| L[load] --> C[chunk] --> I[index] --> R[retrieve] --> E[extract] --> G[grade]
+  G -->|"no (once)"| W[rewrite] --> E
+  G --> V[save]
+  P --> V
+  S --> V
+```
+
+1. **fetch**: get the file from a local directory or an HTTP object store.
+2. **route**: a registered parser that matches `docType` + extension (+ `sourceKind`) wins. Otherwise LLM, or stub.
+3. **load / chunk**: PDF, PPTX, XLSX (every sheet), CSV, TXT, MD. Tables are never split.
+4. **retrieve** *(opt-in)*: long documents are narrowed to the chunks that hold evidence.
+5. **extract**: structured output with a quote per value.
+6. **grade**: groundedness as a secondary signal; one widened retry on a clear `no` *(opt-in)*.
+7. **save**: the result is stored as a proposal with its quote check.
+
+## Parsing rules
+
+<!-- --8<-- [start:parsing-rules] -->
+
+qaechi-parser decides what to read, how to cut it and what counts as evidence by fixed
+rules, not by model judgment. Same file in, same pages and chunks out.
+
+### 1. Route: who reads the document
+
+| Order | Condition | Route | Tokens | Confidence |
+|---|---|---|---|---|
+| 1 | A registered parser matches `docType` **and** extension (**and** `sourceKind`, if the parser declares any). The most recently registered match wins, so a plugin overrides a built-in. | `parser` | 0 | 1.0 |
+| 2 | No parser, a source file exists and an LLM key is set | `llm` | yes | model's |
+| 3 | Anything else | `stub` (all `null`, with the reason in `notes`) | 0 | 0 |
+
+A parser that does not recognise the layout raises `LayoutError` rather than guessing.
+
+### 2. Load: what each format turns into
+
+Every loader returns **pages**, and the page number travels to `provenance.page`.
+
+| Format | Page = | Rules |
+|---|---|---|
+| **PDF** | PDF page | Text layer via pymupdf4llm, tables kept as markdown. A page with no text is kept empty and reported in `notes` as `no text on N page(s)` (likely scanned; put OCR in front). Encrypted files fail unless `QAECHI_PDF_PASSWORD` opens them. |
+| **PPTX** | slide | Title first as `# title`. Shapes in **reading order** (top-to-bottom, then left-to-right), **including shapes inside groups**. Tables become `\| a \| b \|` rows. **Charts** become a `series \| category...` table with their values. Speaker notes follow a `[notes]` marker. |
+| **XLSX / XLSM** | sheet | **Every sheet**, hidden sheets too (marked `(hidden)`). Cached values, not formulas. Blank rows dropped and trailing empty cells trimmed; empty cells in the middle stay so columns line up. `1200000.0` prints as `1200000`, a midnight datetime as `2026-01-31`; nothing is rounded. Up to 20,000 rows are read per sheet for parsers; the first 300 non-blank rows go to the LLM, and the sheet header says so. |
+| **CSV** | whole file | Delimiter sniffed (`, ; tab \|`), UTF-8 with or without BOM. Same row rules as XLSX. |
+| **TXT / MD** | whole file | As is. |
+
+### 3. Chunk: how pages are cut
+
+| Rule | Why |
+|---|---|
+| A sheet page is one chunk, however long. | A table split from its header loses meaning. |
+| Other pages are cut into **table blocks** (lines with 2+ `\|`) and **prose blocks**. | A PDF page often holds both. |
+| Table blocks are never split. Prose blocks over 1,000 chars are split (100-char overlap). | Retrieval gets small prose chunks without breaking tables. |
+| Small neighbouring blocks are packed together up to 1,000 chars. | A table keeps the sentence that introduces it. |
+| Each chunk starts with `[doc: <type> \| period: <p> \| p.<n>]`. | The model can cite the page. |
+| Chunk text is verbatim. | Quotes are checked against it. |
+
+### 4. Evidence: when a quote counts
+
+Each LLM quote is searched for in the chunk text. Before matching, both sides are normalized
+**only** for: Unicode compatibility forms (full-width `１,０００`, NBSP), typographic quotes and
+dashes (`“ ”` `–` `−`), markdown the loader added (`|`, `**`, `__`, `<br>`), and runs of
+whitespace. Letters, digits and their order must match exactly, so a changed digit, a moved
+decimal point or a dropped minus sign is reported in `quoteCheck.notInSource`.
+
+### 5. Grade and save
+
+- Groundedness is `yes` / `no` / `unknown`; without an LLM key it is `unknown`, never `yes`.
+  Parser results are `yes` because their values are read, not generated.
+- A clear `no` retries once with the full context, and only if `QAECHI_REWRITE` is on.
+- Nothing is dropped silently: skipped rows, skipped sheets, truncated sheets, empty pages and
+  quotes not found in the source are all counted in the result.
+
+<!-- --8<-- [end:parsing-rules] -->
+
+## Benchmarks
+
+What these rules buy you, measured on a seeded synthetic corpus (20 decks, 20 workbooks,
+60 PDF-style pages, 380 quote trials). Each pipeline reads the same files:
+
+- **Naive baseline**: what a quick RAG prototype does (text frames only, active sheet only,
+  a fixed 1,000-char window, "is the number in the quote" check).
+- **qaechi-parser 1.1**: the previous release's rules.
+- **qaechi-parser 1.2**: the rules described above.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/benchmark-dark.png">
+  <img alt="Benchmark chart: qaechi-parser 1.2 recovers 100% of PPTX text (naive 11%, 1.1 70%), reaches 100% of XLSX values (naive 34%), keeps 100% of tables whole (naive 22%), keeps 100% of chunks within budget (1.1 0%), matches 100% of genuine quotes (1.1 75%) and flags 100% of invented quotes (naive 0%), while sending 78% less XLSX text than 1.1." src="docs/assets/benchmark.png">
+</picture>
+
+| Metric | Naive | v1.1 | **v1.2** |
+|---|---:|---:|---:|
+| PPTX text recovered (groups, tables, charts, notes) | 11% | 70% | **100%** |
+| XLSX values reachable (all sheets, incl. hidden) | 34% | 100% | **100%** |
+| XLSX text sent to the LLM (relative to 1.1) | 34%¹ | 100% | **22%** |
+| Tables kept whole with their header | 22% | 100% | **100%** |
+| Chunks within the 1,000-char budget | 100% | 0%² | **100%** |
+| Genuine quotes matched despite formatting | 100% | 75% | **100%** |
+| Invented quotes flagged (one digit changed) | 0% | 100% | **100%** |
+| Tokens spent on a `ledger` file (parser route) | n/a | 0 | **0** |
+
+¹ Smaller only because it reads one sheet of three. ² 1.1 kept any page with a table as one
+chunk, prose included.
+
+The corpus isolates one rule per metric; it is not a claim about any specific real-world
+document set. Reproduce or extend it with:
+
+```bash
+pip install -e ".[parse,dev]" langchain-text-splitters matplotlib
+python benchmarks/run.py   # writes benchmarks/results.json and docs/assets/benchmark*.png
+```
+
+## Write a parser plugin
+
+A plugin reads one fixed layout and never calls an LLM.
+
+```python
+from qaechi.parser.registry import LayoutError, ParseInput, ParseOutput, register
+from qaechi.parser.schemas import FieldValue, Provenance
+
+@register("acme_invoice", doc_types={"invoice"}, extensions=(".xlsx",),
+          source_kinds={"acme"}, version="1")
+def parse(doc: ParseInput) -> ParseOutput:
+    ...
+    if header_not_found:
+        raise LayoutError("not an ACME invoice")   # stop rather than misread
+    return ParseOutput(fields={"invoice_no": FieldValue(
+        value="A-001", confidence=1.0,
+        provenance=Provenance(document_id=doc.document_id, page=1, quote="Invoice No. A-001"))})
+```
+
+Load it with `QAECHI_PLUGINS=my_package.acme`, or ship it as a package with an entry point:
+
+```toml
+[project.entry-points."qaechi.parsers"]
+acme = "my_package.acme"
+```
+
+See [`examples/key_value_parser.py`](examples/key_value_parser.py) for a runnable one.
+
+## HTTP API
+
+```bash
+cp .env.example .env            # sets QAECHI_INTERNAL_TOKEN and QAECHI_SOURCE_DIR
+qaechi-parser serve                # 127.0.0.1:3100
+```
+
+| Method | Path | |
+|---|---|---|
+| `GET` | `/health` | status, engine, optional modules (no token) |
+| `POST` | `/jobs` | queue a job, returns `202` right away |
+| `GET` | `/jobs/{jobId}` | `queued` / `running` / `succeeded` / `failed` |
+| `GET` | `/results?documentId=&limit=&offset=` | list results (`limit` 1 to 200) |
+| `GET` | `/results/{id}` | full result with provenance |
+| `GET` | `/parsers` | registered parsers |
+
+```bash
+curl -X POST http://127.0.0.1:3100/jobs \
+  -H "X-Internal-Token: $QAECHI_INTERNAL_TOKEN" -H "Content-Type: application/json" \
+  -d '{"documentId":"doc-1","source":"ledger.csv","docType":"ledger"}'
+```
+
+JSON is camelCase. Full contract: [`docs/api.md`](docs/api.md).
+
+## Configuration
+
+| Variable | Default | |
+|---|---|---|
+| `QAECHI_INTERNAL_TOKEN` | *(required for API)* | shared token for `X-Internal-Token` |
+| `QAECHI_SOURCE_DIR` | | read sources from this directory |
+| `QAECHI_SOURCE_URL` / `QAECHI_SOURCE_TOKEN` | | read sources from `{url}/{source}` with a bearer token |
+| `OPENAI_API_KEY` | | enables the LLM route and grading |
+| `QAECHI_LLM_MODEL` | `gpt-4o-mini` | |
+| `QAECHI_RETRIEVE` / `QAECHI_REWRITE` | off | narrowing and one retry (they change results) |
+| `QAECHI_PLUGINS` | | comma-separated modules to import |
+| `QAECHI_PDF_PASSWORD` | | for encrypted PDFs |
+
+All variables: [`.env.example`](.env.example).
+
+## Install options
+
+| Extra | Adds |
+|---|---|
+| *(none)* | service, CSV/TXT, stub mode |
+| `parse` | PDF, PPTX, XLSX, HTTP sources |
+| `llm` | LLM extraction, grading, LangGraph |
+| `all` | both |
+
+Docker: `docker build -t qaechi-parser . && docker run -p 127.0.0.1:3100:3100 --env-file .env qaechi-parser`
+
+## Roadmap
+
+- [ ] Postgres / pgvector store
+- [ ] More model providers
+- [ ] OCR front end for scanned PDFs
+- [ ] Evaluation harness with golden sets
+
+Ideas and votes are welcome in [Discussions](https://github.com/qaechi/qaechi-parser/discussions).
+
+## Contributing
+
+Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; commits follow
+[Conventional Commits](https://www.conventionalcommits.org/) so releases are automatic.
+Security reports go through [SECURITY.md](SECURITY.md), not public issues.
+
+## Contact
+
+Questions, ideas and use-case reports: [GitHub Discussions](https://github.com/qaechi/qaechi-parser/discussions)
+or email [ddaeyongee@gmail.com](mailto:ddaeyongee@gmail.com).
+Bugs go to [Issues](https://github.com/qaechi/qaechi-parser/issues); security reports follow [SECURITY.md](SECURITY.md).
+
+## License
+
+[Apache-2.0](LICENSE) © 2026 Taeyong Kang
