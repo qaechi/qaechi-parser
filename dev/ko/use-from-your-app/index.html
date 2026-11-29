@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python, Node.js, TypeScript, Java 애플리케이션에서 qaechi-parser를 의존성으로 선언하고 호출하는 방법과 qaechi-examples의 실행 가능한 샘플.">
+        <meta name="description" content="Python, Node.js, TypeScript, Java 애플리케이션에서 qaechi-parser를 의존성으로 선언하고 호출하는 방법, 근거 JSON 읽는 법, 오류 대응, 운영 준비.">
       
       
         <meta name="author" content="Taeyong Kang">
@@ -77,14 +77,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="qaechi-parser">
   <meta property="og:title" content="내 앱에서 사용하기 - qaechi-parser">
-  <meta property="og:description" content="Python, Node.js, TypeScript, Java 애플리케이션에서 qaechi-parser를 의존성으로 선언하고 호출하는 방법과 qaechi-examples의 실행 가능한 샘플.">
+  <meta property="og:description" content="Python, Node.js, TypeScript, Java 애플리케이션에서 qaechi-parser를 의존성으로 선언하고 호출하는 방법, 근거 JSON 읽는 법, 오류 대응, 운영 준비.">
   <meta property="og:url" content="https://qaechi.github.io/qaechi-parser/latest/ko/use-from-your-app/">
   <meta property="og:image" content="https://qaechi.github.io/qaechi-parser/latestassets/brand/qaechi-social-preview-1280x640.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="내 앱에서 사용하기 - qaechi-parser">
-  <meta name="twitter:description" content="Python, Node.js, TypeScript, Java 애플리케이션에서 qaechi-parser를 의존성으로 선언하고 호출하는 방법과 qaechi-examples의 실행 가능한 샘플.">
+  <meta name="twitter:description" content="Python, Node.js, TypeScript, Java 애플리케이션에서 qaechi-parser를 의존성으로 선언하고 호출하는 방법, 근거 JSON 읽는 법, 오류 대응, 운영 준비.">
   <meta name="twitter:image" content="https://qaechi.github.io/qaechi-parser/latestassets/brand/qaechi-social-preview-1280x640.png">
   <meta name="theme-color" content="#101418">
 
@@ -1138,7 +1138,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        의존성 선언
+        방식 고르기
       
     </span>
   </a>
@@ -1149,7 +1149,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        호출하기
+        의존성 선언
       
     </span>
   </a>
@@ -1160,7 +1160,40 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        운영 전에 확인할 것
+        호출하기
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        결과 읽기
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        문제가 생기면
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        운영 전에
       
     </span>
   </a>
@@ -1213,7 +1246,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        의존성 선언
+        방식 고르기
       
     </span>
   </a>
@@ -1224,7 +1257,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        호출하기
+        의존성 선언
       
     </span>
   </a>
@@ -1235,7 +1268,40 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        운영 전에 확인할 것
+        호출하기
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        결과 읽기
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        문제가 생기면
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        운영 전에
       
     </span>
   </a>
@@ -1309,11 +1375,32 @@
 
 <h1 id="_1">내 앱에서 사용하기<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>qaechi-parser는 Python 엔진입니다. <strong>Python 앱은 바로 import하고, 다른 언어의 앱은 qaechi-parser를
-서비스로 띄워 HTTP API를 호출합니다.</strong> 두 방식 모두 같은 JSON을 돌려줍니다. 모든 값에 <code>quote</code>와
+서비스로 띄워 HTTP API를 호출합니다.</strong> 두 방식 모두 같은 JSON을 돌려주며, 모든 값에 <code>quote</code>와
 <code>page</code>가 붙습니다.</p>
-<p>언어별로 실행하고 테스트까지 마친 샘플은
-<strong><a href="https://github.com/qaechi/qaechi-examples/blob/main/README.ko.md">qaechi/qaechi-examples</a></strong>에 있습니다.</p>
-<h2 id="_2">의존성 선언<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>언어별 실행 가능한 샘플은
+<strong><a href="https://github.com/qaechi/qaechi-examples/blob/main/README.ko.md">qaechi/qaechi-examples</a></strong>에 있고,
+변경이 있을 때마다 CI가 실제 qaechi-parser를 상대로 모든 샘플을 실행합니다.</p>
+<h2 id="_2">방식 고르기<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<div class="grid cards">
+<ul>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.14 7.5A2.86 2.86 0 0 1 22 10.36v3.78A2.86 2.86 0 0 1 19.14 17H12c0 .39.32.96.71.96H17v1.68a2.86 2.86 0 0 1-2.86 2.86H9.86A2.86 2.86 0 0 1 7 19.64v-3.75a2.85 2.85 0 0 1 2.86-2.85h5.25a2.85 2.85 0 0 0 2.85-2.86V7.5zm-4.28 11.79c-.4 0-.72.3-.72.89s.32.71.72.71a.71.71 0 0 0 .71-.71c0-.59-.32-.89-.71-.89m-10-1.79A2.86 2.86 0 0 1 2 14.64v-3.78A2.86 2.86 0 0 1 4.86 8H12c0-.39-.32-.96-.71-.96H7V5.36A2.86 2.86 0 0 1 9.86 2.5h4.28A2.86 2.86 0 0 1 17 5.36v3.75a2.85 2.85 0 0 1-2.86 2.85H8.89a2.85 2.85 0 0 0-2.85 2.86v2.68zM9.14 5.71c.4 0 .72-.3.72-.89s-.32-.71-.72-.71c-.39 0-.71.12-.71.71s.32.89.71.89"/></svg></span> <strong>라이브러리, 내 프로세스 안에서</strong></p>
+<hr />
+<p><code>import qaechi.parser</code> 후 <code>parse()</code>를 호출합니다. 서버도, 토큰도, 네트워크 왕복도 없습니다.</p>
+<p><strong>이럴 때:</strong> 앱이 Python인 경우. 스크립트, 노트북, FastAPI, Django 백엔드, 배치 작업.</p>
+<p><a href="https://github.com/qaechi/qaechi-examples/tree/main/parser/python-library"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Python 샘플</a></p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 19h1a1 1 0 0 1 1 1h7v2h-7a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1H2v-2h7a1 1 0 0 1 1-1h1v-2H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7zM4 3h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1m5 4h1V5H9zm0 8h1v-2H9zM5 5v2h2V5zm0 8v2h2v-2z"/></svg></span> <strong>서비스, HTTP로</strong></p>
+<hr />
+<p>qaechi-parser를 앱 옆에 띄우고 <code>POST /jobs</code>를 호출합니다. 작업은 백그라운드에서 실행됩니다.</p>
+<p><strong>이럴 때:</strong> 앱이 Node.js, TypeScript, Java 등인 경우, 문서가 큰 경우, 여러 앱이 파서 하나를
+함께 쓰는 경우.</p>
+<p><a href="https://github.com/qaechi/qaechi-examples/blob/main/README.ko.md"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> HTTP 샘플</a></p>
+</li>
+</ul>
+</div>
+<h2 id="_3">의존성 선언<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">Node.js / TypeScript</label><label for="__tabbed_1_3">Java</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -1357,8 +1444,8 @@ extras: <code>parse</code>(PDF, PPTX, XLSX), <code>llm</code>(LLM 경로), <code
 </div>
 </div>
 <p>항상 릴리스 태그로 고정하세요. <code>main</code>은 릴리스 사이에 바뀔 수 있습니다.</p>
-<h2 id="_3">호출하기<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:4"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Python</label><label for="__tabbed_2_2">JavaScript</label><label for="__tabbed_2_3">TypeScript</label><label for="__tabbed_2_4">Java</label></div>
+<h2 id="_4">호출하기<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:5"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><input id="__tabbed_2_5" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Python</label><label for="__tabbed_2_2">JavaScript</label><label for="__tabbed_2_3">TypeScript</label><label for="__tabbed_2_4">Java</label><label for="__tabbed_2_5">curl</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">qaechi.parser</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qp</span>
@@ -1387,6 +1474,13 @@ extras: <code>parse</code>(PDF, PPTX, XLSX), <code>llm</code>(LLM 경로), <code
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">result</span><span class="p">.</span><span class="na">total</span><span class="p">().</span><span class="na">provenance</span><span class="p">().</span><span class="na">quote</span><span class="p">();</span><span class="w">   </span><span class="c1">// "Total |  | 1225000"</span>
 </span></code></pre></div>
 </div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:3100/jobs<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"X-Internal-Token: </span><span class="nv">$QAECHI_INTERNAL_TOKEN</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"documentId":"ledger-2026-11","source":"ledger.csv","docType":"ledger","lines":true}'</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># -&gt; {"jobId":"...","status":"queued",...}   이후 GET /jobs/{jobId}로 상태 조회</span>
+</span></code></pre></div>
+</div>
 </div>
 </div>
 <p>서비스 방식에서 <code>extract</code> 한 번은 요청 세 번으로 이루어집니다.</p>
@@ -1401,16 +1495,124 @@ extras: <code>parse</code>(PDF, PPTX, XLSX), <code>llm</code>(LLM 경로), <code
   App-&gt;&gt;Q: GET /results/{resultId}
   Q--&gt;&gt;App: Extraction (값마다 quote와 page)</code></pre>
 <p><code>source</code>는 서비스의 <code>QAECHI_SOURCE_DIR</code> 기준 경로이거나 객체 저장소(<code>QAECHI_SOURCE_URL</code>)의 키입니다.
-<code>/health</code>를 제외한 모든 호출에 <code>X-Internal-Token</code> 헤더를 보냅니다. 전체 필드는
-<a href="../../api/">HTTP API</a>를 참고하세요.</p>
-<h2 id="_4">운영 전에 확인할 것<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+파일은 서비스가 직접 읽으므로 내용이 아니라 이름만 보냅니다. <code>/health</code>를 제외한 모든 호출에
+<code>X-Internal-Token</code> 헤더를 보냅니다. 전체 필드는 <a href="../../api/">HTTP API</a>를 참고하세요.</p>
+<h2 id="_5">결과 읽기<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p>모든 값에 근거가 붙습니다. 번호를 누르면 각 필드의 의미가 나옵니다.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">"route"</span><span class="p">:</span><span class="w"> </span><span class="s2">"parser"</span><span class="p">,</span><span class="w"> </span><span class="c1">// (1)!</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">"groundedness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yes"</span><span class="p">,</span><span class="w"> </span><span class="c1">// (2)!</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">"lines"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">      </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Design work"</span><span class="p">,</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">        </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mi">1200000</span><span class="p">,</span><span class="w"> </span><span class="c1">// (3)!</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">        </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">        </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Design work | 1 | 1,200,000"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// (4)!</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span><span class="p">],</span>
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">    </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mi">1225000</span><span class="p">,</span>
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">    </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Total |  | 1225000"</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="w">    </span><span class="nt">"fee"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// (5)!</span>
+</span><span id="__span-8-20"><a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-8-21"><a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="w">  </span><span class="nt">"quoteCheck"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"checked"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"notInSource"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (6)!</span>
+</span><span id="__span-8-22"><a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="w">  </span><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="c1">// (7)!</span>
+</span><span id="__span-8-23"><a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="p">}</span>
+</span></code></pre></div>
+<ol>
+<li>읽은 방식: <code>parser</code>(결정적 플러그인, 토큰 0개), <code>llm</code>, <code>stub</code>(소스나 모델이 설정되지 않아 모든 값이 <code>null</code>).</li>
+<li>LLM 경로의 2차 점검 결과: <code>yes</code>, <code>no</code>, <code>unknown</code>. 보장이 아니라 신호로 다루세요.</li>
+<li>숫자는 숫자로 돌아옵니다. <code>(5000)</code>은 <code>-5000</code>, <code>1,200,000</code>은 <code>1200000</code>이 됩니다.</li>
+<li>값을 읽어 온 원문 그대로의 텍스트와 쪽 번호입니다. 화면에서 값 옆에 함께 보여 주세요.</li>
+<li><code>null</code>은 <strong>근거를 찾지 못했다</strong>는 뜻이며 추측값이 아닙니다. 0으로 저장하지 말고 검토로 보내세요.</li>
+<li>모델이 준 인용 중 문서에 없는 것입니다. 여기 있는 항목은 사람이 확인해야 합니다.</li>
+<li>읽지 못한 부분입니다. 예: 텍스트가 없는 쪽(OCR 없는 스캔본).</li>
+</ol>
+<h2 id="_6">문제가 생기면<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>조치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>401</code></td>
+<td><code>X-Internal-Token</code>이 없거나 틀림</td>
+<td>서비스를 띄울 때 쓴 토큰과 같은 값을 보내세요</td>
+</tr>
+<tr>
+<td><code>500</code>과 "QAECHI_INTERNAL_TOKEN is not set"</td>
+<td>서비스에 토큰이 설정되지 않음</td>
+<td>서비스에 <code>QAECHI_INTERNAL_TOKEN</code>을 설정하세요</td>
+</tr>
+<tr>
+<td><code>422</code></td>
+<td>요청 본문이 스키마와 맞지 않음</td>
+<td>필드 이름(camelCase)과 <code>source</code>, <code>docType</code>이 있는지 확인하세요</td>
+</tr>
+<tr>
+<td><code>/jobs/{id}</code>, <code>/results/{id}</code>가 <code>404</code></td>
+<td>없는 ID이거나 서비스가 재시작됨</td>
+<td>결과는 기본적으로 메모리에만 저장됩니다. 아래 <em>운영 전에</em> 참고</td>
+</tr>
+<tr>
+<td>작업 <code>status: failed</code></td>
+<td>파일이 없거나, 읽을 수 없거나, 양식이 파서와 맞지 않음</td>
+<td>작업의 <code>error</code>를 읽고 파일이나 <code>docType</code>을 고치세요</td>
+</tr>
+<tr>
+<td>모든 값이 <code>null</code>, <code>route: stub</code></td>
+<td>소스 폴더나 모델이 설정되지 않음</td>
+<td><code>QAECHI_SOURCE_DIR</code>, 자유 형식 문서라면 모델도 설정하세요</td>
+</tr>
+<tr>
+<td>Java에서 본문 없는 <code>400</code> 또는 <code>422</code></td>
+<td>JDK HTTP 클라이언트가 HTTP/2 전환을 요청함</td>
+<td>샘플처럼 <code>HttpClient.Version.HTTP_1_1</code>로 클라이언트를 만드세요</td>
+</tr>
+<tr>
+<td>상태 조회가 끝나지 않음</td>
+<td>LLM 경로의 큰 문서</td>
+<td>마감 시간을 두고 계속 조회하세요. 작업은 <code>QAECHI_JOB_TIMEOUT_SECONDS</code>에 멈춥니다</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_7">운영 전에<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<div class="grid cards">
 <ul>
-<li><strong>서비스를 외부에 열지 마세요.</strong> loopback이나 사설망에만 바인딩하세요. 토큰을 가진 사람은 소스 폴더의 문서를 읽을 수 있습니다.</li>
-<li><strong><code>null</code>은 "검토 필요"로 처리하세요.</strong> 근거가 없는 값은 추측하지 않고 <code>null</code>로 돌아옵니다.</li>
-<li><strong><code>quoteCheck.notInSource</code>를 확인하세요.</strong> 모델이 준 인용 중 원문에 없는 것이 여기에 나옵니다.</li>
-<li><strong>타임아웃을 두세요.</strong> LLM 경로에서 큰 문서는 몇 분 걸릴 수 있습니다. 요청 하나를 붙잡지 말고 상태를 조회하세요.</li>
-<li><strong>모델을 의도적으로 고르세요.</strong> <a href="../models/">LLM 모델 선택 가이드</a>를 참고하세요. 샘플은 내장 파서를 쓰므로 키가 필요 없습니다.</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5zm0 6c1.4 0 2.8 1.1 2.8 2.5V11c.6 0 1.2.6 1.2 1.3v3.5c0 .6-.6 1.2-1.3 1.2H9.2c-.6 0-1.2-.6-1.2-1.3v-3.5c0-.6.6-1.2 1.2-1.2V9.5C9.2 8.1 10.6 7 12 7m0 1.2c-.8 0-1.5.5-1.5 1.3V11h3V9.5c0-.8-.7-1.3-1.5-1.3"/></svg></span> <strong>보안</strong></p>
+<hr />
+<p>서비스는 loopback이나 사설망에만 바인딩하세요. 토큰을 가진 사람은 소스 폴더의 문서를 읽을 수
+있습니다. 토큰은 비밀 저장소에 두고 주기적으로 바꾸며, <code>/docs</code>는 꺼 두세요.</p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3C7.58 3 4 4.79 4 7s3.58 4 8 4 8-1.79 8-4-3.58-4-8-4M4 9v3c0 2.21 3.58 4 8 4s8-1.79 8-4V9c0 2.21-3.58 4-8 4s-8-1.79-8-4m0 5v3c0 2.21 3.58 4 8 4s8-1.79 8-4v-3c0 2.21-3.58 4-8 4s-8-1.79-8-4"/></svg></span> <strong>상태 저장</strong></p>
+<hr />
+<p>작업과 결과는 기본적으로 <strong>메모리</strong>에만 있어 재시작하면 사라집니다. 작업이 성공하면 결과를
+바로 내 데이터베이스로 옮기거나, 영구 저장 <code>Store</code>를 연결하세요.</p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 4A5.5 5.5 0 0 0 2 9.5c0 .5.09 1 .22 1.5H6.3l1.27-3.37c.3-.8 1.48-.88 1.86 0L11.5 13l.59-1.42c.13-.33.48-.58.91-.58h8.78c.13-.5.22-1 .22-1.5A5.5 5.5 0 0 0 16.5 4c-1.86 0-3.5.93-4.5 2.34C11 4.93 9.36 4 7.5 4M3 12.5a1 1 0 0 0-1 1 1 1 0 0 0 1 1h2.44L11 20c1 .9 1 .9 2 0l5.56-5.5H21a1 1 0 0 0 1-1 1 1 0 0 0-1-1h-7.6l-.93 2.3c-.4 1.01-1.55.87-1.92.03L8.5 9.5l-.96 2.33c-.15.38-.49.67-.94.67z"/></svg></span> <strong>상태 확인</strong></p>
+<hr />
+<p><code>GET /health</code>는 토큰 없이 버전, 소스, 모델, 파서 목록을 알려 줍니다. 로드밸런서와 모니터링을
+여기에 연결하세요.</p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2z"/></svg></span> <strong>버전과 모델</strong></p>
+<hr />
+<p>릴리스 태그와 모델 ID(<code>QAECHI_LLM_MODEL</code>)를 고정하고, 바꾸기 전에 내 샘플로 다시 확인하세요.
+<a href="../models/">LLM 모델 선택 가이드</a>를 참고하세요.</p>
+</li>
 </ul>
+</div>
 <p><a href="../../use-from-your-app/">English</a></p>
 
 
@@ -1531,6 +1733,8 @@ extras: <code>parse</code>(PDF, PPTX, XLSX), <code>llm</code>(LLM 경로), <code
     
     
       <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/evidence.js"></script>
       
     
   </body>
