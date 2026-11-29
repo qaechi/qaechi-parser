@@ -114,8 +114,8 @@ extra:
   google_site_verification: ""
   # Page comments (giscus). Get both IDs at https://giscus.app for qaechi/qaechi-parser.
   giscus:
-    repo_id: ""
-    category_id: ""
+    repo_id: "R_kgDOWAUF_w"
+    category_id: "DIC_kwDOWAUF_84DMPmk"
   generator: false        # footer: drop the "Made with Material for MkDocs" credit
   version:
     provider: mike        # header version switcher: latest / 1.2 / dev
