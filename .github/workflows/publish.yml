@@ -56,9 +56,12 @@ jobs:
           name: dist
           path: dist/
 
+  # Runs only when this workflow is started by hand. PyPI Trusted Publishing checks the
+  # top-level workflow, and attestations record it, so an upload from inside a reusable
+  # workflow fails. Releases upload from release.yml instead.
   pypi:
     needs: build
-    if: vars.PYPI_PUBLISH == 'true'
+    if: github.event_name == 'workflow_dispatch' && vars.PYPI_PUBLISH == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     steps:
