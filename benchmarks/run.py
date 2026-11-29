@@ -372,6 +372,14 @@ def chart(results: dict, out: Path, mode: str) -> None:
         ax2.text(s, v + 2, f"{v:.0f}%", ha="center", fontsize=9,
                  color=t["text"] if key == "v12" else t["text2"],
                  fontweight="bold" if key == "v12" else "normal")
+    # Lower is better here (fewer tokens), unlike the left panel: say how much less, on the bar.
+    v12 = chars["v12"] / base * 100
+    saved = round(100 - v12)
+    ax2.text(2, v12 + 10, f"{saved}% less", ha="center", va="bottom", fontsize=10,
+             color=t["v12"], fontweight="bold")
+    ax2.annotate("", xy=(2, v12 + 19), xytext=(1.34, 99),
+                 arrowprops=dict(arrowstyle="-|>", color=t["v12"], lw=1.5,
+                                 connectionstyle="arc3,rad=-0.3"))
     ax2.set_xticks(range(3), ["Naive\n(1 sheet only)", "1.1", "1.2"])
     ax2.set_ylim(0, 118)
     ax2.set_yticks([0, 50, 100], ["0%", "50%", "100%"])
