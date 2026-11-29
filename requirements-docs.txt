@@ -1,2 +1,2 @@
-mkdocs-material>=9.6,<10
+mkdocs-material>=9.8.2,<10
 mike>=2.1,<3
