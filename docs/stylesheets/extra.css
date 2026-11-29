@@ -283,3 +283,53 @@
 @media screen and (min-width: 45em) {
   .md-typeset .qaechi-section .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------------------------------------------------------------------------
+   Home: quick start, evidence demo, comparison, modules
+   ------------------------------------------------------------------------- */
+.md-typeset .qaechi-quick .tabbed-set { margin-top: .4rem; }
+
+/* Evidence demo: values and their source text light up together */
+.md-typeset .qaechi-src { margin: 1rem; border-left-color: var(--qaechi-highlight); }
+.md-typeset .qaechi-src p { font-size: .82rem; line-height: 1.9; }
+.md-typeset .qaechi-json {
+  margin: 0; padding: .9rem 1rem; font-size: .68rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--md-code-bg-color); color: var(--md-code-fg-color);
+}
+.md-typeset .qaechi-json code { background: none; padding: 0; font-size: inherit; color: inherit; }
+.md-typeset .qaechi-ev {
+  cursor: pointer; border-radius: .25em; padding: .05em .2em; outline: none;
+  background: var(--md-typeset-mark-color); transition: background .15s, box-shadow .15s;
+}
+.md-typeset .qaechi-json .qaechi-ev { background: rgba(127, 127, 127, .12); }
+.md-typeset .qaechi-ev.is-on,
+.md-typeset .qaechi-json .qaechi-ev.is-on {
+  background: var(--qaechi-highlight); color: var(--qaechi-ink);
+  box-shadow: 0 0 0 2px rgba(255, 216, 77, .35);
+}
+.md-typeset .qaechi-ev--null.is-on { background: #e8ebef; color: var(--qaechi-ink); box-shadow: 0 0 0 2px #9aa3ad; }
+.md-typeset .qaechi-evidence.is-null .qaechi-src { opacity: .55; }
+.md-typeset .qaechi-hint { margin: .2rem 0 0; font-size: .66rem; color: var(--md-default-fg-color--light); }
+
+/* Comparison table: highlight our column */
+.md-typeset #compare ~ .md-typeset__scrollwrap td:last-child,
+.md-typeset .qaechi-section table td:last-child { background: var(--md-accent-fg-color--transparent); }
+
+/* Qaechi modules */
+.md-typeset ol.qaechi-modules:not([hidden]) {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin: 1rem 0 0; padding: 0; list-style: none;
+}
+.md-typeset .qaechi-modules li {
+  margin: 0; padding: .8rem .8rem .7rem; border-radius: .6rem;
+  border: 1px dashed var(--md-default-fg-color--lighter); background: var(--md-default-bg-color);
+}
+.md-typeset .qaechi-modules li.is-live { border: 1px solid var(--qaechi-highlight); box-shadow: inset 0 3px 0 var(--qaechi-highlight); }
+.md-typeset .qaechi-modules strong { display: block; font-family: var(--qaechi-font); font-size: .9rem; }
+.md-typeset .qaechi-modules span { display: block; margin-top: .25rem; font-size: .64rem; line-height: 1.5; color: var(--md-default-fg-color--light); }
+.md-typeset .qaechi-modules em {
+  display: inline-block; margin-top: .5rem; font-style: normal; font-size: .56rem; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--md-default-fg-color--lighter);
+}
+.md-typeset .qaechi-modules li.is-live em { color: var(--qaechi-kicker, #8a6200); }
+[data-md-color-scheme="slate"] .md-typeset .qaechi-modules li.is-live em { color: var(--qaechi-highlight); }
+@media screen and (max-width: 59.9375em) { .md-typeset ol.qaechi-modules:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

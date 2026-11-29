@@ -1,17 +1,44 @@
 ---
 title: 내 앱에서 사용하기
-description: Python, Node.js, TypeScript, Java 애플리케이션에서 qaechi-parser를 의존성으로 선언하고 호출하는 방법과 qaechi-examples의 실행 가능한 샘플.
+description: Python, Node.js, TypeScript, Java 애플리케이션에서 qaechi-parser를 의존성으로 선언하고 호출하는 방법, 근거 JSON 읽는 법, 오류 대응, 운영 준비.
 ---
 
 # 내 앱에서 사용하기
 
 qaechi-parser는 Python 엔진입니다. **Python 앱은 바로 import하고, 다른 언어의 앱은 qaechi-parser를
-서비스로 띄워 HTTP API를 호출합니다.** 두 방식 모두 같은 JSON을 돌려줍니다. 모든 값에 `quote`와
+서비스로 띄워 HTTP API를 호출합니다.** 두 방식 모두 같은 JSON을 돌려주며, 모든 값에 `quote`와
 `page`가 붙습니다.
 
-언어별로 실행하고 테스트까지 마친 샘플은
-**[qaechi/qaechi-examples](https://github.com/qaechi/qaechi-examples/blob/main/README.ko.md)**에 있습니다.
+언어별 실행 가능한 샘플은
+**[qaechi/qaechi-examples](https://github.com/qaechi/qaechi-examples/blob/main/README.ko.md)**에 있고,
+변경이 있을 때마다 CI가 실제 qaechi-parser를 상대로 모든 샘플을 실행합니다.
 
+## 방식 고르기
+
+<div class="grid cards" markdown>
+
+-   :material-language-python:{ .lg .middle } **라이브러리, 내 프로세스 안에서**
+
+    ---
+
+    `import qaechi.parser` 후 `parse()`를 호출합니다. 서버도, 토큰도, 네트워크 왕복도 없습니다.
+
+    **이럴 때:** 앱이 Python인 경우. 스크립트, 노트북, FastAPI, Django 백엔드, 배치 작업.
+
+    [:octicons-arrow-right-24: Python 샘플](https://github.com/qaechi/qaechi-examples/tree/main/parser/python-library)
+
+-   :material-server-network:{ .lg .middle } **서비스, HTTP로**
+
+    ---
+
+    qaechi-parser를 앱 옆에 띄우고 `POST /jobs`를 호출합니다. 작업은 백그라운드에서 실행됩니다.
+
+    **이럴 때:** 앱이 Node.js, TypeScript, Java 등인 경우, 문서가 큰 경우, 여러 앱이 파서 하나를
+    함께 쓰는 경우.
+
+    [:octicons-arrow-right-24: HTTP 샘플](https://github.com/qaechi/qaechi-examples/blob/main/README.ko.md)
+
+</div>
 
 ## 의존성 선언
 
@@ -103,6 +130,15 @@ qaechi-parser는 Python 엔진입니다. **Python 앱은 바로 import하고, �
     result.total().provenance().quote();   // "Total |  | 1225000"
     ```
 
+=== "curl"
+
+    ```bash
+    curl -s -X POST http://127.0.0.1:3100/jobs \
+      -H "X-Internal-Token: $QAECHI_INTERNAL_TOKEN" -H "Content-Type: application/json" \
+      -d '{"documentId":"ledger-2026-11","source":"ledger.csv","docType":"ledger","lines":true}'
+    # -> {"jobId":"...","status":"queued",...}   이후 GET /jobs/{jobId}로 상태 조회
+    ```
+
 서비스 방식에서 `extract` 한 번은 요청 세 번으로 이루어집니다.
 
 ```mermaid
@@ -119,15 +155,92 @@ sequenceDiagram
 ```
 
 `source`는 서비스의 `QAECHI_SOURCE_DIR` 기준 경로이거나 객체 저장소(`QAECHI_SOURCE_URL`)의 키입니다.
-`/health`를 제외한 모든 호출에 `X-Internal-Token` 헤더를 보냅니다. 전체 필드는
-[HTTP API](../api.md)를 참고하세요.
+파일은 서비스가 직접 읽으므로 내용이 아니라 이름만 보냅니다. `/health`를 제외한 모든 호출에
+`X-Internal-Token` 헤더를 보냅니다. 전체 필드는 [HTTP API](../api.md)를 참고하세요.
 
-## 운영 전에 확인할 것
+## 결과 읽기
 
-- **서비스를 외부에 열지 마세요.** loopback이나 사설망에만 바인딩하세요. 토큰을 가진 사람은 소스 폴더의 문서를 읽을 수 있습니다.
-- **`null`은 "검토 필요"로 처리하세요.** 근거가 없는 값은 추측하지 않고 `null`로 돌아옵니다.
-- **`quoteCheck.notInSource`를 확인하세요.** 모델이 준 인용 중 원문에 없는 것이 여기에 나옵니다.
-- **타임아웃을 두세요.** LLM 경로에서 큰 문서는 몇 분 걸릴 수 있습니다. 요청 하나를 붙잡지 말고 상태를 조회하세요.
-- **모델을 의도적으로 고르세요.** [LLM 모델 선택 가이드](models.md)를 참고하세요. 샘플은 내장 파서를 쓰므로 키가 필요 없습니다.
+모든 값에 근거가 붙습니다. 번호를 누르면 각 필드의 의미가 나옵니다.
+
+```json
+{
+  "route": "parser", // (1)!
+  "groundedness": "yes", // (2)!
+  "lines": [
+    {
+      "label": "Design work",
+      "amount": {
+        "value": 1200000, // (3)!
+        "confidence": 1.0,
+        "provenance": { "page": 1, "quote": "Design work | 1 | 1,200,000" } // (4)!
+      }
+    }
+  ],
+  "total": {
+    "value": 1225000,
+    "provenance": { "page": 1, "quote": "Total |  | 1225000" }
+  },
+  "fields": {
+    "fee": { "value": null, "provenance": null } // (5)!
+  },
+  "quoteCheck": { "checked": 4, "notInSource": [] }, // (6)!
+  "notes": [] // (7)!
+}
+```
+
+1.  읽은 방식: `parser`(결정적 플러그인, 토큰 0개), `llm`, `stub`(소스나 모델이 설정되지 않아 모든 값이 `null`).
+2.  LLM 경로의 2차 점검 결과: `yes`, `no`, `unknown`. 보장이 아니라 신호로 다루세요.
+3.  숫자는 숫자로 돌아옵니다. `(5000)`은 `-5000`, `1,200,000`은 `1200000`이 됩니다.
+4.  값을 읽어 온 원문 그대로의 텍스트와 쪽 번호입니다. 화면에서 값 옆에 함께 보여 주세요.
+5.  `null`은 **근거를 찾지 못했다**는 뜻이며 추측값이 아닙니다. 0으로 저장하지 말고 검토로 보내세요.
+6.  모델이 준 인용 중 문서에 없는 것입니다. 여기 있는 항목은 사람이 확인해야 합니다.
+7.  읽지 못한 부분입니다. 예: 텍스트가 없는 쪽(OCR 없는 스캔본).
+
+## 문제가 생기면
+
+| 증상 | 원인 | 조치 |
+|---|---|---|
+| `401` | `X-Internal-Token`이 없거나 틀림 | 서비스를 띄울 때 쓴 토큰과 같은 값을 보내세요 |
+| `500`과 "QAECHI_INTERNAL_TOKEN is not set" | 서비스에 토큰이 설정되지 않음 | 서비스에 `QAECHI_INTERNAL_TOKEN`을 설정하세요 |
+| `422` | 요청 본문이 스키마와 맞지 않음 | 필드 이름(camelCase)과 `source`, `docType`이 있는지 확인하세요 |
+| `/jobs/{id}`, `/results/{id}`가 `404` | 없는 ID이거나 서비스가 재시작됨 | 결과는 기본적으로 메모리에만 저장됩니다. 아래 *운영 전에* 참고 |
+| 작업 `status: failed` | 파일이 없거나, 읽을 수 없거나, 양식이 파서와 맞지 않음 | 작업의 `error`를 읽고 파일이나 `docType`을 고치세요 |
+| 모든 값이 `null`, `route: stub` | 소스 폴더나 모델이 설정되지 않음 | `QAECHI_SOURCE_DIR`, 자유 형식 문서라면 모델도 설정하세요 |
+| Java에서 본문 없는 `400` 또는 `422` | JDK HTTP 클라이언트가 HTTP/2 전환을 요청함 | 샘플처럼 `HttpClient.Version.HTTP_1_1`로 클라이언트를 만드세요 |
+| 상태 조회가 끝나지 않음 | LLM 경로의 큰 문서 | 마감 시간을 두고 계속 조회하세요. 작업은 `QAECHI_JOB_TIMEOUT_SECONDS`에 멈춥니다 |
+
+## 운영 전에
+
+<div class="grid cards" markdown>
+
+-   :material-shield-lock:{ .lg .middle } **보안**
+
+    ---
+
+    서비스는 loopback이나 사설망에만 바인딩하세요. 토큰을 가진 사람은 소스 폴더의 문서를 읽을 수
+    있습니다. 토큰은 비밀 저장소에 두고 주기적으로 바꾸며, `/docs`는 꺼 두세요.
+
+-   :material-database:{ .lg .middle } **상태 저장**
+
+    ---
+
+    작업과 결과는 기본적으로 **메모리**에만 있어 재시작하면 사라집니다. 작업이 성공하면 결과를
+    바로 내 데이터베이스로 옮기거나, 영구 저장 `Store`를 연결하세요.
+
+-   :material-heart-pulse:{ .lg .middle } **상태 확인**
+
+    ---
+
+    `GET /health`는 토큰 없이 버전, 소스, 모델, 파서 목록을 알려 줍니다. 로드밸런서와 모니터링을
+    여기에 연결하세요.
+
+-   :material-pin:{ .lg .middle } **버전과 모델**
+
+    ---
+
+    릴리스 태그와 모델 ID(`QAECHI_LLM_MODEL`)를 고정하고, 바꾸기 전에 내 샘플로 다시 확인하세요.
+    [LLM 모델 선택 가이드](models.md)를 참고하세요.
+
+</div>
 
 [English](../use-from-your-app.md)
