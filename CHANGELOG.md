@@ -3,6 +3,17 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.0.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v1.2.8...qaechi-parser-v2.0.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* make the HTTP service an optional extra and prepare PyPI release ([#6](https://github.com/qaechi/qaechi-parser/issues/6))
+
+### Features
+
+* make the HTTP service an optional extra and prepare PyPI release ([#6](https://github.com/qaechi/qaechi-parser/issues/6)) ([c24f335](https://github.com/qaechi/qaechi-parser/commit/c24f3354c0418e44e770f11c75bbbb107955f8d2))
+
 ## [1.2.8](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v1.2.7...qaechi-parser-v1.2.8) (2026-11-29)
 
 
