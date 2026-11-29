@@ -1552,8 +1552,9 @@
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">QAECHI_INTERNAL_TOKEN</span><span class="o">=</span>dev<span class="w"> </span><span class="nv">QAECHI_SOURCE_DIR</span><span class="o">=</span>./docs<span class="w"> </span>qaechi-parser<span class="w"> </span>serve
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>localhost:3100/jobs<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-Internal-Token: dev"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w">          </span>-d<span class="w"> </span><span class="s1">'{"documentId":"l-1","source":"ledger.csv","docType":"ledger","lines":true}'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"qaechi-parser[parse,server] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">QAECHI_INTERNAL_TOKEN</span><span class="o">=</span>dev<span class="w"> </span><span class="nv">QAECHI_SOURCE_DIR</span><span class="o">=</span>./docs<span class="w"> </span>qaechi-parser<span class="w"> </span>serve
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>localhost:3100/jobs<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-Internal-Token: dev"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w">          </span>-d<span class="w"> </span><span class="s1">'{"documentId":"l-1","source":"ledger.csv","docType":"ledger","lines":true}'</span>
 </span></code></pre></div>
 </div>
 </div>
