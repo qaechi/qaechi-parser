@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.2.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.1.0...qaechi-parser-v2.2.0) (2026-11-30)
+
+
+### Features
+
+* Kafka queue mode with worker pool and PostgreSQL store ([#11](https://github.com/qaechi/qaechi-parser/issues/11)) ([b595442](https://github.com/qaechi/qaechi-parser/commit/b5954427abc874f3e6b0a8e4a2c64e368d4d53f8))
+
 ## [2.1.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.0.0...qaechi-parser-v2.1.0) (2026-11-30)
 
 
