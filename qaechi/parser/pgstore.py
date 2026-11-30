@@ -3,6 +3,9 @@
     pip install "qaechi-parser[postgres]"
     QAECHI_DATABASE_URL=postgresql://qaechi:secret@db:5432/qaechi
 
+Any PostgreSQL 14+ works, including managed ones: Supabase (direct or pooler URL, add
+?sslmode=require), Neon, Amazon RDS and Aurora PostgreSQL, Google Cloud SQL, Azure.
+
 Tables are created on first use (`qaechi_jobs`, `qaechi_results`). Results are kept as JSONB
 so the wire format and the stored format stay the same.
 """
@@ -57,8 +60,10 @@ class PostgresStore:
             raise RuntimeError("QAECHI_DATABASE_URL needs the postgres extra: "
                                "pip install 'qaechi-parser[postgres]'") from exc
         self._jsonb = Jsonb
+        # prepare_threshold=None: no server-side prepared statements, so transaction-mode
+        # poolers (Supabase pooler, PgBouncer, RDS Proxy) work as well as direct connections.
         self._pool = ConnectionPool(url, min_size=1, max_size=pool_size, open=True,
-                                    kwargs={"autocommit": True})
+                                    kwargs={"autocommit": True, "prepare_threshold": None})
         self._migrate()
 
     def _migrate(self) -> None:

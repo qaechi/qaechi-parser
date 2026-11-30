@@ -55,13 +55,21 @@ otel = [
 kafka = [
   "confluent-kafka>=2.16.2,<3",
 ]
-# Shared job and result store for several processes or hosts.
+# Shared job and result store for several processes or hosts: pick the one you run.
 postgres = [
   "psycopg[binary,pool]>=3.3.9,<4",
 ]
-all = ["qaechi-parser[parse,llm,server,otel,kafka,postgres]"]
+mysql = [
+  "pymysql>=1.2.4,<2",
+]
+mongodb = [
+  "pymongo>=4.20.2,<5",
+  # pymongo allows older dnspython releases that have known vulnerabilities.
+  "dnspython>=2.9.2,<3",
+]
+all = ["qaechi-parser[parse,llm,server,otel,kafka,postgres,mysql,mongodb]"]
 dev = [
-  "qaechi-parser[server,otel,kafka,postgres]",
+  "qaechi-parser[server,otel,kafka,postgres,mysql,mongodb]",
   "pytest>=8,<10",
   "httpx>=0.27,<1",
   "openpyxl>=3.1,<4",

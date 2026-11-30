@@ -41,6 +41,22 @@ HTTP API는 그대로입니다. `POST /jobs`는 여전히 작업 ID와 함께 `2
 [qaechi-stack](https://github.com/qaechi/qaechi-stack/blob/main/README.ko.md)의 **Scale 스택**이 Kafka,
 PostgreSQL, Grafana 대시보드까지 연결된 상태로 제공합니다.
 
+## 데이터베이스 고르기
+
+작업과 결과는 이미 운영 중인 데이터베이스에 둡니다. URL 스킴으로 고르고 맞는 extra를 설치하면 됩니다.
+테이블이나 컬렉션은 처음 시작할 때 만들어집니다.
+
+| 운영 중인 DB | `QAECHI_DATABASE_URL` | Extra |
+|---|---|---|
+| PostgreSQL 14+, Amazon RDS, Aurora PostgreSQL, Neon, Cloud SQL | `postgresql://user:pass@host:5432/qaechi` | `postgres` |
+| Supabase | *Project Settings, Database*의 연결 문자열에 `?sslmode=require`. 직접 연결과 pooler 모두 동작 | `postgres` |
+| MySQL 8.4+, MariaDB 11+, Aurora MySQL | `mysql://user:pass@host:3306/qaechi` (관리형 서비스는 `?ssl=true`) | `mysql` |
+| MongoDB 7+, MongoDB Atlas, Amazon DocumentDB | `mongodb://user:pass@host:27017/qaechi` 또는 `mongodb+srv://...` | `mongodb` |
+| 그 밖의 DB | 작은 `Store` 프로토콜을 구현하고 `qaechi.parser.store.set_store()` 호출 | |
+
+어느 백엔드든 보장은 같습니다. 삽입은 멱등이고, 작업은 원자적으로 선점되므로 다시 전달된 메시지가 두 번
+실행되지 않습니다.
+
 ## worker 확장 방식
 
 파싱은 CPU를 많이 쓰므로 worker **프로세스** 하나가 Kafka consumer 하나이고, 한 번에 작업 하나를 처리합니다.
@@ -101,7 +117,7 @@ polling 대신 이 이벤트를 구독해 문서가 끝나는 즉시 내 시스�
 | 변수 | 기본값 | 용도 |
 |---|---|---|
 | `QAECHI_QUEUE` | `inline` | `kafka`이면 `POST /jobs`가 직접 실행하지 않고 발행 |
-| `QAECHI_DATABASE_URL` | | PostgreSQL. 큐 모드에서는 API와 worker가 작업을 공유하도록 필수 |
+| `QAECHI_DATABASE_URL` | | PostgreSQL, MySQL, MongoDB ([고르기](#데이터베이스-고르기)). 큐 모드에서는 API와 worker가 작업을 공유하도록 필수 |
 | `QAECHI_DATABASE_POOL_SIZE` | `5` | 프로세스당 연결 수 |
 | `QAECHI_KAFKA_BOOTSTRAP_SERVERS` | | 브로커. 예: `kafka:9092` |
 | `QAECHI_KAFKA_TOPIC_JOBS` | `qaechi.parse.jobs` | 작업 요청 |

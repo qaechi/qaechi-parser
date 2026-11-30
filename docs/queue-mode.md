@@ -42,6 +42,22 @@ cannot take the job, `POST /jobs` returns `503` and the job is marked failed, ne
 The ready-made **Scale stack** in [qaechi-stack](https://github.com/qaechi/qaechi-stack) wires
 this up with Kafka, PostgreSQL and the Grafana dashboards.
 
+## Choose a database
+
+Jobs and results live in the database you already run. Pick it with the URL scheme and install the
+matching extra; the tables or collections are created on first start.
+
+| You run | `QAECHI_DATABASE_URL` | Extra |
+|---|---|---|
+| PostgreSQL 14+, Amazon RDS or Aurora PostgreSQL, Neon, Cloud SQL | `postgresql://user:pass@host:5432/qaechi` | `postgres` |
+| Supabase | the connection string from *Project Settings, Database*, with `?sslmode=require`. Direct and pooler URLs both work | `postgres` |
+| MySQL 8.4+, MariaDB 11+, Aurora MySQL | `mysql://user:pass@host:3306/qaechi` (add `?ssl=true` for managed services) | `mysql` |
+| MongoDB 7+, MongoDB Atlas, Amazon DocumentDB | `mongodb://user:pass@host:27017/qaechi` or `mongodb+srv://...` | `mongodb` |
+| Anything else | implement the small `Store` protocol and call `qaechi.parser.store.set_store()` | |
+
+Each backend gives the same guarantees: inserts are idempotent, and a job is claimed atomically so
+a redelivered message never runs twice.
+
 ## How workers scale
 
 Parsing is CPU heavy, so each worker **process** is one Kafka consumer and runs one job at a time.
@@ -103,7 +119,7 @@ values with `GET /results/{resultId}`.
 | Variable | Default | Purpose |
 |---|---|---|
 | `QAECHI_QUEUE` | `inline` | `kafka` makes `POST /jobs` publish instead of running in-process |
-| `QAECHI_DATABASE_URL` | | PostgreSQL. Required in queue mode so the API and workers share jobs |
+| `QAECHI_DATABASE_URL` | | PostgreSQL, MySQL or MongoDB ([choose](#choose-a-database)). Required in queue mode so the API and workers share jobs |
 | `QAECHI_DATABASE_POOL_SIZE` | `5` | Connections per process |
 | `QAECHI_KAFKA_BOOTSTRAP_SERVERS` | | Brokers, e.g. `kafka:9092` |
 | `QAECHI_KAFKA_TOPIC_JOBS` | `qaechi.parse.jobs` | Job requests |
