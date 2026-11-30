@@ -49,7 +49,7 @@ hide: [navigation, toc, path]
 
 ## Start in 30 seconds { #start }
 
-<p class="qaechi-head__lead">The built-in ledger parser needs no API key. Swap in your own document and fields when you are ready.</p>
+<p class="qaechi-head__lead">Try it on the bundled sample ledger. Swap in your own document and fields when you are ready.</p>
 
 </header>
 
@@ -310,7 +310,7 @@ The deposit is set out in Schedule B.</p>
 
 ## Try it in a minute { #try }
 
-Parse a ledger with the built-in parser. No API key needed.
+Parse the bundled sample ledger in one command.
 
 [Getting started :octicons-arrow-right-24:](getting-started.md){ .md-button .md-button--primary }
 [Ask a question :material-forum:](community/index.md){ .md-button }
