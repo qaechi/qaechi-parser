@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.1.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.0.0...qaechi-parser-v2.1.0) (2026-11-30)
+
+
+### Features
+
+* OpenTelemetry metrics and traces ([#9](https://github.com/qaechi/qaechi-parser/issues/9)) ([35593e4](https://github.com/qaechi/qaechi-parser/commit/35593e43450888bbf3eff01e025816b20ed21348))
+
 ## [2.0.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v1.2.8...qaechi-parser-v2.0.0) (2026-11-29)
 
 
