@@ -1454,7 +1454,7 @@
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">]</span>
 </span></code></pre></div>
 <p>또는 <code>pip install "qaechi-parser[parse]"</code>.
-extras: <code>parse</code>(PDF, PPTX, XLSX), <code>llm</code>(LLM 경로), <code>all</code>.</p>
+extras: <code>parse</code>(PDF, PPTX, XLSX), <code>llm</code>(모델 기반 추출), <code>all</code>.</p>
 </div>
 <div class="tabbed-block">
 <p>내 앱은 <strong>서비스</strong>에 의존합니다. 앱 옆에 띄우세요.</p>
@@ -1567,8 +1567,8 @@ extras: <code>parse</code>(PDF, PPTX, XLSX), <code>llm</code>(LLM 경로), <code
 </span><span id="__span-8-23"><a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="p">}</span>
 </span></code></pre></div>
 <ol>
-<li>읽은 방식: <code>parser</code>(결정적 플러그인, 토큰 0개), <code>llm</code>, <code>stub</code>(소스나 모델이 설정되지 않아 모든 값이 <code>null</code>).</li>
-<li>LLM 경로의 2차 점검 결과: <code>yes</code>, <code>no</code>, <code>unknown</code>. 보장이 아니라 신호로 다루세요.</li>
+<li>읽은 방식: <code>parser</code>, <code>llm</code>, <code>stub</code>(소스나 모델이 설정되지 않아 모든 값이 <code>null</code>).</li>
+<li>결과에 대한 2차 점검: <code>yes</code>, <code>no</code>, <code>unknown</code>. 보장이 아니라 신호로 다루세요.</li>
 <li>숫자는 숫자로 돌아옵니다. <code>(5000)</code>은 <code>-5000</code>, <code>1,200,000</code>은 <code>1200000</code>이 됩니다.</li>
 <li>값을 읽어 온 원문 그대로의 텍스트와 쪽 번호입니다. 화면에서 값 옆에 함께 보여 주세요.</li>
 <li><code>null</code>은 <strong>근거를 찾지 못했다</strong>는 뜻이며 추측값이 아닙니다. 0으로 저장하지 말고 검토로 보내세요.</li>
@@ -1622,7 +1622,7 @@ extras: <code>parse</code>(PDF, PPTX, XLSX), <code>llm</code>(LLM 경로), <code
 </tr>
 <tr>
 <td>상태 조회가 끝나지 않음</td>
-<td>LLM 경로의 큰 문서</td>
+<td>큰 문서</td>
 <td>마감 시간을 두고 계속 조회하세요. 작업은 <code>QAECHI_JOB_TIMEOUT_SECONDS</code>에 멈춥니다</td>
 </tr>
 </tbody>

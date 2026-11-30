@@ -1433,7 +1433,7 @@ HTTP 서비스 모두 같은 방식으로 동작합니다.</p>
 <tr>
 <td><code>qaechi_jobs_total</code></td>
 <td><code>route</code>, <code>doc_type</code>, <code>status</code></td>
-<td>작업 수, 실패 수, 토큰 0개인 파서 경로 비율</td>
+<td>작업 수, 실패 수, <code>route</code>별 비율</td>
 </tr>
 <tr>
 <td><code>qaechi_job_duration_seconds</code> (히스토그램)</td>
@@ -1475,7 +1475,7 @@ HTTP 서비스 모두 같은 방식으로 동작합니다.</p>
 <pre class="mermaid"><code>gantt
   dateFormat X
   axisFormat %Ls
-  title 작업 하나의 trace (LLM 경로)
+  title 작업 하나의 trace
   section qaechi.job
   fetch   :0, 40
   load    :40, 420

@@ -915,10 +915,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-route-who-reads-the-document" class="md-nav__link">
+  <a href="#1-reader-who-reads-the-document" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Route: who reads the document
+        1. Reader: who reads the document
       
     </span>
   </a>
@@ -1317,10 +1317,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-route-who-reads-the-document" class="md-nav__link">
+  <a href="#1-reader-who-reads-the-document" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Route: who reads the document
+        1. Reader: who reads the document
       
     </span>
   </a>
@@ -1402,41 +1402,12 @@ and the repository never disagree. Edit the README, not this page.</p>
 </div>
 <p>qaechi-parser decides what to read, how to cut it and what counts as evidence by fixed
 rules, not by model judgment. Same file in, same pages and chunks out.</p>
-<h3 id="1-route-who-reads-the-document">1. Route: who reads the document<a class="headerlink" href="#1-route-who-reads-the-document" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Order</th>
-<th>Condition</th>
-<th>Route</th>
-<th>Tokens</th>
-<th>Confidence</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>A registered parser matches <code>docType</code> <strong>and</strong> extension (<strong>and</strong> <code>sourceKind</code>, if the parser declares any). The most recently registered match wins, so a plugin overrides a built-in.</td>
-<td><code>parser</code></td>
-<td>0</td>
-<td>1.0</td>
-</tr>
-<tr>
-<td>2</td>
-<td>No parser, a source file exists and an LLM key is set</td>
-<td><code>llm</code></td>
-<td>yes</td>
-<td>model's</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Anything else</td>
-<td><code>stub</code> (all <code>null</code>, with the reason in <code>notes</code>)</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
+<h3 id="1-reader-who-reads-the-document">1. Reader: who reads the document<a class="headerlink" href="#1-reader-who-reads-the-document" title="Permanent link">&para;</a></h3>
+<p>qaechi-parser picks a reader for each document from its <code>docType</code>, its extension and, if the
+reader declares any, its <code>sourceKind</code>. Plugins you register take priority over the built-ins, and
+the most recently registered match wins. With no source or no way to read the document the job
+runs in <code>stub</code> mode: every value <code>null</code>, the reason in <code>notes</code>. The reader used is reported in
+<code>route</code>.</p>
 <p>A parser that does not recognise the layout raises <code>LayoutError</code> rather than guessing.</p>
 <h3 id="2-load-what-each-format-turns-into">2. Load: what each format turns into<a class="headerlink" href="#2-load-what-each-format-turns-into" title="Permanent link">&para;</a></h3>
 <p>Every loader returns <strong>pages</strong>, and the page number travels to <code>provenance.page</code>.</p>

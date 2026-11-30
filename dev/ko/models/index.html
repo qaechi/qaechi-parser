@@ -1473,9 +1473,8 @@
 
 
 <h1 id="llm">LLM 모델 선택 가이드<a class="headerlink" href="#llm" title="Permanent link">&para;</a></h1>
-<p>qaechi-parser는 <a href="../../parsing-rules/">파서 플러그인</a>이 읽지 못하는 문서에만 LLM을 씁니다.
-양식이 고정된 문서는 파서 경로로 처리되고, 어떤 모델을 설정하든 <strong>토큰을 쓰지 않습니다</strong>.
-먼저 파서로 처리할 수 있는지 보고, 나머지 문서에 모델을 붙이세요.</p>
+<p>자유 형식 문서에 쓸 모델을 고르세요. 아래 기본 권장으로 시작하고, 값이 <code>null</code>로 나올 때만 상위 모델로
+올리세요.</p>
 <div class="admonition tip">
 <p class="admonition-title">기본 권장</p>
 <p><strong>무료로 시작하세요.</strong> 문서가 기밀이면 Ollama로 로컬 모델을, 공개해도 되는 문서면
@@ -1496,7 +1495,7 @@ Gemini API 무료 등급을 쓰세요. 유료 모델로 바꾸는 건 <em>내 �
 <tbody>
 <tr>
 <td><code>OPENAI_API_KEY</code></td>
-<td>LLM 경로를 켭니다. 사용하는 서비스의 키를 넣고, 로컬 서버는 비어 있지 않은 아무 값이나 넣습니다.</td>
+<td>모델 기반 추출을 켭니다. 사용하는 서비스의 키를 넣고, 로컬 서버는 비어 있지 않은 아무 값이나 넣습니다.</td>
 <td><em>(없음: stub 모드)</em></td>
 </tr>
 <tr>
@@ -1646,8 +1645,8 @@ vLLM과 LM Studio도 같은 <code>/v1</code> API를 제공합니다.</p>
 </tr>
 <tr>
 <td><strong>양식이 고정되고 반복됨</strong> (특정 은행 거래내역서, 특정 ERP 내보내기)</td>
-<td><strong>파서 플러그인, LLM 없음</strong></td>
-<td>토큰 0개, 신뢰도 1.0. <a href="https://github.com/qaechi/qaechi-parser/blob/main/README.ko.md">플러그인 작성하기</a></td>
+<td><strong>파서 플러그인</strong></td>
+<td>매번 같은 결과. <a href="https://github.com/qaechi/qaechi-parser/blob/main/README.ko.md">플러그인 작성하기</a></td>
 </tr>
 <tr>
 <td><strong>스캔 이미지</strong></td>
@@ -1669,7 +1668,7 @@ vLLM과 LM Studio도 같은 <code>/v1</code> API를 제공합니다.</p>
 <tr>
 <td><strong>재무/회계</strong></td>
 <td>원장, 세금계산서, 거래내역서</td>
-<td>반복 양식은 파서 플러그인. LLM 경로는 로컬 또는 <code>gemini-3.8-flash</code>로 시작하고, 합계나 품목이 <code>null</code>로 나오면 <code>gpt-6.1-terra</code>로 올리세요.</td>
+<td>반복 양식은 파서 플러그인. 모델은 로컬 또는 <code>gemini-3.8-flash</code>로 시작하고, 합계나 품목이 <code>null</code>로 나오면 <code>gpt-6.1-terra</code>로 올리세요.</td>
 </tr>
 <tr>
 <td><strong>법무</strong></td>

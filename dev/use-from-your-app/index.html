@@ -1454,7 +1454,7 @@ or when several apps share one parser.</p>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">]</span>
 </span></code></pre></div>
 <p>Or <code>pip install "qaechi-parser[parse]"</code>.
-Extras: <code>parse</code> (PDF, PPTX, XLSX), <code>llm</code> (LLM route), <code>all</code>.</p>
+Extras: <code>parse</code> (PDF, PPTX, XLSX), <code>llm</code> (model-based extraction), <code>all</code>.</p>
 </div>
 <div class="tabbed-block">
 <p>Your app depends on the <strong>service</strong>. Run it next to your app:</p>
@@ -1566,8 +1566,8 @@ except <code>/health</code> sends the <code>X-Internal-Token</code> header. See 
 </span><span id="__span-8-23"><a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="p">}</span>
 </span></code></pre></div>
 <ol>
-<li>How it was read: <code>parser</code> (a deterministic plugin, zero tokens), <code>llm</code>, or <code>stub</code> (no source or no model configured; every value is <code>null</code>).</li>
-<li>A second check on the LLM route: <code>yes</code>, <code>no</code> or <code>unknown</code>. Treat it as a signal, not a guarantee.</li>
+<li>How it was read: <code>parser</code>, <code>llm</code>, or <code>stub</code> (no source or no model configured; every value is <code>null</code>).</li>
+<li>A second check on the result: <code>yes</code>, <code>no</code> or <code>unknown</code>. Treat it as a signal, not a guarantee.</li>
 <li>Numbers come back as numbers: <code>(5000)</code> becomes <code>-5000</code>, <code>1,200,000</code> becomes <code>1200000</code>.</li>
 <li>The exact text the value was read from, and its page. Show it next to the value in your UI.</li>
 <li><code>null</code> means <strong>no evidence was found</strong>. It is never a guess. Route it to review, do not store it as zero.</li>
@@ -1621,7 +1621,7 @@ except <code>/health</code> sends the <code>X-Internal-Token</code> header. See 
 </tr>
 <tr>
 <td>Poll never finishes</td>
-<td>Large document on the LLM route</td>
+<td>A large document</td>
 <td>Keep polling with a deadline; jobs stop at <code>QAECHI_JOB_TIMEOUT_SECONDS</code></td>
 </tr>
 </tbody>

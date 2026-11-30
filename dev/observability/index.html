@@ -1434,7 +1434,7 @@ same in the library (<code>qp.parse(...)</code>) and in the HTTP service.</p>
 <tr>
 <td><code>qaechi_jobs_total</code></td>
 <td><code>route</code>, <code>doc_type</code>, <code>status</code></td>
-<td>How many jobs, how many failed, how many took the zero-token parser route</td>
+<td>How many jobs, how many failed, split by <code>route</code></td>
 </tr>
 <tr>
 <td><code>qaechi_job_duration_seconds</code> (histogram)</td>
@@ -1477,7 +1477,7 @@ document type and route, so you can find the slow or failed document and see whi
 <pre class="mermaid"><code>gantt
   dateFormat X
   axisFormat %Ls
-  title One job as a trace (LLM route)
+  title One job as a trace
   section qaechi.job
   fetch   :0, 40
   load    :40, 420

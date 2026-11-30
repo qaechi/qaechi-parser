@@ -1242,8 +1242,7 @@
 <h1 id="faq">FAQ<a class="headerlink" href="#faq" title="Permanent link">&para;</a></h1>
 <details class="question">
 <summary>Does qaechi-parser need an OpenAI key?</summary>
-<p>No. Parser plugins never call an LLM, and with no key the LLM route falls back to stub
-mode, which returns <code>null</code>s with the reason in <code>notes</code>.</p>
+<p>No. With no key it runs in stub mode, which returns <code>null</code>s with the reason in <code>notes</code>.</p>
 </details>
 <details class="question">
 <summary>Why did a value come back as <code>null</code>?</summary>

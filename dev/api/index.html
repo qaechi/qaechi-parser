@@ -1426,7 +1426,7 @@
 <ul>
 <li><code>source</code> is relative to <code>QAECHI_SOURCE_DIR</code> or <code>QAECHI_SOURCE_URL</code>. <code>..</code> is rejected.</li>
 <li><code>kind</code> is one of <code>text</code>, <code>integer</code>, <code>number</code>, <code>date</code>.</li>
-<li><code>lines: true</code> also asks the LLM route for line items and a total.</li>
+<li><code>lines: true</code> also asks for line items and a total.</li>
 <li><code>sourceKind</code> lets one <code>docType</code> choose between parsers.</li>
 <li><code>requestedBy</code> is for audit logs only.</li>
 </ul>
@@ -1468,11 +1468,11 @@
 <tbody>
 <tr>
 <td><code>route</code></td>
-<td><code>parser</code>, <code>llm</code> or <code>stub</code></td>
+<td>How the document was read: <code>parser</code>, <code>llm</code> or <code>stub</code></td>
 </tr>
 <tr>
 <td><code>groundedness</code></td>
-<td><code>yes</code>, <code>no</code>, <code>unknown</code>. Parsers are always <code>yes</code>; no LLM means <code>unknown</code></td>
+<td><code>yes</code>, <code>no</code>, <code>unknown</code>. <code>unknown</code> when it could not be graded</td>
 </tr>
 <tr>
 <td><code>quoteCheck.notInSource</code></td>
