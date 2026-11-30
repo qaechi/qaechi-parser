@@ -1,15 +1,19 @@
-/* Type: Futura where installed (macOS, iOS, many design machines), otherwise Jost,
-   a free geometric face drawn after Futura and served from Google Fonts. */
-@import url("https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap");
-/* Qaechi Foundation brand
+/* Type: system fonts only, the same stack as the organization site (qaechi.github.io,
+   docs/stylesheets/extra.css). No web font download; Korean falls back to the OS face.
+   qaechi Foundation brand
    ink      #101418  (mark background)
    slate    #4a5562  (mark lines)
    highlight#ffd84d  (the highlighter stroke: "this is the evidence") */
 
 :root:root {                  /* doubled to win over Material's inline font variables */
-  --qaechi-font: "Futura PT", "Futura", "Jost", "Century Gothic", sans-serif;
-  --md-text-font: "Futura PT", "Futura", "Jost";
+  --qaechi-font: "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --md-text-font-family: var(--qaechi-font);
+  --md-code-font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  /* The variables Material itself reads (font: false in mkdocs.yml). */
+  --md-text-font: "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR";
+  --md-code-font: "SFMono-Regular", Menlo, Consolas, "Liberation Mono";
 }
+body, input { -webkit-font-smoothing: antialiased; }
 
 :root {
   --qaechi-ink: #101418;
@@ -178,20 +182,45 @@
 /* ---------------------------------------------------------------------------
    Home content blocks (docs/index.md)
    ------------------------------------------------------------------------- */
-.md-typeset .qaechi-stats {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: .4rem 0;
-  border: 1px solid var(--md-default-fg-color--lightest); border-radius: .7rem; overflow: hidden;
-}
-.md-typeset .qaechi-stat { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.1rem; }
-.md-typeset .qaechi-stat + .qaechi-stat { border-left: 1px solid var(--md-default-fg-color--lightest); }
-.md-typeset .qaechi-stat__num { font: 700 1.6rem/1.1 var(--qaechi-font); color: var(--md-default-fg-color); }
-.md-typeset .qaechi-stat__label { font-size: .68rem; line-height: 1.45; color: var(--md-default-fg-color--light); }
-.md-typeset .qaechi-stat__base { margin-top: .2rem; font: .58rem/1.4 var(--md-code-font-family), monospace; color: var(--md-default-fg-color--lighter); }
-.md-typeset .qaechi-footnote { margin: 0 0 1rem; font-size: .6rem; color: var(--md-default-fg-color--lighter); }
+/* Benchmarks: four soft cards, each "what it is / the number / what it means" and a two-bar
+   comparison with the naive baseline, so the gap reads at a glance instead of in fine print. */
+:root { --qaechi-card: #f6f7f9; --qaechi-track: rgba(16, 20, 24, .07); }
+[data-md-color-scheme="slate"] { --qaechi-card: #151a20; --qaechi-track: rgba(255, 255, 255, .07); }
+.md-typeset .qaechi-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin: .6rem 0 0; }
+.md-typeset .qaechi-stat { display: flex; flex-direction: column; padding: 1rem 1.1rem 1.05rem; border-radius: .9rem;
+  background: var(--qaechi-card); transition: transform .2s, box-shadow .2s; }
+.md-typeset .qaechi-stat:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(16, 20, 24, .08); }
+.md-typeset .qaechi-stat__kicker { font-size: .58rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--md-default-fg-color--light); }
+.md-typeset .qaechi-stat__num { align-self: flex-start; margin: .35rem 0 .3rem; padding: 0 .08em;
+  font: 700 2rem/1 var(--qaechi-font); letter-spacing: -.02em; color: var(--md-default-fg-color);
+  background: linear-gradient(transparent 62%, var(--qaechi-highlight-soft) 62% 92%, transparent 92%); }
+.md-typeset .qaechi-stat__num small { font-size: .42em; font-weight: 600; letter-spacing: 0; color: var(--md-default-fg-color--light); }
+.md-typeset .qaechi-stat__label { flex: 1; font-size: .68rem; line-height: 1.5; color: var(--md-default-fg-color--light); }
+.md-typeset .qaechi-cmp { display: grid; gap: .35rem; margin-top: .9rem; }
+.md-typeset .qaechi-cmp__row { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 2.2rem; align-items: center; gap: .5rem;
+  font-size: .58rem; color: var(--md-default-fg-color--lighter); }
+.md-typeset .qaechi-cmp__row b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.md-typeset .qaechi-cmp__row.is-ours { color: var(--md-default-fg-color); }
+.md-typeset .qaechi-cmp__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-typeset .qaechi-cmp__track { height: .32rem; border-radius: 1rem; background: var(--qaechi-track); overflow: hidden; }
+.md-typeset .qaechi-cmp__track > span { display: block; width: max(var(--v), .3rem); height: 100%; border-radius: inherit;
+  background: var(--md-default-fg-color--lighter); transform-origin: left; animation: qaechi-bar 1.1s cubic-bezier(.16, 1, .3, 1) .2s both; }
+.md-typeset .qaechi-cmp__row.is-ours .qaechi-cmp__track > span { background: var(--qaechi-highlight); }
+.md-typeset .qaechi-stat:nth-child(2) .qaechi-cmp__track > span { animation-delay: .3s; }
+.md-typeset .qaechi-stat:nth-child(3) .qaechi-cmp__track > span { animation-delay: .4s; }
+.md-typeset .qaechi-stat:nth-child(4) .qaechi-cmp__track > span { animation-delay: .5s; }
+@keyframes qaechi-bar { from { transform: scaleX(0); } }
+.md-typeset .qaechi-footnote { margin: .7rem 0 1rem; font-size: .62rem; line-height: 1.6; color: var(--md-default-fg-color--light); }
+.md-typeset .qaechi-footnote > span { display: inline-block; margin-right: .35rem; padding: .05rem .45rem; border-radius: 1rem;
+  font-size: .54rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--qaechi-card);
+  color: var(--md-default-fg-color--light); }
+.md-typeset .qaechi-footnote a { white-space: nowrap; font-weight: 600; }
 @media screen and (max-width: 59.9375em) {
   .md-typeset .qaechi-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .md-typeset .qaechi-stat:nth-child(3) { border-left: 0; }
-  .md-typeset .qaechi-stat:nth-child(n+3) { border-top: 1px solid var(--md-default-fg-color--lightest); }
+}
+@media screen and (max-width: 29.9375em) {
+  .md-typeset .qaechi-stats { grid-template-columns: minmax(0, 1fr); }
 }
 
 .md-typeset .qaechi-section { margin: 3rem 0 0; }
@@ -247,23 +276,52 @@
 .md-typeset .qaechi-panel > .highlight code { border-radius: 0; }
 @media screen and (max-width: 44.9375em) { .md-typeset .qaechi-demo { grid-template-columns: 1fr; } }
 
+/* Pipeline: no boxes. One track with numbered stops, like a route map; the verify stop (the
+   point of the whole pipeline) is the lit one. Horizontal on wide screens, three per row on
+   tablets, a vertical line on phones. */
 .md-typeset ol.qaechi-steps:not([hidden]) {   /* beats Material's `ol:not([hidden])` flow-root */
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; margin: 1.2rem 0 1rem; padding: 0;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.6rem 0; margin: 1.6rem 0 1.4rem; padding: 0;
   list-style: none; counter-reset: qaechi-step;
 }
-.md-typeset .qaechi-steps li {
-  position: relative; margin: 0; padding: .9rem .8rem .8rem; counter-increment: qaechi-step; border-radius: .6rem;
-  border: 1px solid var(--md-default-fg-color--lightest); background: var(--md-default-bg-color);
+.md-typeset .qaechi-steps li { position: relative; margin: 0; padding: 0 1.1rem 0 0; counter-increment: qaechi-step; }
+.md-typeset .qaechi-steps li::before {   /* the stop */
+  content: counter(qaechi-step, decimal-leading-zero); position: relative; z-index: 1; display: grid; place-items: center;
+  width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--md-default-bg-color);
+  box-shadow: inset 0 0 0 1.5px var(--md-default-fg-color--lighter);
+  font: 600 .6rem/1 var(--md-code-font-family), monospace; color: var(--md-default-fg-color--light);
+  transition: box-shadow .2s, color .2s, transform .2s;
 }
-.md-typeset .qaechi-steps li::before {
-  content: counter(qaechi-step, decimal-leading-zero); display: block; margin-bottom: .35rem;
-  font: 600 .58rem/1 var(--md-code-font-family), monospace; color: var(--md-default-fg-color--lighter);
+.md-typeset .qaechi-steps li::after {    /* the track to the next stop */
+  content: ""; position: absolute; top: 1.05rem; left: 2.5rem; right: .4rem; height: 2px; margin-top: -1px;
+  border-radius: 2px; background: var(--md-default-fg-color--lightest);
 }
-.md-typeset .qaechi-steps li:nth-child(5) { border-color: var(--qaechi-highlight); box-shadow: inset 0 3px 0 var(--qaechi-highlight); }
-.md-typeset .qaechi-steps strong { display: block; font-size: .78rem; }
-.md-typeset .qaechi-steps span { display: block; margin-top: .25rem; font-size: .64rem; line-height: 1.5; color: var(--md-default-fg-color--light); }
-@media screen and (max-width: 76.1875em) { .md-typeset ol.qaechi-steps:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media screen and (max-width: 44.9375em) { .md-typeset ol.qaechi-steps:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.md-typeset .qaechi-steps li:last-child::after { display: none; }
+.md-typeset .qaechi-steps li:hover::before { box-shadow: inset 0 0 0 1.5px var(--md-accent-fg-color); color: var(--md-default-fg-color); transform: scale(1.06); }
+.md-typeset .qaechi-steps li:nth-child(4)::after { background: linear-gradient(90deg, var(--md-default-fg-color--lightest), var(--qaechi-highlight)); }
+.md-typeset .qaechi-steps li:nth-child(5)::before { background: var(--qaechi-highlight); color: var(--qaechi-ink);
+  box-shadow: 0 0 0 .35rem var(--qaechi-highlight-soft); }
+.md-typeset .qaechi-steps li:nth-child(5)::after { background: linear-gradient(90deg, var(--qaechi-highlight), var(--md-default-fg-color--lightest)); }
+.md-typeset .qaechi-steps strong { display: block; margin-top: .85rem; font-family: var(--qaechi-font); font-size: .86rem; }
+.md-typeset .qaechi-steps span { display: block; margin-top: .3rem; font-size: .64rem; line-height: 1.55; color: var(--md-default-fg-color--light); }
+@media screen and (max-width: 76.1875em) {
+  .md-typeset ol.qaechi-steps:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .md-typeset .qaechi-steps li:nth-child(3)::after { display: none; }
+}
+@media screen and (max-width: 44.9375em) {
+  .md-typeset ol.qaechi-steps:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .md-typeset .qaechi-steps li { padding: 0 0 1.2rem 3rem; min-height: 3.2rem; }
+  .md-typeset .qaechi-steps li::before { position: absolute; left: 0; top: 0; }
+  .md-typeset .qaechi-steps li::after, .md-typeset .qaechi-steps li:nth-child(3)::after {
+    display: block; top: 2.3rem; bottom: .2rem; left: 1.05rem; right: auto; width: 2px; height: auto; margin: 0 0 0 -1px; }
+  .md-typeset .qaechi-steps li:last-child::after { display: none; }
+  .md-typeset .qaechi-steps li:nth-child(4)::after { background: linear-gradient(var(--md-default-fg-color--lightest), var(--qaechi-highlight)); }
+  .md-typeset .qaechi-steps li:nth-child(5)::after { background: linear-gradient(var(--qaechi-highlight), var(--md-default-fg-color--lightest)); }
+  .md-typeset .qaechi-steps strong { margin-top: .45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .qaechi-cmp__track > span { animation: none; }
+  .md-typeset .qaechi-stat, .md-typeset .qaechi-steps li::before { transition: none; }
+}
 
 .md-typeset .qaechi-cta {
   display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.5rem; align-items: center;
@@ -315,7 +373,7 @@
 .md-typeset #compare ~ .md-typeset__scrollwrap td:last-child,
 .md-typeset .qaechi-section table td:last-child { background: var(--md-accent-fg-color--transparent); }
 
-/* Qaechi modules */
+/* qaechi modules */
 .md-typeset ol.qaechi-modules:not([hidden]) {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin: 1rem 0 0; padding: 0; list-style: none;
 }
