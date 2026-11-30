@@ -3,6 +3,14 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.3.2](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.1...qaechi-parser-v2.3.2) (2026-11-30)
+
+
+### Documentation
+
+* home cards without top accent lines ([#18](https://github.com/qaechi/qaechi-parser/issues/18)) ([e19f2cd](https://github.com/qaechi/qaechi-parser/commit/e19f2cd1d87c75abee6018535c3cb4ee33e7959b))
+* same header and hero layout as the org site ([#19](https://github.com/qaechi/qaechi-parser/issues/19)) ([3fb44e7](https://github.com/qaechi/qaechi-parser/commit/3fb44e76b008ffbbf7670edc192d4c18622b6bd1))
+
 ## [2.3.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.0...qaechi-parser-v2.3.1) (2026-11-30)
 
 
