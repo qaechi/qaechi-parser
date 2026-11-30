@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to publish as "latest", e.g. qaechi-parser-v1.2.7 (empty = deploy dev). Builds from the selected branch.
+        description: Release tag to publish as "latest", e.g. qaechi-parser-v2.3.0 (empty = deploy dev). Builds from the selected branch.
         type: string
         required: false
 

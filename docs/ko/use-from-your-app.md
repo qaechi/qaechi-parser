@@ -48,11 +48,11 @@ qaechi-parser는 Python 엔진입니다. **Python 앱은 바로 import하고, �
     # pyproject.toml
     [project]
     dependencies = [
-      "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7",
+      "qaechi-parser[parse]>=2.3,<3",
     ]
     ```
 
-    또는 `pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"`.
+    또는 `pip install "qaechi-parser[parse]"`.
     extras: `parse`(PDF, PPTX, XLSX), `llm`(LLM 경로), `all`.
 
 === "Node.js / TypeScript"
@@ -63,7 +63,7 @@ qaechi-parser는 Python 엔진입니다. **Python 앱은 바로 import하고, �
     # docker-compose.yml
     services:
       qaechi-parser:
-        build: https://github.com/qaechi/qaechi-parser.git#qaechi-parser-v1.2.7
+        build: https://github.com/qaechi/qaechi-parser.git#qaechi-parser-v2.3.0
         environment:
           QAECHI_INTERNAL_TOKEN: ${QAECHI_INTERNAL_TOKEN}
           QAECHI_SOURCE_DIR: /data

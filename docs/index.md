@@ -60,7 +60,7 @@ hide: [navigation, toc, path]
 === "CLI"
 
     ```bash
-    pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+    pip install "qaechi-parser[parse]"
     qaechi-parser parse ledger.csv --doc-type ledger
     ```
 
@@ -76,7 +76,7 @@ hide: [navigation, toc, path]
 === "HTTP"
 
     ```bash
-    pip install "qaechi-parser[parse,server] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+    pip install "qaechi-parser[parse,server]"
     QAECHI_INTERNAL_TOKEN=dev QAECHI_SOURCE_DIR=./docs qaechi-parser serve
     curl -X POST localhost:3100/jobs -H "X-Internal-Token: dev" -H "Content-Type: application/json"          -d '{"documentId":"l-1","source":"ledger.csv","docType":"ledger","lines":true}'
     ```
@@ -323,7 +323,7 @@ Parse a ledger with the built-in parser. No API key needed.
 <div class="qaechi-cta__code" markdown>
 
 ```bash
-pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+pip install "qaechi-parser[parse]"
 qaechi-parser parse examples/ledger.csv --doc-type ledger
 ```
 

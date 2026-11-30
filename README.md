@@ -8,6 +8,7 @@
 Every value comes back with the exact quote and page it was read from.
 
 [![CI](https://github.com/qaechi/qaechi-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/qaechi/qaechi-parser/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/qaechi-parser?color=ffd84d&labelColor=101418)](https://pypi.org/project/qaechi-parser/)
 [![Release](https://img.shields.io/github/v/release/qaechi/qaechi-parser?sort=semver)](https://github.com/qaechi/qaechi-parser/releases)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/qaechi/qaechi-parser/blob/main/pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](https://github.com/qaechi/qaechi-parser/blob/main/LICENSE)
@@ -49,7 +50,7 @@ decides what to accept.
 ## Quickstart
 
 ```bash
-pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+pip install "qaechi-parser[parse]"
 
 # Parse a local file (built-in ledger parser)
 qaechi-parser parse examples/ledger.csv --doc-type ledger
@@ -236,7 +237,7 @@ See [`examples/key_value_parser.py`](https://github.com/qaechi/qaechi-parser/blo
 ## HTTP API
 
 ```bash
-pip install "qaechi-parser[parse,server] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+pip install "qaechi-parser[parse,server]"
 cp .env.example .env            # sets QAECHI_INTERNAL_TOKEN and QAECHI_SOURCE_DIR
 qaechi-parser serve                # 127.0.0.1:3100
 ```

@@ -48,11 +48,11 @@ against a real qaechi-parser on every change.
     # pyproject.toml
     [project]
     dependencies = [
-      "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7",
+      "qaechi-parser[parse]>=2.3,<3",
     ]
     ```
 
-    Or `pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"`.
+    Or `pip install "qaechi-parser[parse]"`.
     Extras: `parse` (PDF, PPTX, XLSX), `llm` (LLM route), `all`.
 
 === "Node.js / TypeScript"
@@ -63,7 +63,7 @@ against a real qaechi-parser on every change.
     # docker-compose.yml
     services:
       qaechi-parser:
-        build: https://github.com/qaechi/qaechi-parser.git#qaechi-parser-v1.2.7
+        build: https://github.com/qaechi/qaechi-parser.git#qaechi-parser-v2.3.0
         environment:
           QAECHI_INTERNAL_TOKEN: ${QAECHI_INTERNAL_TOKEN}
           QAECHI_SOURCE_DIR: /data
