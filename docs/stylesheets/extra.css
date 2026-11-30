@@ -223,15 +223,11 @@ body, input { -webkit-font-smoothing: antialiased; }
   .md-typeset .qaechi-stats { grid-template-columns: minmax(0, 1fr); }
 }
 
-.md-typeset .qaechi-section { margin: 3rem 0 0; }
-/* Section header: hairline rule with a highlighter tick, title left, lead right */
+.md-typeset .qaechi-section { margin: 4.4rem 0 0; }
+/* Section header: no rules or ticks, whitespace separates sections; title left, lead right */
 .md-typeset .qaechi-head {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem 2.5rem; align-items: end;
-  margin: 0 0 1.4rem; padding-top: 1.6rem; border-top: 1px solid var(--md-default-fg-color--lightest);
-}
-.md-typeset .qaechi-head::before {
-  content: ""; position: absolute; top: -2px; left: 0; width: 2.4rem; height: 3px; border-radius: 2px;
-  background: var(--qaechi-highlight);
+  margin: 0 0 1.4rem;
 }
 .md-typeset .qaechi-head h2 {
   margin: 0; font-family: var(--qaechi-font); font-weight: 500; letter-spacing: -.015em; line-height: 1.15;
@@ -246,16 +242,13 @@ body, input { -webkit-font-smoothing: antialiased; }
 }
 
 .md-typeset .qaechi-pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.2rem; }
-.md-typeset .qaechi-pillar {
-  position: relative; padding: 1rem 1.1rem .4rem; border-radius: .7rem;
-  border: 1px solid var(--md-default-fg-color--lightest); background: var(--md-default-bg-color);
-}
-.md-typeset .qaechi-pillar::before {
-  content: ""; position: absolute; left: 1.1rem; top: 0; width: 2.2rem; height: 3px; border-radius: 0 0 3px 3px; background: var(--qaechi-highlight);
-}
-.md-typeset .qaechi-pillar h3 { margin: .3rem 0 .4rem; font-size: .9rem; }
+/* Pillars: soft panels (no outline, no top accent), the step number in a highlighter dot */
+.md-typeset .qaechi-pillar { position: relative; padding: 1.2rem 1.3rem .5rem; border-radius: .9rem; background: var(--qaechi-card); }
+.md-typeset .qaechi-pillar h3 { margin: .8rem 0 .4rem; font-size: .9rem; }
 .md-typeset .qaechi-pillar p { font-size: .72rem; line-height: 1.6; color: var(--md-default-fg-color--light); }
-.md-typeset .qaechi-pillar__step { font: 600 .6rem/1 var(--md-code-font-family), monospace; color: var(--md-default-fg-color--lighter); }
+.md-typeset .qaechi-pillar__step { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--qaechi-highlight-soft); color: var(--md-default-fg-color);
+  font: 600 .58rem/1 var(--md-code-font-family), monospace; }
 @media screen and (max-width: 59.9375em) { .md-typeset .qaechi-pillars { grid-template-columns: 1fr; } }
 
 .md-typeset .qaechi-demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin: 1rem 0; }
@@ -373,21 +366,27 @@ body, input { -webkit-font-smoothing: antialiased; }
 .md-typeset #compare ~ .md-typeset__scrollwrap td:last-child,
 .md-typeset .qaechi-section table td:last-child { background: var(--md-accent-fg-color--transparent); }
 
-/* qaechi modules */
+/* qaechi modules: filled panels, no outlines or top lines. The live module is a solid ink panel
+   with a highlighter status pill; planned ones are soft panels with a quiet pill. */
 .md-typeset ol.qaechi-modules:not([hidden]) {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin: 1rem 0 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; margin: 1rem 0 0; padding: 0; list-style: none;
 }
-.md-typeset .qaechi-modules li {
-  margin: 0; padding: .8rem .8rem .7rem; border-radius: .6rem;
-  border: 1px dashed var(--md-default-fg-color--lighter); background: var(--md-default-bg-color);
-}
-.md-typeset .qaechi-modules li.is-live { border: 1px solid var(--qaechi-highlight); box-shadow: inset 0 3px 0 var(--qaechi-highlight); }
+.md-typeset .qaechi-modules li { display: flex; flex-direction: column; margin: 0; padding: 1rem 1.05rem 1.1rem;
+  border-radius: .9rem; background: var(--qaechi-card); }
+.md-typeset .qaechi-modules em { order: -1; align-self: flex-start; display: inline-flex; align-items: center; gap: .35rem;
+  margin-bottom: .9rem; padding: .2rem .55rem; border-radius: 1rem; font-style: normal; font-size: .54rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--md-default-fg-color--light);
+  box-shadow: inset 0 0 0 1px var(--md-default-fg-color--lightest); }
+.md-typeset .qaechi-modules em::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor; }
 .md-typeset .qaechi-modules strong { display: block; font-family: var(--qaechi-font); font-size: .9rem; }
 .md-typeset .qaechi-modules span { display: block; margin-top: .25rem; font-size: .64rem; line-height: 1.5; color: var(--md-default-fg-color--light); }
-.md-typeset .qaechi-modules em {
-  display: inline-block; margin-top: .5rem; font-style: normal; font-size: .56rem; font-weight: 700; letter-spacing: .06em;
-  text-transform: uppercase; color: var(--md-default-fg-color--lighter);
-}
-.md-typeset .qaechi-modules li.is-live em { color: var(--qaechi-kicker, #8a6200); }
-[data-md-color-scheme="slate"] .md-typeset .qaechi-modules li.is-live em { color: var(--qaechi-highlight); }
+.md-typeset .qaechi-modules li:not(.is-live) strong { color: var(--md-default-fg-color--light); }
+.md-typeset .qaechi-modules li.is-live { background: var(--qaechi-ink); color: #f3f0ea; box-shadow: 0 14px 34px rgba(16, 20, 24, .18); }
+.md-typeset .qaechi-modules li.is-live span { color: #b9c0c8; }
+.md-typeset .qaechi-modules li.is-live em { color: var(--qaechi-ink); background: var(--qaechi-highlight); box-shadow: none; }
+.md-typeset .qaechi-modules li.is-live em::before { background: currentColor; box-shadow: none; }
+[data-md-color-scheme="slate"] .md-typeset .qaechi-modules li.is-live { background: #232b34; box-shadow: none; }
+/* Material indents list items ([dir=ltr] .md-typeset ol li); these lists are grids, so line them up with the text */
+.md-typeset ol.qaechi-modules > li, .md-typeset ol.qaechi-steps > li { margin-left: 0; margin-right: 0; }
 @media screen and (max-width: 59.9375em) { .md-typeset ol.qaechi-modules:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
