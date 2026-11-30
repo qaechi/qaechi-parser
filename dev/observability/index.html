@@ -18,7 +18,7 @@
         <link rel="prev" href="../use-from-your-app/">
       
       
-        <link rel="next" href="../api/">
+        <link rel="next" href="../queue-mode/">
       
       
         
@@ -501,6 +501,8 @@
       
         
       
+        
+      
     
     
     
@@ -775,6 +777,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../queue-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Queue mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1111,6 +1141,8 @@
       
         
       
+        
+      
     
     
     
@@ -1236,6 +1268,34 @@
     
   
     관측성
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ko/queue-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    큐 모드
   
 
     
@@ -1480,6 +1540,11 @@ same in the library (<code>qp.parse(...)</code>) and in the HTTP service.</p>
 <td><code>route</code>, <code>doc_type</code>, <code>groundedness</code></td>
 <td>Results graded <code>yes</code>, <code>no</code> or <code>unknown</code></td>
 </tr>
+<tr>
+<td><code>qaechi_queue_messages_total</code></td>
+<td><code>outcome</code></td>
+<td><a href="../queue-mode/">Queue mode</a> workers: <code>processed</code>, <code>duplicate</code> (redelivery skipped), <code>dlq</code>, <code>gave_up</code></td>
+</tr>
 </tbody>
 </table>
 <p>The quality metrics are what set this apart: change a model or a prompt and you see at once whether
@@ -1569,13 +1634,13 @@ document type and route, so you can find the slow or failed document and see whi
         
         
           
-          <a href="../api/" class="md-footer__link md-footer__link--next" aria-label="Next: HTTP API">
+          <a href="../queue-mode/" class="md-footer__link md-footer__link--next" aria-label="Next: Queue mode">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                HTTP API
+                Queue mode
               </div>
             </div>
             <div class="md-footer__button md-icon">
