@@ -769,6 +769,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choose-a-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose a database
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-workers-scale" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1387,6 +1398,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choose-a-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose a database
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-workers-scale" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1546,6 +1568,47 @@ publishes them to Kafka, and a pool of workers does the parsing.</p>
 cannot take the job, <code>POST /jobs</code> returns <code>503</code> and the job is marked failed, never silently lost.</p>
 <p>The ready-made <strong>Scale stack</strong> in <a href="https://github.com/qaechi/qaechi-stack">qaechi-stack</a> wires
 this up with Kafka, PostgreSQL and the Grafana dashboards.</p>
+<h2 id="choose-a-database">Choose a database<a class="headerlink" href="#choose-a-database" title="Permanent link">&para;</a></h2>
+<p>Jobs and results live in the database you already run. Pick it with the URL scheme and install the
+matching extra; the tables or collections are created on first start.</p>
+<table>
+<thead>
+<tr>
+<th>You run</th>
+<th><code>QAECHI_DATABASE_URL</code></th>
+<th>Extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PostgreSQL 14+, Amazon RDS or Aurora PostgreSQL, Neon, Cloud SQL</td>
+<td><code>postgresql://user:pass@host:5432/qaechi</code></td>
+<td><code>postgres</code></td>
+</tr>
+<tr>
+<td>Supabase</td>
+<td>the connection string from <em>Project Settings, Database</em>, with <code>?sslmode=require</code>. Direct and pooler URLs both work</td>
+<td><code>postgres</code></td>
+</tr>
+<tr>
+<td>MySQL 8.4+, MariaDB 11+, Aurora MySQL</td>
+<td><code>mysql://user:pass@host:3306/qaechi</code> (add <code>?ssl=true</code> for managed services)</td>
+<td><code>mysql</code></td>
+</tr>
+<tr>
+<td>MongoDB 7+, MongoDB Atlas, Amazon DocumentDB</td>
+<td><code>mongodb://user:pass@host:27017/qaechi</code> or <code>mongodb+srv://...</code></td>
+<td><code>mongodb</code></td>
+</tr>
+<tr>
+<td>Anything else</td>
+<td>implement the small <code>Store</code> protocol and call <code>qaechi.parser.store.set_store()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Each backend gives the same guarantees: inserts are idempotent, and a job is claimed atomically so
+a redelivered message never runs twice.</p>
 <h2 id="how-workers-scale">How workers scale<a class="headerlink" href="#how-workers-scale" title="Permanent link">&para;</a></h2>
 <p>Parsing is CPU heavy, so each worker <strong>process</strong> is one Kafka consumer and runs one job at a time.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>parallel jobs = processes per replica x replicas      (at most the topic's partition count)
@@ -1624,7 +1687,7 @@ values with <code>GET /results/{resultId}</code>.</p>
 <tr>
 <td><code>QAECHI_DATABASE_URL</code></td>
 <td></td>
-<td>PostgreSQL. Required in queue mode so the API and workers share jobs</td>
+<td>PostgreSQL, MySQL or MongoDB (<a href="#choose-a-database">choose</a>). Required in queue mode so the API and workers share jobs</td>
 </tr>
 <tr>
 <td><code>QAECHI_DATABASE_POOL_SIZE</code></td>
