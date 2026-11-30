@@ -6,8 +6,7 @@ comments: true
 # FAQ
 
 ??? question "Does qaechi-parser need an OpenAI key?"
-    No. Parser plugins never call an LLM, and with no key the LLM route falls back to stub
-    mode, which returns `null`s with the reason in `notes`.
+    No. With no key it runs in stub mode, which returns `null`s with the reason in `notes`.
 
 ??? question "Why did a value come back as `null`?"
     qaechi-parser prefers `null` to a guess. Check `notes` and `quoteCheck.notInSource`

@@ -40,7 +40,7 @@ Prometheus 호환 백엔드에서 보이는 이름입니다.
 
 | 지표 | 레이블 | 답하는 질문 |
 |---|---|---|
-| `qaechi_jobs_total` | `route`, `doc_type`, `status` | 작업 수, 실패 수, 토큰 0개인 파서 경로 비율 |
+| `qaechi_jobs_total` | `route`, `doc_type`, `status` | 작업 수, 실패 수, `route`별 비율 |
 | `qaechi_job_duration_seconds` (히스토그램) | `route`, `doc_type`, `status` | 작업 시간 p50, p95 |
 | `qaechi_step_duration_seconds` (히스토그램) | `step`, `route` | 병목 단계: fetch, load, chunk, index, retrieve, extract, grade, save |
 | `qaechi_values_total` | `route`, `doc_type`, `evidence` | 인용이 확인된(`verified`) 값, 확인 안 된(`unverified`) 값, 근거 없음(`missing`, `null`) |
@@ -60,7 +60,7 @@ Prometheus 호환 백엔드에서 보이는 이름입니다.
 gantt
   dateFormat X
   axisFormat %Ls
-  title 작업 하나의 trace (LLM 경로)
+  title 작업 하나의 trace
   section qaechi.job
   fetch   :0, 40
   load    :40, 420

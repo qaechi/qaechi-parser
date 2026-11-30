@@ -53,7 +53,7 @@ qaechi-parser serve        # 127.0.0.1:3100
 ## 처리 흐름
 
 1. **fetch**: 로컬 폴더나 HTTP 객체 저장소에서 원본을 가져옵니다.
-2. **경로 선택**: `docType` 과 확장자(와 `sourceKind`)가 맞는 파서 플러그인이 있으면 그것을, 없으면 LLM, 둘 다 없으면 스텁으로 갑니다.
+2. **읽기 방식 선택**: `docType` 과 확장자(와 `sourceKind`)에 맞게 등록한 플러그인이 우선합니다. 소스가 없거나 읽을 방법이 없으면 스텁 모드로 갑니다.
 3. **load / chunk**: PDF, PPTX, XLSX(모든 시트), CSV, TXT, MD. 표는 쪼개지 않습니다.
 4. **retrieve** *(선택)*: 긴 문서는 근거가 있는 청크만 골라 넣습니다.
 5. **extract**: 값마다 인용을 붙인 구조화 출력.
@@ -65,9 +65,9 @@ qaechi-parser serve        # 127.0.0.1:3100
 qaechi-parser 는 무엇을 읽고, 어떻게 자르고, 무엇을 근거로 인정할지를 모델 판단이 아니라 고정된
 규칙으로 정합니다. 같은 파일을 넣으면 같은 페이지와 청크가 나옵니다.
 
-**1. 경로** — 등록된 파서가 `docType` + 확장자(+ 선언했다면 `sourceKind`)에 맞으면 `parser`
-(토큰 0, 신뢰도 1.0), 파서가 없고 파일과 LLM 키가 있으면 `llm`, 그 밖에는 `stub`(모두 `null`,
-사유는 `notes`). 양식이 다르면 파서는 추측하지 않고 `LayoutError` 로 멈춥니다.
+**1. 읽기 방식** — 문서마다 `docType`, 확장자, (선언했다면) `sourceKind` 로 읽기 방식을 고릅니다.
+등록한 플러그인이 기본 제공보다 우선합니다. 소스가 없거나 읽을 방법이 없으면 `stub`(모두 `null`,
+사유는 `notes`). 사용한 방식은 `route` 에 남습니다. 양식이 다르면 파서는 추측하지 않고 `LayoutError` 로 멈춥니다.
 
 **2. 형식별 로딩** — 모든 로더는 페이지를 돌려주고, 페이지 번호가 `provenance.page` 까지 갑니다.
 
@@ -120,7 +120,7 @@ NBSP), 따옴표·대시 모양, 로더가 붙인 마크다운(`|`, `**`, `__`, 
 
 ## 파서 플러그인
 
-양식이 고정된 문서는 LLM 없이 플러그인이 직접 읽습니다. 작성법은 [README.md](README.md#write-a-parser-plugin)
+반복되는 양식은 플러그인으로 직접 읽게 할 수 있습니다. 작성법은 [README.md](README.md#write-a-parser-plugin)
 와 [`examples/key_value_parser.py`](examples/key_value_parser.py) 를 보세요.
 
 ## 참여하기

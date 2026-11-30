@@ -34,7 +34,7 @@ description: Ask questions, report bugs, request a parser or report a security i
 
     ---
 
-    A fixed document layout you want read without an LLM.
+    A document layout you want supported as a plugin.
 
     [:octicons-arrow-right-24: Parser request](https://github.com/qaechi/qaechi-parser/issues/new?template=parser_request.yml)
 

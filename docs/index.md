@@ -33,14 +33,10 @@ hide: [navigation, toc, path]
 <span class="qaechi-cmp__row"><span class="qaechi-cmp__name">naive</span><span class="qaechi-cmp__track"><span style="--v: 0%"></span></span><b>0%</b></span>
 </span>
 </div>
-<div class="qaechi-stat qaechi-stat--zero" role="listitem">
-<span class="qaechi-stat__kicker">Fixed layouts</span>
-<span class="qaechi-stat__num">0 <small>tokens</small></span>
-<span class="qaechi-stat__label">sent to an LLM: a registered parser reads the file directly</span>
-<span class="qaechi-cmp">
-<span class="qaechi-cmp__row is-ours"><span class="qaechi-cmp__name">confidence</span><span class="qaechi-cmp__track"><span style="--v: 100%"></span></span><b>1.0</b></span>
-<span class="qaechi-cmp__row"><span class="qaechi-cmp__name">API key</span><span class="qaechi-cmp__track"><span style="--v: 0%"></span></span><b>none</b></span>
-</span>
+<div class="qaechi-stat" role="listitem">
+<span class="qaechi-stat__kicker">Any document</span>
+<span class="qaechi-stat__num">1 <small>shape</small></span>
+<span class="qaechi-stat__label">structured or unstructured, every value comes back with its quote and page</span>
 </div>
 </div>
 
@@ -189,7 +185,7 @@ The deposit is set out in Schedule B.</p>
     ---
 
     Line items and totals with the sign and the thousands separators read correctly; fixed
-    layouts take a plugin and cost zero tokens.
+    layouts are read the same way every time.
 
 -   :material-file-sign:{ .lg .middle } **Contracts**
 
@@ -206,14 +202,14 @@ The deposit is set out in Schedule B.</p>
 
 <header class="qaechi-head" markdown>
 
-## One pipeline, two routes { #pipeline }
+## One pipeline, every document { #pipeline }
 
-<p class="qaechi-head__lead">Fixed layouts take the parser route: read directly, zero tokens. Everything else takes the LLM route, and every value it returns is checked against the source before it is saved.</p>
+<p class="qaechi-head__lead">Every document goes through the same pipeline, and every value it returns is checked against the source before it is saved.</p>
 
 </header>
 
 <ol class="qaechi-steps">
-  <li><strong>Route</strong><span>A registered parser wins for fixed layouts; otherwise the LLM route.</span></li>
+  <li><strong>Read</strong><span>The right reader for the document type and format.</span></li>
   <li><strong>Load</strong><span>PDF, PPTX, XLSX, CSV, TXT and MD into text with page anchors.</span></li>
   <li><strong>Chunk</strong><span>Table-safe chunks within the size budget.</span></li>
   <li><strong>Extract</strong><span>Structured output with a quote for every value.</span></li>
@@ -251,11 +247,11 @@ The deposit is set out in Schedule B.</p>
 
     [:octicons-arrow-right-24: Parsing rules](parsing-rules.md)
 
--   :material-puzzle-check:{ .lg .middle } **Deterministic parsers first**
+-   :material-puzzle-check:{ .lg .middle } **Consistent on recurring layouts**
 
     ---
 
-    Fixed layouts go to plugins that read the file directly: zero tokens, confidence 1.0.
+    Documents you receive again and again are read the same way every time, at low cost.
 
 -   :material-shield-check:{ .lg .middle } **Safe by default**
 
@@ -284,7 +280,7 @@ The deposit is set out in Schedule B.</p>
 | Evidence for each value | Usually none | Position, no quote check | **Quote and page, checked verbatim** |
 | When unsure | Often guesses | Rule fails or misreads | **`null`, routed to review** |
 | Tables, hidden sheets, slide notes | Depends on the text you pass | Per layout | **Read losslessly, tables kept whole** |
-| Fixed layouts | Tokens on every file | Zero tokens | **Zero tokens via plugins** |
+| Recurring layouts | Tokens on every file | A rule per layout | **Same answer every time, low cost** |
 | Free-form documents | Yes | No | **Yes, with an OpenAI-compatible model that supports tools** |
 
 </section>
@@ -300,11 +296,11 @@ The deposit is set out in Schedule B.</p>
 </header>
 
 <ol class="qaechi-modules">
-  <li class="is-live"><strong>parser</strong><span>Evidence-first extraction</span><em>Available</em></li>
-  <li><strong>rag</strong><span>Answers that cite the same evidence</span><em>Planned</em></li>
-  <li><strong>batch</strong><span>Large document sets, retries and reports</span><em>Planned</em></li>
-  <li><strong>stream</strong><span>Event streaming of extraction results</span><em>Planned</em></li>
-  <li><strong>security</strong><span>Access control and masking for sensitive fields</span><em>Planned</em></li>
+  <li class="is-live"><strong>parser</strong><span>Evidence-first extraction</span></li>
+  <li><strong>rag</strong><span>Answers that cite the same evidence</span></li>
+  <li><strong>batch</strong><span>Large document sets, retries and reports</span></li>
+  <li><strong>stream</strong><span>Event streaming of extraction results</span></li>
+  <li><strong>security</strong><span>Access control and masking for sensitive fields</span></li>
 </ol>
 
 </section>

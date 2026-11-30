@@ -5,9 +5,8 @@ description: How to point qaechi-parser at OpenAI, Gemini or a local model, what
 
 # Choosing an LLM
 
-qaechi-parser only needs an LLM for documents that no [parser plugin](parsing-rules.md) can read.
-Fixed layouts take the parser route and cost **zero tokens** whatever model you set. Start
-there, and add a model for the rest.
+Pick a model for free-form documents. Start with the recommendation below and step up only if values
+come back `null`.
 
 !!! tip "Our default advice"
     Start **free**: a local model through Ollama when the documents are private, or the
@@ -21,7 +20,7 @@ qaechi-parser talks to any server that speaks the **OpenAI Chat Completions API 
 
 | Variable | What it does | Default |
 |---|---|---|
-| `OPENAI_API_KEY` | Turns the LLM route on. Use the provider's key; a local server accepts any non-empty value. | *(unset: stub mode)* |
+| `OPENAI_API_KEY` | Turns model-based extraction on. Use the provider's key; a local server accepts any non-empty value. | *(unset: stub mode)* |
 | `OPENAI_BASE_URL` | Sends requests to another OpenAI-compatible server instead of OpenAI. | `https://api.openai.com/v1` |
 | `QAECHI_LLM_MODEL` | Model ID on that server. | `gpt-4o-mini` |
 
@@ -113,14 +112,14 @@ the source, and an unproven value comes back as `null`. A weaker model shows up 
 |---|---|---|
 | **Confidential** (contracts, HR, medical, anything under NDA) | **Local** (Ollama) | Nothing leaves your network. Move to a paid tier only under a data agreement you accept. |
 | **Public or non-sensitive** (published reports, marketing decks) | **Gemini free tier** | Best quality for zero cost. |
-| **Fixed-layout and repeated** (one bank's statements, one ERP export) | **A parser plugin, no LLM** | 0 tokens, confidence 1.0. [Write a plugin](https://github.com/qaechi/qaechi-parser#write-a-parser-plugin). |
+| **Fixed-layout and repeated** (one bank's statements, one ERP export) | **A parser plugin** | Same answer every time. [Write a plugin](https://github.com/qaechi/qaechi-parser#write-a-parser-plugin). |
 | **Scanned images** | **OCR first**, then any model | qaechi-parser reads text layers; pages with no text are listed in `notes`. |
 
 ### By domain
 
 | Domain | Typical documents | Recommendation |
 |---|---|---|
-| **Finance and accounting** | Ledgers, invoices, statements | Parser plugins for recurring layouts. LLM route: local or `gemini-3.8-flash`; step up to `gpt-6.1-terra` if totals or line items come back `null`. |
+| **Finance and accounting** | Ledgers, invoices, statements | Parser plugins for recurring layouts. Models: local or `gemini-3.8-flash`; step up to `gpt-6.1-terra` if totals or line items come back `null`. |
 | **Legal** | Contracts, amendments, NDAs | Local first. If accuracy is short, a paid tier with no training on your data (`gpt-6.1-terra` or `gpt-6.2-sol`). Never a free tier. |
 | **Healthcare, HR, public sector** | Records with personal data | Local only, unless your compliance team approves a provider. |
 | **Sales and marketing** | Decks, proposals, brochures | Gemini free tier; `gpt-6-luna` when you need volume without rate limits. |

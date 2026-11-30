@@ -40,8 +40,8 @@ decides what to accept.
 
 - **Provenance on every value.** `quote`, `page` and `chunkId` for each field and line item.
 - **Verbatim check.** Each LLM quote is matched against the source text; misses are listed in `quoteCheck.notInSource`.
-- **Deterministic parsers first.** Fixed layouts go to plugins that read the file directly: zero tokens, confidence 1.0.
-- **LLM route for the rest.** You describe the fields you want; qaechi-parser builds the structured-output schema.
+- **Any document, one result shape.** Fixed forms and free-form documents come back the same way, with evidence.
+- **Schema from your fields.** You describe the fields you want; qaechi-parser builds the structured-output schema.
 - **Groundedness grade.** A second pass labels results `yes` / `no` / `unknown`. No key means `unknown`, never an optimistic `yes`.
 - **Runs without anything.** With no keys and no storage it starts in stub mode and returns `null`s, so you can wire your UI first.
 - **LangGraph optional.** Same nodes and edges run on LangGraph or on a built-in sequential runner.
@@ -94,17 +94,13 @@ print(result.fields["fee"].value, result.fields["fee"].provenance.quote)
 
 ```mermaid
 flowchart LR
-  F[fetch] -->|parser matches| P[parse]
-  F -->|no source / no LLM| S[stub]
-  F -->|LLM route| L[load] --> C[chunk] --> I[index] --> R[retrieve] --> E[extract] --> G[grade]
+  F[fetch] --> D[select reader] --> L[load] --> C[chunk] --> R[retrieve] --> E[extract] --> G[grade]
   G -->|"no (once)"| W[rewrite] --> E
   G --> V[save]
-  P --> V
-  S --> V
 ```
 
 1. **fetch**: get the file from a local directory or an HTTP object store.
-2. **route**: a registered parser that matches `docType` + extension (+ `sourceKind`) wins. Otherwise LLM, or stub.
+2. **select reader**: plugins you register for a `docType` + extension (+ `sourceKind`) take priority. With no source or nothing to read it, the job runs in stub mode.
 3. **load / chunk**: PDF, PPTX, XLSX (every sheet), CSV, TXT, MD. Tables are never split.
 4. **retrieve** *(opt-in)*: long documents are narrowed to the chunks that hold evidence.
 5. **extract**: structured output with a quote per value.
@@ -118,13 +114,13 @@ flowchart LR
 qaechi-parser decides what to read, how to cut it and what counts as evidence by fixed
 rules, not by model judgment. Same file in, same pages and chunks out.
 
-### 1. Route: who reads the document
+### 1. Reader: who reads the document
 
-| Order | Condition | Route | Tokens | Confidence |
-|---|---|---|---|---|
-| 1 | A registered parser matches `docType` **and** extension (**and** `sourceKind`, if the parser declares any). The most recently registered match wins, so a plugin overrides a built-in. | `parser` | 0 | 1.0 |
-| 2 | No parser, a source file exists and an LLM key is set | `llm` | yes | model's |
-| 3 | Anything else | `stub` (all `null`, with the reason in `notes`) | 0 | 0 |
+qaechi-parser picks a reader for each document from its `docType`, its extension and, if the
+reader declares any, its `sourceKind`. Plugins you register take priority over the built-ins, and
+the most recently registered match wins. With no source or no way to read the document the job
+runs in `stub` mode: every value `null`, the reason in `notes`. The reader used is reported in
+`route`.
 
 A parser that does not recognise the layout raises `LayoutError` rather than guessing.
 
@@ -193,7 +189,6 @@ What these rules buy you, measured on a seeded synthetic corpus (20 decks, 20 wo
 | Chunks within the 1,000-char budget | 100% | 0%² | **100%** |
 | Genuine quotes matched despite formatting | 100% | 75% | **100%** |
 | Invented quotes flagged (one digit changed) | 0% | 100% | **100%** |
-| Tokens spent on a `ledger` file (parser route) | n/a | 0 | **0** |
 
 ¹ Smaller only because it reads one sheet of three. ² 1.1 kept any page with a table as one
 chunk, prose included.
@@ -266,7 +261,7 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_INTERNAL_TOKEN` | *(required for API)* | shared token for `X-Internal-Token` |
 | `QAECHI_SOURCE_DIR` | | read sources from this directory |
 | `QAECHI_SOURCE_URL` / `QAECHI_SOURCE_TOKEN` | | read sources from `{url}/{source}` with a bearer token |
-| `OPENAI_API_KEY` | | enables the LLM route and grading |
+| `OPENAI_API_KEY` | | enables model-based extraction and grading |
 | `QAECHI_LLM_MODEL` | `gpt-4o-mini` | |
 | `QAECHI_RETRIEVE` / `QAECHI_REWRITE` | off | narrowing and one retry (they change results) |
 | `QAECHI_PLUGINS` | | comma-separated modules to import |
