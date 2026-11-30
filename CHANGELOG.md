@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.3.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.0...qaechi-parser-v2.3.1) (2026-11-30)
+
+
+### Documentation
+
+* install from PyPI instead of the v1.2.7 git tag ([#16](https://github.com/qaechi/qaechi-parser/issues/16)) ([6d335e9](https://github.com/qaechi/qaechi-parser/commit/6d335e9c60405854928b337337b5a072836feeb4))
+
 ## [2.3.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.2.0...qaechi-parser-v2.3.0) (2026-11-30)
 
 
