@@ -3,6 +3,14 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.3.3](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.2...qaechi-parser-v2.3.3) (2026-11-30)
+
+
+### Documentation
+
+* add PyPI link to the hero, footer and Korean home ([#21](https://github.com/qaechi/qaechi-parser/issues/21)) ([3f36ddf](https://github.com/qaechi/qaechi-parser/commit/3f36ddf4aaf695aa0efb171b6a95f808beff9664))
+* describe extraction neutrally and drop module status badges ([#23](https://github.com/qaechi/qaechi-parser/issues/23)) ([078b985](https://github.com/qaechi/qaechi-parser/commit/078b985b3ebc2aa65f42ea5dda293efbfcfb5f75))
+
 ## [2.3.2](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.1...qaechi-parser-v2.3.2) (2026-11-30)
 
 
