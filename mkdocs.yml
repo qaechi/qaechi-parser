@@ -50,11 +50,12 @@ theme:
     - content.tooltips
     - navigation.footer
     - navigation.indexes
-    - navigation.instant
-    - navigation.instant.progress
+    # No navigation.instant: it swaps only the page body, so the header menu (active section) and the
+    # language picker would keep the previous page's state. Same as the org site.
     - navigation.path
     - navigation.sections
     - navigation.tabs
+    - navigation.tabs.sticky   # with the custom header: no tab bar (see partials/header.html)
     - navigation.top
     - navigation.tracking
     - search.highlight
@@ -116,6 +117,12 @@ extra:
   giscus:
     repo_id: "R_kgDOWAUF_w"
     category_id: "DIC_kwDOWAUF_84DMPmk"
+  # Header language picker (docs/overrides/partials/qaechi-language.html). English lives at the
+  # root; `nav` names the nav section that holds the translated pages. Only some pages are
+  # translated: the picker links to the same page when it exists, otherwise to that language's home.
+  languages:
+    - { code: en, lang: en, name: English }
+    - { code: ko, lang: ko, name: 한국어, nav: 한국어 }
   generator: false        # footer: drop the "Made with Material for MkDocs" credit
   version:
     provider: mike        # header version switcher: latest / 1.2 / dev
@@ -144,31 +151,36 @@ extra_css:
 
 extra_javascript:
   - javascripts/evidence.js
+  - javascripts/qaechi-hero.js
 
 not_in_nav: |
   /overrides/**
 
 nav:
-  - Home: index.md
-  - Docs:
+  # Same header layout as the org site (https://qaechi.github.io/): each section is a dropdown in
+  # the header menu (docs/overrides/partials/qaechi-menu.html); a plain link (Enterprise) is the
+  # pill on the right. The 한국어 section stays in the nav (drawer, search) but appears in the
+  # header as the language picker (extra.languages), not as a menu.
+  - Overview:
+      - Home: index.md
+      - What's new: versions/index.md
+      - Changelog: versions/changelog.md
+      - Release notes: releases/index.md
+      - Community: community/index.md
+      - FAQ: community/faq.md
+  - Get started:
       - Getting started: getting-started.md
-      - Parsing rules: parsing-rules.md
-      - Choosing an LLM: models.md
       - Use from your app: use-from-your-app.md
+      - Choosing an LLM: models.md
+  - Technical docs:
+      - Parsing rules: parsing-rules.md
+      - HTTP API: api.md
       - Observability: observability.md
       - Queue mode: queue-mode.md
-      - HTTP API: api.md
-  - Versions:
-      - versions/index.md
-      - Changelog: versions/changelog.md
-  - Releases:
-      - releases/index.md
-  - Community:
-      - community/index.md
-      - FAQ: community/faq.md
   - 한국어:
       - ko/index.md
       - LLM 모델 선택: ko/models.md
       - 내 앱에서 사용하기: ko/use-from-your-app.md
       - 관측성: ko/observability.md
       - 큐 모드: ko/queue-mode.md
+  - Enterprise: https://qaechi.github.io/enterprise/
