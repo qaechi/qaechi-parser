@@ -1,8 +1,8 @@
 """Job and result storage.
 
 The default store keeps everything in memory, which is enough for one process.
-Set QAECHI_DATABASE_URL to share jobs and results across processes and hosts (PostgreSQL,
-needed for queue mode with workers). Or plug in your own backend with `set_store()`; it only
+Set QAECHI_DATABASE_URL to share jobs and results across processes and hosts (PostgreSQL, MySQL
+or MongoDB; needed for queue mode with workers). Or plug in your own backend with `set_store()`; it only
 has to match `Store`.
 """
 
@@ -112,12 +112,34 @@ _store: Store | None = None
 _store_lock = threading.Lock()
 
 
+def open_store(url: str, *, pool_size: int = 5) -> Store:
+    """Pick the backend from the URL scheme.
+
+    postgresql://  PostgreSQL, Supabase, Neon, Amazon Aurora PostgreSQL, ...   [postgres] extra
+    mysql://       MySQL, MariaDB, Amazon Aurora MySQL, ...                     [mysql] extra
+    mongodb://     MongoDB, MongoDB Atlas (mongodb+srv://), Amazon DocumentDB   [mongodb] extra
+    """
+    scheme = url.split("://", 1)[0].lower()
+    if scheme in ("postgres", "postgresql"):
+        from .pgstore import PostgresStore
+
+        return PostgresStore(url, pool_size=pool_size)
+    if scheme in ("mysql", "mariadb", "mysql+pymysql"):
+        from .mysqlstore import MySQLStore
+
+        return MySQLStore(url, pool_size=pool_size)
+    if scheme in ("mongodb", "mongodb+srv"):
+        from .mongostore import MongoStore
+
+        return MongoStore(url, pool_size=pool_size)
+    raise ValueError(f"QAECHI_DATABASE_URL: unsupported scheme {scheme}:// "
+                     "(use postgresql://, mysql:// or mongodb://)")
+
+
 def _default() -> Store:
     url = config.database_url()
     if url:
-        from .pgstore import PostgresStore
-
-        return PostgresStore(url, pool_size=config.database_pool_size())
+        return open_store(url, pool_size=config.database_pool_size())
     return MemoryStore()
 
 

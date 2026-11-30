@@ -60,7 +60,7 @@ jobs:
           QAECHI_PLUGINS=examples.key_value_parser qaechi-parser parse examples/receipt.txt \
             --doc-type receipt | grep -q '"parser": "key_value"'
 
-  # Queue mode against the real thing: PostgreSQL store, Kafka round trip through a worker.
+  # Against the real thing: PostgreSQL, MySQL and MongoDB stores, Kafka round trip through a worker.
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -73,6 +73,21 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 2s
           --health-retries 30
+      mysql:
+        image: mysql:9.7.4.1
+        env:
+          MYSQL_ROOT_PASSWORD: mysql
+          MYSQL_DATABASE: qaechi
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pmysql" --health-interval 3s
+          --health-timeout 3s --health-retries 40
+      mongodb:
+        image: mongo:9.0.8
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1}).ok'" --health-interval 3s
+          --health-timeout 5s --health-retries 40
       kafka:
         image: apache/kafka:4.4.0
         ports: ["9092:9092"]
@@ -89,6 +104,8 @@ jobs:
       - name: Integration tests (none may be skipped)
         env:
           QAECHI_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          QAECHI_TEST_MYSQL_URL: mysql://root:mysql@127.0.0.1:3306/qaechi
+          QAECHI_TEST_MONGODB_URL: mongodb://localhost:27017/qaechi
           QAECHI_TEST_KAFKA_BOOTSTRAP: localhost:9092
         run: |
           set -o pipefail

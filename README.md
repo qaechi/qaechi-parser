@@ -283,7 +283,7 @@ All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/mai
 | `llm` | LLM extraction, grading, LangGraph |
 | `otel` | OpenTelemetry metrics and traces ([Observability](https://qaechi.github.io/qaechi-parser/latest/observability/)) |
 | `kafka` | queue mode: `qaechi-parser worker` and `POST /jobs` publishing to Kafka ([Queue mode](https://qaechi.github.io/qaechi-parser/latest/queue-mode/)) |
-| `postgres` | PostgreSQL job and result store shared by the API and workers |
+| `postgres`, `mysql`, `mongodb` | Job and result store shared by the API and workers: PostgreSQL (incl. Supabase, Neon), MySQL or MariaDB, MongoDB (incl. Atlas). Install the one you run |
 | `all` | all of the above |
 
 Docker: `docker build -t qaechi-parser . && docker run -p 127.0.0.1:3100:3100 --env-file .env qaechi-parser`

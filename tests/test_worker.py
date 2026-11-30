@@ -146,3 +146,31 @@ def test_kafka_conf_maps_env_to_librdkafka_keys(monkeypatch):
 def test_worker_command_explains_missing_bootstrap(capsys):
     assert cli.main(["worker"]) == 2
     assert "QAECHI_KAFKA_BOOTSTRAP_SERVERS" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("url, backend", [
+    ("postgresql://u:p@h/db", "pgstore"),
+    ("mysql://u:p@h/db", "mysqlstore"),
+    ("mongodb+srv://u:p@cluster.example/db", "mongostore"),
+])
+def test_store_is_chosen_by_url_scheme(monkeypatch, url, backend):
+    import importlib
+
+    module = importlib.import_module(f"qaechi.parser.{backend}")
+    cls = {"pgstore": "PostgresStore", "mysqlstore": "MySQLStore", "mongostore": "MongoStore"}
+    monkeypatch.setattr(module, cls[backend], lambda u, pool_size: (backend, u))
+    assert store.open_store(url) == (backend, url)
+
+
+def test_unknown_database_scheme_is_explained():
+    with pytest.raises(ValueError, match="unsupported scheme sqlite"):
+        store.open_store("sqlite:///x.db")
+
+
+def test_mysql_url_maps_to_connect_arguments():
+    from qaechi.parser.mysqlstore import connect_args
+
+    args = connect_args("mysql://app:p%40ss@db.example:3307/qaechi?ssl=true")
+    assert args["host"] == "db.example" and args["port"] == 3307
+    assert args["user"] == "app" and args["password"] == "p@ss"
+    assert args["database"] == "qaechi" and args["ssl_verify_identity"] is True
