@@ -8,6 +8,7 @@
 Every value comes back with the exact quote and page it was read from.
 
 [![CI](https://github.com/qaechi/qaechi-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/qaechi/qaechi-parser/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/qaechi-parser?color=ffd84d&labelColor=101418)](https://pypi.org/project/qaechi-parser/)
 [![Release](https://img.shields.io/github/v/release/qaechi/qaechi-parser?sort=semver)](https://github.com/qaechi/qaechi-parser/releases)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/qaechi/qaechi-parser/blob/main/pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](https://github.com/qaechi/qaechi-parser/blob/main/LICENSE)
