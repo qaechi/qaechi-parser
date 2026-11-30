@@ -53,7 +53,7 @@ against a real qaechi-parser on every change.
     ```
 
     Or `pip install "qaechi-parser[parse]"`.
-    Extras: `parse` (PDF, PPTX, XLSX), `llm` (LLM route), `all`.
+    Extras: `parse` (PDF, PPTX, XLSX), `llm` (model-based extraction), `all`.
 
 === "Node.js / TypeScript"
 
@@ -187,8 +187,8 @@ Every value carries its evidence. Click the numbers for what each field means.
 }
 ```
 
-1.  How it was read: `parser` (a deterministic plugin, zero tokens), `llm`, or `stub` (no source or no model configured; every value is `null`).
-2.  A second check on the LLM route: `yes`, `no` or `unknown`. Treat it as a signal, not a guarantee.
+1.  How it was read: `parser`, `llm`, or `stub` (no source or no model configured; every value is `null`).
+2.  A second check on the result: `yes`, `no` or `unknown`. Treat it as a signal, not a guarantee.
 3.  Numbers come back as numbers: `(5000)` becomes `-5000`, `1,200,000` becomes `1200000`.
 4.  The exact text the value was read from, and its page. Show it next to the value in your UI.
 5.  `null` means **no evidence was found**. It is never a guess. Route it to review, do not store it as zero.
@@ -206,7 +206,7 @@ Every value carries its evidence. Click the numbers for what each field means.
 | Job `status: failed` | The file was missing, unreadable, or a layout did not match | Read `error` on the job; fix the file or the `docType` |
 | Every value is `null`, `route: stub` | No source folder or no model configured | Set `QAECHI_SOURCE_DIR`, and a model for free-form documents |
 | Java: `400` or `422` with an empty body | The JDK HTTP client asked the server to upgrade to HTTP/2 | Build the client with `HttpClient.Version.HTTP_1_1`, as the sample does |
-| Poll never finishes | Large document on the LLM route | Keep polling with a deadline; jobs stop at `QAECHI_JOB_TIMEOUT_SECONDS` |
+| Poll never finishes | A large document | Keep polling with a deadline; jobs stop at `QAECHI_JOB_TIMEOUT_SECONDS` |
 
 ## Before production
 

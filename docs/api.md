@@ -22,7 +22,7 @@ All routes except `/health` need `X-Internal-Token`. JSON keys are camelCase.
 
 - `source` is relative to `QAECHI_SOURCE_DIR` or `QAECHI_SOURCE_URL`. `..` is rejected.
 - `kind` is one of `text`, `integer`, `number`, `date`.
-- `lines: true` also asks the LLM route for line items and a total.
+- `lines: true` also asks for line items and a total.
 - `sourceKind` lets one `docType` choose between parsers.
 - `requestedBy` is for audit logs only.
 
@@ -63,8 +63,8 @@ Returns `202` with a `Job`.
 
 | Field | Meaning |
 |---|---|
-| `route` | `parser`, `llm` or `stub` |
-| `groundedness` | `yes`, `no`, `unknown`. Parsers are always `yes`; no LLM means `unknown` |
+| `route` | How the document was read: `parser`, `llm` or `stub` |
+| `groundedness` | `yes`, `no`, `unknown`. `unknown` when it could not be graded |
 | `quoteCheck.notInSource` | fields whose quote was not found in the source text |
 | `stub` | nothing was read. Never accept stub values |
 | `notes` | what was skipped or truncated |

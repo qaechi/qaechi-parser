@@ -41,7 +41,7 @@ Names as they appear in Prometheus-compatible backends.
 
 | Metric | Labels | Answers |
 |---|---|---|
-| `qaechi_jobs_total` | `route`, `doc_type`, `status` | How many jobs, how many failed, how many took the zero-token parser route |
+| `qaechi_jobs_total` | `route`, `doc_type`, `status` | How many jobs, how many failed, split by `route` |
 | `qaechi_job_duration_seconds` (histogram) | `route`, `doc_type`, `status` | p50 and p95 job time |
 | `qaechi_step_duration_seconds` (histogram) | `step`, `route` | Which step is the bottleneck: fetch, load, chunk, index, retrieve, extract, grade, save |
 | `qaechi_values_total` | `route`, `doc_type`, `evidence` | Values with `verified` quotes, `unverified` ones, and `missing` (`null`) |
@@ -62,7 +62,7 @@ document type and route, so you can find the slow or failed document and see whi
 gantt
   dateFormat X
   axisFormat %Ls
-  title One job as a trace (LLM route)
+  title One job as a trace
   section qaechi.job
   fetch   :0, 40
   load    :40, 420

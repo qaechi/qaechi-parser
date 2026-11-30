@@ -12,7 +12,7 @@ description: Install qaechi-parser and parse your first document from the CLI, P
     pip install "qaechi-parser[parse]"
     ```
 
-=== "With LLM route"
+=== "With a model"
 
     ```bash
     pip install "qaechi-parser[all]"
@@ -58,34 +58,25 @@ description: Install qaechi-parser and parse your first document from the CLI, P
 
 ## How it works
 
-One request becomes one **job**. The pipeline picks a route from what it has (a matching
-parser, a file, an LLM key), and every route ends in the same `save` step, so the result
-always has the same shape.
+One request becomes one **job**. The pipeline picks how to read the document, and every job
+ends in the same `save` step, so the result always has the same shape.
 
-### Routes
+### Flow
 
 ```mermaid
 flowchart LR
   CLI(["CLI<br/>qaechi-parser parse"]) --> F
   API(["HTTP<br/>POST /jobs"]) --> Q["job queued<br/>202 + jobId"] --> F
-  F["<b>fetch</b><br/>local file or<br/>HTTP object store"] --> D{"parser for<br/>docType + extension?"}
-  D -- "yes" --> P["<b>parser route</b><br/>plugin reads the file<br/>0 tokens, confidence 1.0"]
-  D -- "no" --> D2{"file found and<br/>LLM key set?"}
-  D2 -- "yes" --> LLM["<b>LLM route</b><br/>load, chunk, extract,<br/>grade (below)"]
-  D2 -- "no" --> S["<b>stub route</b><br/>every field null<br/>grade unknown"]
-  P --> V["<b>save</b><br/>Extraction with<br/>quote + page per value"]
-  LLM --> V
-  S --> V
+  F["<b>fetch</b><br/>local file or<br/>HTTP object store"] --> R["<b>read</b><br/>the reader for<br/>docType + format"]
+  R --> V["<b>save</b><br/>Extraction with<br/>quote + page per value"]
   V --> ST[("store<br/>job succeeded")]
   classDef key stroke:#e0b400,stroke-width:2.5px
-  classDef decide stroke:#e0b400,stroke-dasharray:4 3
   classDef io stroke-dasharray:2 2
-  class P,LLM,V key
-  class D,D2 decide
+  class R,V key
   class CLI,API,Q io
 ```
 
-### LLM route in detail
+### Extraction in detail
 
 ```mermaid
 flowchart TB
@@ -111,8 +102,8 @@ flowchart TB
 
 | Step | What it does | Where it can stop |
 |---|---|---|
-| **fetch** | Reads a local path or downloads from the HTTP object store, then asks the parser registry for a match on `docType` + extension (+ `sourceKind`). | No source backend, or no parser and no LLM key: **stub route**. |
-| **parse** | A registered plugin reads the file itself. No LLM, zero tokens, confidence 1.0. | `LayoutError` when the file does not look as expected. It fails rather than misreads. |
+| **fetch** | Reads a local path or downloads from the HTTP object store, then asks the parser registry for a match on `docType` + extension (+ `sourceKind`). | No source backend, or no way to read the document: **stub mode**. |
+| **parse** | A registered plugin reads the file itself, confidence 1.0. | `LayoutError` when the file does not look as expected. It fails rather than misreads. |
 | **load** | Turns the file into pages with anchors: all sheets (hidden too), grouped shapes, chart values, speaker notes. | Pages with no text are listed in `notes`. |
 | **chunk** | Cuts pages within the size budget. A table always stays with its header. | |
 | **index / retrieve** | *Opt-in (`QAECHI_RETRIEVE`).* Narrows long documents to the top 6 chunks per field. Off: every chunk is sent. | |

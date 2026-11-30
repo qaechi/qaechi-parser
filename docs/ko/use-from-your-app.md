@@ -53,7 +53,7 @@ qaechi-parser는 Python 엔진입니다. **Python 앱은 바로 import하고, �
     ```
 
     또는 `pip install "qaechi-parser[parse]"`.
-    extras: `parse`(PDF, PPTX, XLSX), `llm`(LLM 경로), `all`.
+    extras: `parse`(PDF, PPTX, XLSX), `llm`(모델 기반 추출), `all`.
 
 === "Node.js / TypeScript"
 
@@ -188,8 +188,8 @@ sequenceDiagram
 }
 ```
 
-1.  읽은 방식: `parser`(결정적 플러그인, 토큰 0개), `llm`, `stub`(소스나 모델이 설정되지 않아 모든 값이 `null`).
-2.  LLM 경로의 2차 점검 결과: `yes`, `no`, `unknown`. 보장이 아니라 신호로 다루세요.
+1.  읽은 방식: `parser`, `llm`, `stub`(소스나 모델이 설정되지 않아 모든 값이 `null`).
+2.  결과에 대한 2차 점검: `yes`, `no`, `unknown`. 보장이 아니라 신호로 다루세요.
 3.  숫자는 숫자로 돌아옵니다. `(5000)`은 `-5000`, `1,200,000`은 `1200000`이 됩니다.
 4.  값을 읽어 온 원문 그대로의 텍스트와 쪽 번호입니다. 화면에서 값 옆에 함께 보여 주세요.
 5.  `null`은 **근거를 찾지 못했다**는 뜻이며 추측값이 아닙니다. 0으로 저장하지 말고 검토로 보내세요.
@@ -207,7 +207,7 @@ sequenceDiagram
 | 작업 `status: failed` | 파일이 없거나, 읽을 수 없거나, 양식이 파서와 맞지 않음 | 작업의 `error`를 읽고 파일이나 `docType`을 고치세요 |
 | 모든 값이 `null`, `route: stub` | 소스 폴더나 모델이 설정되지 않음 | `QAECHI_SOURCE_DIR`, 자유 형식 문서라면 모델도 설정하세요 |
 | Java에서 본문 없는 `400` 또는 `422` | JDK HTTP 클라이언트가 HTTP/2 전환을 요청함 | 샘플처럼 `HttpClient.Version.HTTP_1_1`로 클라이언트를 만드세요 |
-| 상태 조회가 끝나지 않음 | LLM 경로의 큰 문서 | 마감 시간을 두고 계속 조회하세요. 작업은 `QAECHI_JOB_TIMEOUT_SECONDS`에 멈춥니다 |
+| 상태 조회가 끝나지 않음 | 큰 문서 | 마감 시간을 두고 계속 조회하세요. 작업은 `QAECHI_JOB_TIMEOUT_SECONDS`에 멈춥니다 |
 
 ## 운영 전에
 
