@@ -282,7 +282,9 @@ All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/mai
 | `parse` | PDF, PPTX, XLSX, HTTP sources |
 | `llm` | LLM extraction, grading, LangGraph |
 | `otel` | OpenTelemetry metrics and traces ([Observability](https://qaechi.github.io/qaechi-parser/latest/observability/)) |
-| `all` | `parse`, `llm`, `server` and `otel` |
+| `kafka` | queue mode: `qaechi-parser worker` and `POST /jobs` publishing to Kafka ([Queue mode](https://qaechi.github.io/qaechi-parser/latest/queue-mode/)) |
+| `postgres` | PostgreSQL job and result store shared by the API and workers |
+| `all` | all of the above |
 
 Docker: `docker build -t qaechi-parser . && docker run -p 127.0.0.1:3100:3100 --env-file .env qaechi-parser`
 

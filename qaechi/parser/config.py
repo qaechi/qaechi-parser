@@ -148,3 +148,61 @@ def api_docs_enabled() -> bool:
 
 def memory_max_results() -> int:
     return _int("QAECHI_MEMORY_MAX_RESULTS", 1_000)
+
+
+# Storage
+def database_url() -> str | None:
+    # postgresql://user:pass@host:5432/db. Unset keeps the in-memory store (one process only).
+    return _get("QAECHI_DATABASE_URL")
+
+
+def database_pool_size() -> int:
+    return _int("QAECHI_DATABASE_POOL_SIZE", 5)
+
+
+# Queue (Kafka). QAECHI_QUEUE=kafka makes POST /jobs publish instead of running in-process.
+def queue_mode() -> str:
+    return "kafka" if (_get("QAECHI_QUEUE") or "").lower() == "kafka" else "inline"
+
+
+def kafka_bootstrap_servers() -> str | None:
+    return _get("QAECHI_KAFKA_BOOTSTRAP_SERVERS")
+
+
+def kafka_topic_jobs() -> str:
+    return _get("QAECHI_KAFKA_TOPIC_JOBS") or "qaechi.parse.jobs"
+
+
+def kafka_topic_results() -> str:
+    return _get("QAECHI_KAFKA_TOPIC_RESULTS") or "qaechi.parse.results"
+
+
+def kafka_topic_dlq() -> str:
+    return _get("QAECHI_KAFKA_TOPIC_DLQ") or "qaechi.parse.jobs.dlq"
+
+
+def kafka_group_id() -> str:
+    return _get("QAECHI_KAFKA_GROUP_ID") or "qaechi-parser-worker"
+
+
+KAFKA_CONF_PREFIX = "QAECHI_KAFKA_CONF_"
+
+
+def kafka_conf() -> dict[str, str]:
+    """Extra librdkafka settings: QAECHI_KAFKA_CONF_SECURITY_PROTOCOL=SASL_SSL becomes
+    security.protocol=SASL_SSL. This is how SASL, TLS and AWS MSK settings get in."""
+    conf: dict[str, str] = {}
+    for name, value in os.environ.items():
+        if name.startswith(KAFKA_CONF_PREFIX) and value.strip():
+            key = name[len(KAFKA_CONF_PREFIX):].lower().replace("_", ".")
+            conf[key] = value.strip()
+    return conf
+
+
+def worker_processes() -> int:
+    return _int("QAECHI_WORKER_PROCESSES", 1)
+
+
+def worker_max_attempts() -> int:
+    # Deliveries of the same job before it is marked failed (a crash mid-job redelivers it).
+    return _int("QAECHI_WORKER_MAX_ATTEMPTS", 3)

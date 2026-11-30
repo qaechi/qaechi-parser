@@ -16,14 +16,14 @@ import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query
 
-from . import __version__, config, registry, sources, store, telemetry
+from . import __version__, config, jobqueue, registry, sources, store, telemetry
 from .pipeline import graph, run_job
 from .schemas import Extraction, ExtractionList, ExtractionSummary, Job, JobRequest, ParserInfo
 
 log = logging.getLogger(__name__)
 
 OPTIONAL_MODULES = ("httpx", "pymupdf", "pymupdf4llm", "openpyxl", "pptx", "langchain_openai",
-                    "langgraph")
+                    "langgraph", "confluent_kafka", "psycopg")
 MAX_LIMIT = 200
 
 
@@ -45,8 +45,20 @@ router = APIRouter()
 def create_job(req: JobRequest, background: BackgroundTasks) -> Job:
     # Return right away. Parsing takes minutes and callers should not hold a connection.
     job_id = str(uuid.uuid4())
-    job = store.get_store().insert_job(job_id, req)
-    background.add_task(run_job, job_id, req)
+    db = store.get_store()
+    job = db.insert_job(job_id, req)
+    if config.queue_mode() != "kafka":
+        background.add_task(run_job, job_id, req)
+        return job
+    # Queue mode: a worker picks it up. The job row exists first, so a fast worker finds it.
+    with telemetry.span("qaechi.submit", **{"qaechi.job_id": job_id,
+                                            "qaechi.document_id": req.document_id}):
+        try:
+            jobqueue.submit(job_id, req, telemetry.inject())
+        except jobqueue.QueueError as exc:
+            log.error("job %s not queued: %s", job_id, exc)
+            db.update_job(job_id, "failed", error=f"not queued: {exc}"[:500])
+            raise HTTPException(status_code=503, detail="queue unavailable, try again") from exc
     return job
 
 
@@ -90,6 +102,7 @@ def health() -> dict[str, object]:
         "source": sources.backend() or "none",
         "llm": config.llm_available(),
         "store": store.backend_name(),
+        "queue": config.queue_mode(),
         "pipeline_engine": graph.engine(),
         "retrieve": config.retrieve_enabled(),
         "rewrite": config.rewrite_enabled(),
@@ -114,6 +127,10 @@ def create_app() -> FastAPI:
     app.add_api_route("/health", health, methods=["GET"])
     app.include_router(router, dependencies=[Depends(verify_token)])
     registry.load_plugins()
+    if config.queue_mode() == "kafka" and store.backend_name() == "memory":
+        # Workers are other processes: they cannot see this process's memory.
+        log.warning("QAECHI_QUEUE=kafka with the in-memory store: set QAECHI_DATABASE_URL so "
+                    "workers and this API share job status")
     return app
 
 

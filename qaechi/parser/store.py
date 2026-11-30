@@ -1,7 +1,9 @@
 """Job and result storage.
 
 The default store keeps everything in memory, which is enough for one process.
-Plug in your own backend with `set_store()`; it only has to match `Store`.
+Set QAECHI_DATABASE_URL to share jobs and results across processes and hosts (PostgreSQL,
+needed for queue mode with workers). Or plug in your own backend with `set_store()`; it only
+has to match `Store`.
 """
 
 from __future__ import annotations
@@ -9,7 +11,7 @@ from __future__ import annotations
 import threading
 from collections import OrderedDict
 from datetime import datetime, timezone
-from typing import Protocol
+from typing import Literal, Protocol
 
 from . import config
 from .schemas import Extraction, Job, JobRequest, JobStatus
@@ -33,6 +35,11 @@ class Store(Protocol):
 
     def list_results(self, *, document_id: str | None, limit: int,
                      offset: int) -> tuple[list[Extraction], int]: ...
+
+
+# What a worker should do with a delivered job. Optional for custom stores; without `claim`
+# the worker falls back to checking the status, which cannot cap redeliveries.
+Claim = Literal["run", "done", "gave_up"]
 
 
 class MemoryStore:
@@ -67,6 +74,20 @@ class MemoryStore:
                 "finished_at": now() if done else None,
             })
 
+    def claim(self, job_id: str, max_attempts: int) -> Claim:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None or job.status in ("succeeded", "failed"):
+                return "done"
+            if job.attempts >= max_attempts:
+                self._jobs[job_id] = job.model_copy(update={
+                    "status": "failed", "finished_at": now(),
+                    "error": f"gave up after {job.attempts} attempts"})
+                return "gave_up"
+            self._jobs[job_id] = job.model_copy(update={"status": "running",
+                                                        "attempts": job.attempts + 1})
+            return "run"
+
     def save_result(self, result: Extraction) -> str:
         with self._lock:
             self._results[result.id] = result
@@ -87,17 +108,36 @@ class MemoryStore:
         return items[offset:offset + limit], len(items)
 
 
-_store: Store = MemoryStore()
+_store: Store | None = None
+_store_lock = threading.Lock()
+
+
+def _default() -> Store:
+    url = config.database_url()
+    if url:
+        from .pgstore import PostgresStore
+
+        return PostgresStore(url, pool_size=config.database_pool_size())
+    return MemoryStore()
 
 
 def get_store() -> Store:
+    global _store
+    if _store is None:
+        with _store_lock:
+            if _store is None:
+                _store = _default()
     return _store
 
 
-def set_store(store: Store) -> None:
+def set_store(store: Store | None) -> None:
+    """Replace the store. None goes back to the default chosen from the environment."""
     global _store
     _store = store
 
 
 def backend_name() -> str:
-    return "memory" if isinstance(_store, MemoryStore) else type(_store).__name__
+    current = get_store()
+    if isinstance(current, MemoryStore):
+        return "memory"
+    return getattr(current, "backend", type(current).__name__)

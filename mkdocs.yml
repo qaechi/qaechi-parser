@@ -156,6 +156,7 @@ nav:
       - Choosing an LLM: models.md
       - Use from your app: use-from-your-app.md
       - Observability: observability.md
+      - Queue mode: queue-mode.md
       - HTTP API: api.md
   - Versions:
       - versions/index.md
@@ -170,3 +171,4 @@ nav:
       - LLM 모델 선택: ko/models.md
       - 내 앱에서 사용하기: ko/use-from-your-app.md
       - 관측성: ko/observability.md
+      - 큐 모드: ko/queue-mode.md

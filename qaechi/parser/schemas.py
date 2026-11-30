@@ -122,6 +122,8 @@ class Job(Base):
     finished_at: datetime | None = None
     error: str | None = None
     result_id: str | None = None
+    # Deliveries so far when a worker runs the job (queue mode). 0 for in-process jobs.
+    attempts: int = 0
 
 
 class ParserInfo(Base):
