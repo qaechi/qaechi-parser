@@ -132,6 +132,9 @@ extra:
     - icon: fontawesome/brands/github
       link: https://github.com/qaechi/qaechi-parser
       name: qaechi-parser on GitHub
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/qaechi-parser/
+      name: qaechi-parser on PyPI
     - icon: material/forum
       link: https://github.com/qaechi/qaechi-parser/discussions
       name: Discussions
