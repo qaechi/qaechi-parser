@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag to publish, e.g. qaechi-parser-v1.2.7
+        description: Tag to publish, e.g. qaechi-parser-v2.3.0
         required: true
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
       - name: Build
         run: pip install build && python -m build
       # Stop if the tag and the package version disagree. release-please tags as
-      # `qaechi-parser-v1.2.7`; older tags are `v1.0.0`. Both end in `v<version>`.
+      # `qaechi-parser-v2.3.0`; older tags are `v1.0.0`. Both end in `v<version>`.
       - name: Check version
         run: |
           version=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
