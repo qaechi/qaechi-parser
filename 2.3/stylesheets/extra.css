@@ -579,7 +579,7 @@ body, input { -webkit-font-smoothing: antialiased; }
 .md-typeset .qaechi-section table td:last-child { background: var(--md-accent-fg-color--transparent); }
 
 /* qaechi modules: filled panels, no outlines or top lines. The live module is a solid ink panel
-   with a highlighter status pill; planned ones are soft panels with a quiet pill. */
+   (this module); the others are soft panels. No status pills. */
 .md-typeset ol.qaechi-modules:not([hidden]) {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; margin: 1rem 0 0; padding: 0; list-style: none;
 }
@@ -593,7 +593,6 @@ body, input { -webkit-font-smoothing: antialiased; }
   box-shadow: inset 0 0 0 1.5px currentColor; }
 .md-typeset .qaechi-modules strong { display: block; font-family: var(--qaechi-font); font-size: .9rem; }
 .md-typeset .qaechi-modules span { display: block; margin-top: .25rem; font-size: .64rem; line-height: 1.5; color: var(--md-default-fg-color--light); }
-.md-typeset .qaechi-modules li:not(.is-live) strong { color: var(--md-default-fg-color--light); }
 .md-typeset .qaechi-modules li.is-live { background: var(--qaechi-ink); color: #f3f0ea; box-shadow: 0 14px 34px rgba(16, 20, 24, .18); }
 .md-typeset .qaechi-modules li.is-live span { color: #b9c0c8; }
 .md-typeset .qaechi-modules li.is-live em { color: var(--qaechi-ink); background: var(--qaechi-highlight); box-shadow: none; }
