@@ -8,6 +8,7 @@ description: qaechi-parser는 PDF, PPTX, XLSX, CSV에서 값을 추출하고, �
 근거 우선(evidence-first) 문서 추출 엔진입니다. 모든 값에 원문 인용(`quote`)과 페이지가 붙습니다.
 
 - [시작하기 (영문)](../getting-started.md)
+- [PyPI 패키지](https://pypi.org/project/qaechi-parser/): `pip install qaechi-parser`
 - [LLM 모델 선택 가이드](models.md)
 - [내 앱에서 사용하기](use-from-your-app.md)
 - [버전별 변경 사항 (영문)](../versions/index.md)
