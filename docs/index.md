@@ -5,31 +5,47 @@ template: home.html
 hide: [navigation, toc, path]
 ---
 
-<div class="qaechi-stats" markdown>
-<div class="qaechi-stat">
+<div class="qaechi-stats" role="list" aria-label="Benchmarks">
+<div class="qaechi-stat" role="listitem">
+<span class="qaechi-stat__kicker">PPTX text</span>
 <span class="qaechi-stat__num">100%</span>
-<span class="qaechi-stat__label">PPTX text recovered, incl. groups, tables, charts and notes</span>
-<span class="qaechi-stat__base">naive baseline 11%</span>
+<span class="qaechi-stat__label">of slide text recovered, incl. groups, tables, charts and notes</span>
+<span class="qaechi-cmp">
+<span class="qaechi-cmp__row is-ours"><span class="qaechi-cmp__name">qaechi</span><span class="qaechi-cmp__track"><span style="--v: 100%"></span></span><b>100%</b></span>
+<span class="qaechi-cmp__row"><span class="qaechi-cmp__name">naive</span><span class="qaechi-cmp__track"><span style="--v: 11%"></span></span><b>11%</b></span>
+</span>
 </div>
-<div class="qaechi-stat">
+<div class="qaechi-stat" role="listitem">
+<span class="qaechi-stat__kicker">Tables</span>
 <span class="qaechi-stat__num">100%</span>
-<span class="qaechi-stat__label">Tables kept whole with their header</span>
-<span class="qaechi-stat__base">naive baseline 22%</span>
+<span class="qaechi-stat__label">of tables kept whole with their header</span>
+<span class="qaechi-cmp">
+<span class="qaechi-cmp__row is-ours"><span class="qaechi-cmp__name">qaechi</span><span class="qaechi-cmp__track"><span style="--v: 100%"></span></span><b>100%</b></span>
+<span class="qaechi-cmp__row"><span class="qaechi-cmp__name">naive</span><span class="qaechi-cmp__track"><span style="--v: 22%"></span></span><b>22%</b></span>
+</span>
 </div>
-<div class="qaechi-stat">
+<div class="qaechi-stat" role="listitem">
+<span class="qaechi-stat__kicker">Invented quotes</span>
 <span class="qaechi-stat__num">100%</span>
-<span class="qaechi-stat__label">Invented quotes flagged by the verbatim check</span>
-<span class="qaechi-stat__base">naive baseline 0%</span>
+<span class="qaechi-stat__label">flagged by the verbatim check against the source</span>
+<span class="qaechi-cmp">
+<span class="qaechi-cmp__row is-ours"><span class="qaechi-cmp__name">qaechi</span><span class="qaechi-cmp__track"><span style="--v: 100%"></span></span><b>100%</b></span>
+<span class="qaechi-cmp__row"><span class="qaechi-cmp__name">naive</span><span class="qaechi-cmp__track"><span style="--v: 0%"></span></span><b>0%</b></span>
+</span>
 </div>
-<div class="qaechi-stat">
-<span class="qaechi-stat__num">0</span>
-<span class="qaechi-stat__label">LLM tokens on fixed layouts (parser route)</span>
-<span class="qaechi-stat__base">confidence 1.0</span>
+<div class="qaechi-stat qaechi-stat--zero" role="listitem">
+<span class="qaechi-stat__kicker">Fixed layouts</span>
+<span class="qaechi-stat__num">0 <small>tokens</small></span>
+<span class="qaechi-stat__label">sent to an LLM: a registered parser reads the file directly</span>
+<span class="qaechi-cmp">
+<span class="qaechi-cmp__row is-ours"><span class="qaechi-cmp__name">confidence</span><span class="qaechi-cmp__track"><span style="--v: 100%"></span></span><b>1.0</b></span>
+<span class="qaechi-cmp__row"><span class="qaechi-cmp__name">API key</span><span class="qaechi-cmp__track"><span style="--v: 0%"></span></span><b>none</b></span>
+</span>
 </div>
 </div>
 
-<p class="qaechi-footnote">Measured on a seeded synthetic corpus that isolates one rule per metric.
-<a href="https://github.com/qaechi/qaechi-parser#benchmarks">Method and reproduction</a></p>
+<p class="qaechi-footnote"><span>Benchmark</span> Seeded synthetic corpus, one rule isolated per metric; &ldquo;naive&rdquo; is plain text extraction.
+<a href="https://github.com/qaechi/qaechi-parser#benchmarks">Method and reproduction &rarr;</a></p>
 
 <section class="qaechi-section qaechi-quick" markdown>
 
@@ -277,9 +293,9 @@ The deposit is set out in Schedule B.</p>
 
 <header class="qaechi-head" markdown>
 
-## Part of Qaechi { #qaechi }
+## Part of qaechi { #qaechi }
 
-<p class="qaechi-head__lead">qaechi-parser is the first module of Qaechi, an open-source stack for turning documents into data that small teams can trust.</p>
+<p class="qaechi-head__lead">qaechi-parser is the first module of qaechi, an open-source stack for turning documents into data that small teams can trust.</p>
 
 </header>
 

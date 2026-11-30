@@ -12,7 +12,7 @@ repo_url: https://github.com/qaechi/qaechi-parser
 repo_name: qaechi/qaechi-parser
 # No "Edit this page" button: changes go through pull requests by maintainers.
 edit_uri: ""
-copyright: Copyright &copy; 2026 Qaechi Foundation Apache-2.0
+copyright: Copyright &copy; 2026 qaechi Foundation Apache-2.0
 
 theme:
   name: material
@@ -25,10 +25,10 @@ theme:
     edit: material/pencil
     admonition:
       note: material/marker
-  font:
-    text: Jost            # Futura-like fallback; extra.css puts Futura first
-    code: JetBrains Mono
-  # Brand: the Qaechi Foundation mark, a yellow highlighter over a line of text.
+  # System fonts, the same stack as https://qaechi.github.io/ (see stylesheets/extra.css):
+  # nothing is downloaded from a font CDN.
+  font: false
+  # Brand: the qaechi Foundation mark, a yellow highlighter over a line of text.
   # Colors are defined in docs/stylesheets/extra.css (primary/accent: custom).
   # Light by default: the first entry is used until a visitor picks another with the
   # toggle (their choice is then remembered). No media queries, so OS dark mode does
@@ -130,7 +130,7 @@ extra:
       name: Discussions
     - icon: material/home-variant
       link: https://qaechi.github.io/
-      name: Qaechi Foundation
+      name: qaechi Foundation
   # Optional. Create a GA4 property, then uncomment both blocks.
   # analytics:
   #   provider: google

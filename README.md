@@ -24,7 +24,7 @@ Every value comes back with the exact quote and page it was read from.
 LLM extraction is easy to demo and hard to trust. When a number is wrong, you need to
 know **where it came from**. When the model is unsure, you want `null`, not a guess.
 
-qaechi-parser is the extraction layer of the **Qaechi** framework. It reads a document and
+qaechi-parser is the extraction layer of the **qaechi** framework. It reads a document and
 **proposes** values with evidence. Your system (an ERP, a review queue, an agent)
 decides what to accept.
 
@@ -328,7 +328,7 @@ architecture and real-time, high-volume event streaming.
   Prometheus and Grafana, VictoriaMetrics and Grafana Alloy.
 - **AI document pipelines:** RAG and LLM structured output with LangGraph, the groundwork for this project.
 
-This background shapes Qaechi's next modules: batch processing and event streaming for documents at scale.
+This background shapes qaechi's next modules: batch processing and event streaming for documents at scale.
 
 ## License
 
