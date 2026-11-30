@@ -114,7 +114,9 @@
     
       
 
-<header class="md-header" data-md-component="header">
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="/qaechi-parser/latest/." title="qaechi-parser" class="md-header__button md-logo" aria-label="qaechi-parser" data-md-component="logo">
       
@@ -141,6 +143,106 @@
         </div>
       </div>
     </div>
+    <nav class="qaechi-menu" aria-label="Tabs">
+  <ul class="qaechi-menu__list">
+        <li class="qaechi-menu__item">
+          <button class="qaechi-menu__trigger" type="button" aria-haspopup="true">
+            Overview
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <div class="qaechi-menu__panel">
+            <ul>
+                <li>
+                  <a href="/qaechi-parser/latest/." class="qaechi-menu__link">Home</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/versions/" class="qaechi-menu__link">What's new</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/versions/changelog/" class="qaechi-menu__link">Changelog</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/releases/" class="qaechi-menu__link">Release notes</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/community/" class="qaechi-menu__link">Community</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/community/faq/" class="qaechi-menu__link">FAQ</a>
+                </li>
+            </ul>
+          </div>
+        </li>
+        <li class="qaechi-menu__item">
+          <button class="qaechi-menu__trigger" type="button" aria-haspopup="true">
+            Get started
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <div class="qaechi-menu__panel">
+            <ul>
+                <li>
+                  <a href="/qaechi-parser/latest/getting-started/" class="qaechi-menu__link">Getting started</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/use-from-your-app/" class="qaechi-menu__link">Use from your app</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/models/" class="qaechi-menu__link">Choosing an LLM</a>
+                </li>
+            </ul>
+          </div>
+        </li>
+        <li class="qaechi-menu__item">
+          <button class="qaechi-menu__trigger" type="button" aria-haspopup="true">
+            Technical docs
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <div class="qaechi-menu__panel">
+            <ul>
+                <li>
+                  <a href="/qaechi-parser/latest/parsing-rules/" class="qaechi-menu__link">Parsing rules</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/api/" class="qaechi-menu__link">HTTP API</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/observability/" class="qaechi-menu__link">Observability</a>
+                </li>
+                <li>
+                  <a href="/qaechi-parser/latest/queue-mode/" class="qaechi-menu__link">Queue mode</a>
+                </li>
+            </ul>
+          </div>
+        </li>
+        <li class="qaechi-menu__item qaechi-menu__item--cta">
+          <a href="https://qaechi.github.io/enterprise/" class="qaechi-menu__cta">Enterprise</a>
+        </li>
+  </ul>
+</nav>
+    <div class="md-header__option qaechi-lang">
+  <div class="md-select">
+    <button class="md-header__button qaechi-lang__button" aria-label="Language: EN">
+      <span>EN</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+          <li class="md-select__item">
+            <a href="/qaechi-parser/latest/" hreflang="en" lang="en"
+               class="md-select__link qaechi-lang__current">
+              <span class="qaechi-lang__code">EN</span> English
+            </a>
+          </li>
+          <li class="md-select__item">
+            <a href="/qaechi-parser/latest/ko/" hreflang="ko" lang="ko"
+               class="md-select__link">
+              <span class="qaechi-lang__code">KO</span> 한국어
+            </a>
+          </li>
+      </ul>
+    </div>
+  </div>
+</div>
     
       
         <form class="md-header__option" data-md-component="palette">
@@ -234,152 +336,11 @@
       </div>
     
   </nav>
-  
 </header>
     
     <div class="md-container" data-md-component="container">
       
       
-        
-          
-            
-<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
-  <div class="md-grid">
-    <ul class="md-tabs__list">
-      
-        
-  
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="/qaechi-parser/latest/." class="md-tabs__link">
-        
-  
-  
-    
-  
-  Home
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="/qaechi-parser/latest/getting-started/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  Docs
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="/qaechi-parser/latest/versions/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  Versions
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="/qaechi-parser/latest/releases/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  Releases
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="/qaechi-parser/latest/community/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  Community
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="/qaechi-parser/latest/ko/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  한국어
-
-        </a>
-      </li>
-    
-  
-
-      
-    </ul>
-  </div>
-</nav>
-          
         
       
       <main class="md-main" data-md-component="main">
@@ -426,15 +387,92 @@
   
   
   
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="/qaechi-parser/latest/." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Overview
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="/qaechi-parser/latest/." class="md-nav__link">
+      <a href="/qaechi-parser/latest/versions/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Home
+    What's new
   
 
     
@@ -443,6 +481,128 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="/qaechi-parser/latest/versions/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="/qaechi-parser/latest/releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="/qaechi-parser/latest/community/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="/qaechi-parser/latest/community/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -455,14 +615,6 @@
   
     
     
-      
-        
-      
-        
-      
-        
-      
-        
       
         
       
@@ -493,7 +645,7 @@
   <span class="md-ellipsis">
     
   
-    Docs
+    Get started
   
 
     
@@ -509,7 +661,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Docs
+    Get started
   
 
           </label>
@@ -550,14 +702,14 @@
   
   
     <li class="md-nav__item">
-      <a href="/qaechi-parser/latest/parsing-rules/" class="md-nav__link">
+      <a href="/qaechi-parser/latest/use-from-your-app/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Parsing rules
+    Use from your app
   
 
     
@@ -599,6 +751,75 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Technical docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -606,14 +827,42 @@
   
   
     <li class="md-nav__item">
-      <a href="/qaechi-parser/latest/use-from-your-app/" class="md-nav__link">
+      <a href="/qaechi-parser/latest/parsing-rules/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Use from your app
+    Parsing rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="/qaechi-parser/latest/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
   
 
     
@@ -683,34 +932,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="/qaechi-parser/latest/api/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    HTTP API
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -733,106 +954,10 @@
       
         
       
-    
-    
-    
-      
+        
       
         
       
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="/qaechi-parser/latest/versions/" class="md-nav__link ">
-              
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Versions
-  
-
-    
-  </span>
-  
-  
-
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Versions
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="/qaechi-parser/latest/versions/changelog/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
         
       
     
@@ -849,187 +974,6 @@
         
         
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="/qaechi-parser/latest/releases/" class="md-nav__link ">
-              
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Releases
-  
-
-    
-  </span>
-  
-  
-
-            </a>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Releases
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="/qaechi-parser/latest/community/" class="md-nav__link ">
-              
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Community
-  
-
-    
-  </span>
-  
-  
-
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Community
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="/qaechi-parser/latest/community/faq/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FAQ
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -1051,14 +995,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1189,6 +1133,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://qaechi.github.io/enterprise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enterprise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1219,8 +1190,6 @@
                 
 
 
-
-  
 
 
               
@@ -1298,18 +1267,18 @@
       <div class="md-dialog__inner md-typeset"></div>
     </div>
     
-      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
-    
     
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "/qaechi-parser/latest", "features": ["announce.dismiss", "content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.instant", "navigation.instant.progress", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "/qaechi-parser/latest/assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "/qaechi-parser/latest", "features": ["announce.dismiss", "content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "/qaechi-parser/latest/assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
       <script src="/qaechi-parser/latest/assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="/qaechi-parser/latest/javascripts/evidence.js"></script>
+      
+        <script src="/qaechi-parser/latest/javascripts/qaechi-hero.js"></script>
       
     
   </body>
