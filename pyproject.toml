@@ -51,9 +51,17 @@ otel = [
   "opentelemetry-sdk>=1.45.2,<2",
   "opentelemetry-exporter-otlp-proto-http>=1.45.2,<2",
 ]
-all = ["qaechi-parser[parse,llm,server,otel]"]
+# Queue mode: `qaechi-parser worker` and POST /jobs publishing to Kafka.
+kafka = [
+  "confluent-kafka>=2.16.2,<3",
+]
+# Shared job and result store for several processes or hosts.
+postgres = [
+  "psycopg[binary,pool]>=3.3.9,<4",
+]
+all = ["qaechi-parser[parse,llm,server,otel,kafka,postgres]"]
 dev = [
-  "qaechi-parser[server,otel]",
+  "qaechi-parser[server,otel,kafka,postgres]",
   "pytest>=8,<10",
   "httpx>=0.27,<1",
   "openpyxl>=3.1,<4",

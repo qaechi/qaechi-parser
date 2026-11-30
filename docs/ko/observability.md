@@ -46,6 +46,7 @@ Prometheus 호환 백엔드에서 보이는 이름입니다.
 | `qaechi_values_total` | `route`, `doc_type`, `evidence` | 인용이 확인된(`verified`) 값, 확인 안 된(`unverified`) 값, 근거 없음(`missing`, `null`) |
 | `qaechi_quotes_not_in_source_total` | `route`, `doc_type` | 모델이 준 인용 중 원문에 없는 것. 0이어야 정상 |
 | `qaechi_results_total` | `route`, `doc_type`, `groundedness` | 결과의 등급 `yes`, `no`, `unknown` |
+| `qaechi_queue_messages_total` | `outcome` | [큐 모드](queue-mode.md) worker: `processed`, `duplicate`(재전달 건너뜀), `dlq`, `gave_up` |
 
 차별점은 품질 지표입니다. 모델이나 프롬프트를 바꾸면 근거가 확인된 값의 비율이 떨어지는지 바로 보입니다.
 

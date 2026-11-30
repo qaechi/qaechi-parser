@@ -15,6 +15,10 @@ Metrics (Prometheus names after OTLP ingestion):
   qaechi_values_total{route,doc_type,evidence}             evidence = verified | unverified | missing
   qaechi_quotes_not_in_source_total{route,doc_type}
   qaechi_results_total{route,doc_type,groundedness}
+  qaechi_queue_messages_total{outcome}                     worker: processed | duplicate | dlq | gave_up
+
+Queue mode carries the W3C `traceparent` in Kafka headers, so one trace covers the HTTP
+request, the queue and the worker.
 """
 
 from __future__ import annotations
@@ -105,6 +109,8 @@ def _install(tracer: Any, meter: Any) -> None:
                                               description="Quotes the model gave that are not in the source"),
         "results": meter.create_counter("qaechi.results", unit="{result}",
                                         description="Results by groundedness"),
+        "messages": meter.create_counter("qaechi.queue.messages", unit="{message}",
+                                         description="Queue messages handled by workers"),
     })
 
 
@@ -168,3 +174,35 @@ def record_result(result: Extraction) -> None:
     if missing_quotes:
         _m["not_in_source"].add(len(missing_quotes), base)
     _m["results"].add(1, {**base, "groundedness": result.groundedness})
+
+
+def record_message(outcome: str) -> None:
+    if _m:
+        _m["messages"].add(1, {"outcome": outcome})
+
+
+def inject() -> dict[str, str]:
+    """The current trace context as W3C headers, for a message about to be published."""
+    if _tracer is None:
+        return {}
+    from opentelemetry.propagate import inject as _inject
+
+    carrier: dict[str, str] = {}
+    _inject(carrier)
+    return carrier
+
+
+@contextlib.contextmanager
+def remote_parent(carrier: dict[str, str]) -> Iterator[None]:
+    """Continue the trace that published a message, so the worker's spans join it."""
+    if _tracer is None or not carrier:
+        yield
+        return
+    from opentelemetry import context
+    from opentelemetry.propagate import extract
+
+    token = context.attach(extract(carrier))
+    try:
+        yield
+    finally:
+        context.detach(token)

@@ -1,0 +1,130 @@
+---
+title: 큐 모드
+description: Kafka로 qaechi-parser를 대용량으로 운영합니다. API는 작업을 발행하고, worker 프로세스들이 파싱하며, PostgreSQL이 작업과 결과를 보관하고, 끝난 작업마다 이벤트를 냅니다.
+---
+
+# 큐 모드
+
+`qaechi-parser serve` 프로세스 하나가 백그라운드로 파싱하는 방식은 PoC에 충분합니다. 꾸준히 많은 양을
+처리하려면 **큐 모드**로 바꾸세요. HTTP API는 작업을 받아 Kafka에 넣기만 하고, worker들이 파싱합니다.
+
+```mermaid
+flowchart LR
+  app[내 앱] -- POST /jobs --> api[qaechi-parser serve<br/>QAECHI_QUEUE=kafka]
+  other[Outbox, 배치 작업,<br/>다른 발행자] -. 작업 메시지 .-> jobs
+  api -- 작업 메시지 --> jobs[(qaechi.parse.jobs)]
+  jobs --> w1[worker 프로세스 1]
+  jobs --> w2[worker 프로세스 2]
+  jobs --> wn[worker 프로세스 N]
+  w1 & w2 & wn --> db[(PostgreSQL<br/>작업과 결과)]
+  api -- GET /jobs, /results --> db
+  w1 & w2 & wn -- 결과 이벤트 --> results[(qaechi.parse.results)]
+  w1 & w2 & wn -. 읽을 수 없음 .-> dlq[(qaechi.parse.jobs.dlq)]
+```
+
+## 켜기
+
+```bash
+pip install "qaechi-parser[parse,server,kafka,postgres]"
+
+export QAECHI_DATABASE_URL=postgresql://qaechi:secret@db:5432/qaechi
+export QAECHI_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+
+QAECHI_QUEUE=kafka qaechi-parser serve --host 0.0.0.0     # API
+qaechi-parser worker --processes 4                       # 필요한 만큼 복제
+```
+
+HTTP API는 그대로입니다. `POST /jobs`는 여전히 작업 ID와 함께 `202`를 돌려주고, `GET /jobs/{id}`와
+`GET /results`는 PostgreSQL에서 읽으므로 어느 API 복제본이든 답할 수 있습니다. Kafka가 작업을 받지
+못하면 `POST /jobs`는 `503`을 돌려주고 작업을 실패로 기록합니다. 조용히 사라지는 작업은 없습니다.
+
+[qaechi-stack](https://github.com/qaechi/qaechi-stack/blob/main/README.ko.md)의 **Scale 스택**이 Kafka,
+PostgreSQL, Grafana 대시보드까지 연결된 상태로 제공합니다.
+
+## worker 확장 방식
+
+파싱은 CPU를 많이 쓰므로 worker **프로세스** 하나가 Kafka consumer 하나이고, 한 번에 작업 하나를 처리합니다.
+
+```text
+동시 처리 작업 수 = 복제본당 프로세스 수 x 복제본 수      (최대 토픽 파티션 수)
+```
+
+메시지 키는 `documentId`라서 같은 문서의 작업은 순서가 유지됩니다. 작업 토픽의 파티션 수를 원하는 동시
+처리 수 이상으로 잡으세요.
+
+## 전달 보장
+
+전달은 **최소 한 번(at least once)** 이고, worker가 이를 안전하게 만듭니다.
+
+| 상황 | worker의 동작 |
+|---|---|
+| 새 작업 | 실행하고 결과를 저장한 뒤 결과 이벤트를 발행하고 오프셋을 commit |
+| 이미 끝난 작업이 다시 전달됨 | 건너뛰고 commit. 같은 문서를 두 번 파싱하지 않음 |
+| 작업 도중 worker가 죽음 | Kafka가 다른 worker에 다시 전달. `QAECHI_WORKER_MAX_ATTEMPTS`번(기본 3) 넘게 전달되면 실패로 기록 |
+| 메시지를 읽을 수 없음 | 사유를 `qaechi-error` 헤더에 담아 DLQ 토픽으로 복사한 뒤 commit |
+| DB나 Kafka 장애 | commit하지 않고 프로세스 종료. 재시작되면 이어서 처리하고 잃는 메시지 없음 |
+
+파싱 중에 실패한 작업(깨진 파일, 시간 초과)은 상태가 `failed`인 끝난 작업이며 재시도하지 않습니다.
+
+## 어디서든 작업 발행
+
+업무 서비스의 transactional outbox처럼 어떤 시스템이든 토픽에 작업을 넣을 수 있습니다. API를 거치지 않은
+작업이면 worker가 작업 레코드를 만듭니다.
+
+```json
+{
+  "specVersion": "1",
+  "jobId": "4f6c2a0e-0b7d-4a43-9d55-0d1c2b6b1a77",
+  "request": {"documentId": "inv-2026-0042", "source": "invoices/0042.pdf", "docType": "invoice"}
+}
+```
+
+키는 `documentId`입니다. 헤더에 `traceparent`(W3C)를 넣으면 worker의 span이 내 trace에 이어집니다.
+
+## 결과 이벤트
+
+끝난 작업마다 `qaechi.parse.results`에 `documentId`를 키로 발행합니다.
+
+```json
+{
+  "specVersion": "1", "jobId": "4f6c2a0e-...", "documentId": "inv-2026-0042",
+  "docType": "invoice", "status": "succeeded", "resultId": "9b1e...", "route": "parser",
+  "groundedness": "yes", "error": null, "attempts": 1, "finishedAt": "2026-11-30T09:12:44+00:00"
+}
+```
+
+polling 대신 이 이벤트를 구독해 문서가 끝나는 즉시 내 시스템을 갱신하세요. 값은
+`GET /results/{resultId}`로 가져옵니다.
+
+## 설정
+
+| 변수 | 기본값 | 용도 |
+|---|---|---|
+| `QAECHI_QUEUE` | `inline` | `kafka`이면 `POST /jobs`가 직접 실행하지 않고 발행 |
+| `QAECHI_DATABASE_URL` | | PostgreSQL. 큐 모드에서는 API와 worker가 작업을 공유하도록 필수 |
+| `QAECHI_DATABASE_POOL_SIZE` | `5` | 프로세스당 연결 수 |
+| `QAECHI_KAFKA_BOOTSTRAP_SERVERS` | | 브로커. 예: `kafka:9092` |
+| `QAECHI_KAFKA_TOPIC_JOBS` | `qaechi.parse.jobs` | 작업 요청 |
+| `QAECHI_KAFKA_TOPIC_RESULTS` | `qaechi.parse.results` | 결과 이벤트 |
+| `QAECHI_KAFKA_TOPIC_DLQ` | `qaechi.parse.jobs.dlq` | 읽을 수 없는 메시지 |
+| `QAECHI_KAFKA_GROUP_ID` | `qaechi-parser-worker` | worker의 consumer group |
+| `QAECHI_WORKER_PROCESSES` | `1` | `worker` 명령 하나의 consumer 프로세스 수 |
+| `QAECHI_WORKER_MAX_ATTEMPTS` | `3` | 한 작업을 실패로 기록하기 전 최대 전달 횟수 |
+| `QAECHI_KAFKA_CONF_*` | | librdkafka 설정 전부: `QAECHI_KAFKA_CONF_SECURITY_PROTOCOL=SASL_SSL`은 `security.protocol`이 됨 |
+
+예를 들어 AWS MSK(SASL/SCRAM)는 이렇게 설정합니다.
+
+```bash
+QAECHI_KAFKA_CONF_SECURITY_PROTOCOL=SASL_SSL
+QAECHI_KAFKA_CONF_SASL_MECHANISM=SCRAM-SHA-512
+QAECHI_KAFKA_CONF_SASL_USERNAME=qaechi
+QAECHI_KAFKA_CONF_SASL_PASSWORD=...        # 비밀 저장소에서
+```
+
+## 관측성
+
+`otel` extra를 켜면 worker가 [지표](observability.md)에 `qaechi_queue_messages_total{outcome}`(`processed`,
+`duplicate`, `dlq`, `gave_up`)을 더하고, trace 하나가 `POST /jobs`에서 Kafka를 거쳐 worker의 파이프라인
+단계까지 이어집니다.
+
+[English](../queue-mode.md)

@@ -1,6 +1,7 @@
 """Command line.
 
   qaechi-parser serve                       run the HTTP service on 127.0.0.1:3100
+  qaechi-parser worker [--processes N]      run Kafka workers (queue mode)
   qaechi-parser parse FILE --doc-type T     parse one file and print JSON
   qaechi-parser parsers                     list registered parsers
 """
@@ -35,6 +36,21 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _worker(args: argparse.Namespace) -> int:
+    try:
+        import confluent_kafka  # noqa: F401
+    except ImportError:
+        print("The worker needs the kafka extra: pip install 'qaechi-parser[kafka,postgres]'",
+              file=sys.stderr)
+        return 2
+    from . import config, worker
+
+    if not config.kafka_bootstrap_servers():
+        print("Set QAECHI_KAFKA_BOOTSTRAP_SERVERS (for example kafka:9092).", file=sys.stderr)
+        return 2
+    return worker.run(args.processes or config.worker_processes())
+
+
 def _parse(args: argparse.Namespace) -> int:
     from .pipeline import parse_file
 
@@ -64,6 +80,11 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--port", type=int, default=3100)
     serve.add_argument("--reload", action="store_true")
     serve.set_defaults(func=_serve)
+
+    work = sub.add_parser("worker", help="run Kafka workers (queue mode)")
+    work.add_argument("--processes", type=int, default=0,
+                      help="consumer processes (default QAECHI_WORKER_PROCESSES or 1)")
+    work.set_defaults(func=_worker)
 
     parse = sub.add_parser("parse", help="parse one local file")
     parse.add_argument("file")

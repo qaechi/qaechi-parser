@@ -47,6 +47,7 @@ Names as they appear in Prometheus-compatible backends.
 | `qaechi_values_total` | `route`, `doc_type`, `evidence` | Values with `verified` quotes, `unverified` ones, and `missing` (`null`) |
 | `qaechi_quotes_not_in_source_total` | `route`, `doc_type` | Quotes the model gave that are not in the document. Should stay at 0 |
 | `qaechi_results_total` | `route`, `doc_type`, `groundedness` | Results graded `yes`, `no` or `unknown` |
+| `qaechi_queue_messages_total` | `outcome` | [Queue mode](queue-mode.md) workers: `processed`, `duplicate` (redelivery skipped), `dlq`, `gave_up` |
 
 The quality metrics are what set this apart: change a model or a prompt and you see at once whether
 the share of verified values drops.
