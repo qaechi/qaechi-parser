@@ -1,0 +1,86 @@
+---
+title: 관측성
+description: qaechi-parser는 처리량, 지연, 근거 품질을 OpenTelemetry 지표와 trace로 내보냅니다. extra 하나와 환경 변수 하나로 켜거나, Grafana가 포함된 Lite 스택을 바로 띄울 수 있습니다.
+---
+
+# 관측성
+
+qaechi-parser는 **얼마나 많이, 얼마나 빨리, 얼마나 정확하게** 파싱했는지 알려 줍니다. 파이프라인 단계별
+처리량과 지연, 그리고 근거가 확인된 값의 비율입니다. OpenTelemetry를 쓰므로 OTLP를 받는 어떤 백엔드에도
+연결됩니다: Grafana(VictoriaMetrics, Prometheus, Tempo), Elastic, Datadog, Honeycomb, AWS CloudWatch.
+
+!!! tip "가장 빨리 보는 방법"
+    [qaechi-stack](https://github.com/qaechi/qaechi-stack/blob/main/README.ko.md)은 qaechi-parser와
+    VictoriaMetrics, Tempo, 자동 등록된 Grafana 대시보드를 명령 하나로 띄웁니다.
+
+## 켜기
+
+```bash
+pip install "qaechi-parser[parse,server,otel]"
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318     # 내 수집기
+qaechi-parser serve
+```
+
+`otel` extra가 설치되어 있고 OTLP 주소가 설정되어 있을 때만 **켜집니다**. 라이브러리(`qp.parse(...)`)와
+HTTP 서비스 모두 같은 방식으로 동작합니다.
+
+| 변수 | 용도 |
+|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | 지표와 trace를 한 수집기로 (OTLP over HTTP) |
+| `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | 신호별로 따로. 예: VictoriaMetrics와 Tempo로 직접 |
+| `OTEL_SERVICE_NAME` | 백엔드에 보일 서비스 이름 (기본 `qaechi-parser`) |
+| `OTEL_METRIC_EXPORT_INTERVAL` | 지표 전송 주기, 밀리초 (SDK 기본 60000) |
+| `QAECHI_OTEL` | `on`: 주소 변수 없이 SDK 기본값 사용, `off`: 강제로 끔 |
+
+OpenTelemetry Python SDK의 표준 `OTEL_*` 변수를 모두 쓸 수 있습니다.
+
+## 지표
+
+Prometheus 호환 백엔드에서 보이는 이름입니다.
+
+| 지표 | 레이블 | 답하는 질문 |
+|---|---|---|
+| `qaechi_jobs_total` | `route`, `doc_type`, `status` | 작업 수, 실패 수, 토큰 0개인 파서 경로 비율 |
+| `qaechi_job_duration_seconds` (히스토그램) | `route`, `doc_type`, `status` | 작업 시간 p50, p95 |
+| `qaechi_step_duration_seconds` (히스토그램) | `step`, `route` | 병목 단계: fetch, load, chunk, index, retrieve, extract, grade, save |
+| `qaechi_values_total` | `route`, `doc_type`, `evidence` | 인용이 확인된(`verified`) 값, 확인 안 된(`unverified`) 값, 근거 없음(`missing`, `null`) |
+| `qaechi_quotes_not_in_source_total` | `route`, `doc_type` | 모델이 준 인용 중 원문에 없는 것. 0이어야 정상 |
+| `qaechi_results_total` | `route`, `doc_type`, `groundedness` | 결과의 등급 `yes`, `no`, `unknown` |
+
+차별점은 품질 지표입니다. 모델이나 프롬프트를 바꾸면 근거가 확인된 값의 비율이 떨어지는지 바로 보입니다.
+
+## Trace
+
+작업 하나가 `qaechi.job` trace 하나이고, 파이프라인 단계마다 하위 span이 붙습니다
+(`qaechi.step.fetch`, `qaechi.step.load`, ... `qaechi.step.save`). 문서 ID, 문서 유형, 경로가 속성으로
+들어 있어서 느리거나 실패한 문서를 찾고 어느 단계에서 시간이 걸렸는지 볼 수 있습니다.
+
+```mermaid
+gantt
+  dateFormat X
+  axisFormat %Ls
+  title 작업 하나의 trace (LLM 경로)
+  section qaechi.job
+  fetch   :0, 40
+  load    :40, 420
+  chunk   :420, 470
+  extract :470, 3900
+  grade   :3900, 5200
+  save    :5200, 5240
+```
+
+## 쿼리 예시
+
+```promql
+# 경로별 분당 작업 수
+sum by (route) (rate(qaechi_jobs_total[5m])) * 60
+
+# 단계별 p95
+histogram_quantile(0.95, sum by (le, step) (rate(qaechi_step_duration_seconds_bucket[5m])))
+
+# 문서 유형별 근거 확인 비율
+sum by (doc_type) (rate(qaechi_values_total{evidence="verified"}[1h]))
+  / sum by (doc_type) (rate(qaechi_values_total[1h]))
+```
+
+[English](../observability.md)

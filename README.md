@@ -281,7 +281,8 @@ All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/mai
 | `server` | the HTTP service (`qaechi-parser serve`): FastAPI, Uvicorn |
 | `parse` | PDF, PPTX, XLSX, HTTP sources |
 | `llm` | LLM extraction, grading, LangGraph |
-| `all` | `parse`, `llm` and `server` |
+| `otel` | OpenTelemetry metrics and traces ([Observability](https://qaechi.github.io/qaechi-parser/latest/observability/)) |
+| `all` | `parse`, `llm`, `server` and `otel` |
 
 Docker: `docker build -t qaechi-parser . && docker run -p 127.0.0.1:3100:3100 --env-file .env qaechi-parser`
 
