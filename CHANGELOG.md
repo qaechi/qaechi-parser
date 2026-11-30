@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.3.4](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.3...qaechi-parser-v2.3.4) (2026-11-30)
+
+
+### Documentation
+
+* point the quickstart at the bundled sample ledger ([#24](https://github.com/qaechi/qaechi-parser/issues/24)) ([8a4710b](https://github.com/qaechi/qaechi-parser/commit/8a4710b10f79660bad6a04353681ced90fb66fec))
+
 ## [2.3.3](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.2...qaechi-parser-v2.3.3) (2026-11-30)
 
 
