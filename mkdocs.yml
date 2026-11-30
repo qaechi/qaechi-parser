@@ -155,6 +155,7 @@ nav:
       - Parsing rules: parsing-rules.md
       - Choosing an LLM: models.md
       - Use from your app: use-from-your-app.md
+      - Observability: observability.md
       - HTTP API: api.md
   - Versions:
       - versions/index.md
@@ -168,3 +169,4 @@ nav:
       - ko/index.md
       - LLM 모델 선택: ko/models.md
       - 내 앱에서 사용하기: ko/use-from-your-app.md
+      - 관측성: ko/observability.md

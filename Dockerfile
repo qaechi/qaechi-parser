@@ -3,7 +3,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY qaechi ./qaechi
-RUN pip install --no-cache-dir ".[parse,server]" && useradd --create-home qaechi
+RUN pip install --no-cache-dir ".[parse,server,otel]" && useradd --create-home qaechi
 USER qaechi
 
 EXPOSE 3100

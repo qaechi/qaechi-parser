@@ -12,6 +12,7 @@ import time
 import uuid
 from typing import Any
 
+from .. import telemetry
 from ..schemas import Extraction, FieldSpec, JobRequest
 from ..store import get_store
 from . import graph
@@ -37,17 +38,32 @@ def run_job(job_id: str, req: JobRequest) -> Extraction | None:
     store.update_job(job_id, "running")
     run: dict[str, Any] = {}
     log.info("job %s started doc=%s type=%s", job_id, req.document_id, req.doc_type)
+    telemetry.setup()
+    result: Extraction | None = None
     try:
-        final = graph.run({"job_id": job_id, "req": req, "started": started,
-                           "run": run, "attempts": 0})
+        with telemetry.span("qaechi.job", **{"qaechi.job_id": job_id, "qaechi.doc_type": req.doc_type,
+                                             "qaechi.document_id": req.document_id}):
+            final = graph.run({"job_id": job_id, "req": req, "started": started,
+                               "run": run, "attempts": 0})
+        result = final.get("result")
         log.info("job %s finished in %.1fs", job_id, time.monotonic() - started)
-        return final.get("result")
+        return result
     except Exception as exc:  # noqa: BLE001 - every failure becomes a job status
         log.exception("job %s failed", job_id)
         store.update_job(job_id, "failed", error=f"{type(exc).__name__}: {exc}"[:500])
         return None
     finally:
+        _record(req, result, started)
         _cleanup(run)
+
+
+def _record(req: JobRequest, result: Extraction | None, started: float) -> None:
+    seconds = time.monotonic() - started
+    if result is None:
+        telemetry.record_job(None, req.doc_type, "failed", seconds)
+        return
+    telemetry.record_job(result.route, req.doc_type, "succeeded", seconds)
+    telemetry.record_result(result)
 
 
 def parse_file(path: str, doc_type: str, *, fields: list[FieldSpec | dict[str, Any]] | None = None,
@@ -60,6 +76,15 @@ def parse_file(path: str, doc_type: str, *, fields: list[FieldSpec | dict[str, A
                      source_kind=source_kind)
     if not os.path.isfile(path):
         raise FileNotFoundError(path)
-    final = graph.run({"job_id": None, "req": req, "local_path": os.path.abspath(path),
-                       "started": time.monotonic(), "run": {}, "attempts": 0})
-    return final["result"]
+    telemetry.setup()
+    started = time.monotonic()
+    result: Extraction | None = None
+    try:
+        with telemetry.span("qaechi.job", **{"qaechi.doc_type": doc_type,
+                                             "qaechi.document_id": req.document_id}):
+            final = graph.run({"job_id": None, "req": req, "local_path": os.path.abspath(path),
+                               "started": started, "run": {}, "attempts": 0})
+        result = final["result"]
+        return result
+    finally:
+        _record(req, result, started)

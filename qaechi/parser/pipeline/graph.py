@@ -18,7 +18,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from .. import config
+from .. import config, telemetry
 from . import nodes
 from .state import PipelineState
 
@@ -73,7 +73,12 @@ def guarded(name: str, fn: NodeFn) -> NodeFn:
         # Never drop a finished result just because the deadline passed.
         if name != "save" and started is not None and time.monotonic() - started > limit:
             raise JobTimeout(f"job exceeded {limit}s before step '{name}'")
-        return fn(state)
+        t0 = time.monotonic()
+        with telemetry.span(f"qaechi.step.{name}", **{"qaechi.step": name,
+                                                       "qaechi.route": state.get("route")}):
+            out = fn(state)
+        telemetry.record_step(name, out.get("route") or state.get("route"), time.monotonic() - t0)
+        return out
 
     return run
 

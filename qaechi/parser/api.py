@@ -16,7 +16,7 @@ import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query
 
-from . import __version__, config, registry, sources, store
+from . import __version__, config, registry, sources, store, telemetry
 from .pipeline import graph, run_job
 from .schemas import Extraction, ExtractionList, ExtractionSummary, Job, JobRequest, ParserInfo
 
@@ -101,6 +101,7 @@ def health() -> dict[str, object]:
 
 
 def create_app() -> FastAPI:
+    telemetry.setup()
     docs = config.api_docs_enabled()
     app = FastAPI(
         title="qaechi-parser",
