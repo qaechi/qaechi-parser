@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.4.3](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.4.2...qaechi-parser-v2.4.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* **docs:** give the version redirect page a description and h1, drop meta refresh, shorten long titles ([#33](https://github.com/qaechi/qaechi-parser/issues/33)) ([1e19c0f](https://github.com/qaechi/qaechi-parser/commit/1e19c0f3faba49e8ec8df55c7dda6d194f847b87))
+
 ## [2.4.2](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.4.1...qaechi-parser-v2.4.2) (2026-12-01)
 
 
