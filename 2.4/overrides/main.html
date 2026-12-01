@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  <link rel="icon" type="image/svg+xml" href="{{ 'assets/brand/qaechi-avatar.svg' | url }}">
+  <link rel="apple-touch-icon" href="{{ 'assets/brand/qaechi-avatar-256.png' | url }}">
+  {{ super() }}
+  {#- Search Console ownership is verified on the org site (qaechi.github.io),
+      which covers every path under it, including /qaechi-parser/. Set
+      extra.google_site_verification in mkdocs.yml only if a separate property needs
+      the HTML-tag method; when it is empty, no tag is emitted. -#}
+  {%- if config.extra.google_site_verification %}
+  <meta name="google-site-verification" content="{{ config.extra.google_site_verification | e }}">
+  {%- endif %}
+  {%- if page %}
+  {%- set title = (page.title ~ " - " if page.title and not page.is_homepage) ~ config.site_name %}
+  {%- set desc = page.meta.description or config.site_description %}
+  {%- set image = config.site_url ~ "assets/brand/qaechi-social-preview-1280x640.png" %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ desc }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:image" content="{{ image }}">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ title }}">
+  <meta name="twitter:description" content="{{ desc }}">
+  <meta name="twitter:image" content="{{ image }}">
+  {%- endif %}
+  <meta name="theme-color" content="#101418">
+{% endblock %}
+
+{% block announce %}
+  <strong>qaechi-parser is on PyPI</strong>: <code>pip install qaechi-parser</code>.
+  <a href="{{ 'versions/' | url }}">See what's new &rarr;</a>
+{% endblock %}

@@ -1,0 +1,42 @@
+{#- Home page template (docs/index.md: `template: home.html`).
+    The hero is the same full-bleed stage as the org site home (https://qaechi.github.io/): the mark
+    in the middle, a field of document lines behind it (javascripts/qaechi-hero.js), the headline
+    and actions centered below. The rest of the page is Markdown. -#}
+{% extends "main.html" %}
+
+{% block tabs %}
+{{ super() }}
+<section class="qaechi-hero" aria-labelledby="qaechi-hero-title">
+  <img class="qaechi-mark" src="{{ 'assets/brand/qaechi-avatar.svg' | url }}" alt="">
+  <ul class="qaechi-eyebrow" aria-label="Project facts">
+    <li>Open source</li><li>Apache-2.0</li><li>Python 3.11+</li>
+  </ul>
+  <h1 id="qaechi-hero-title" class="qaechi-hero__title">
+    Parse unstructured documents
+    <span class="qaechi-nowrap"><span class="qaechi-hl">accurately</span>,</span><br class="qaechi-br"> with evidence.
+  </h1>
+  <p class="qaechi-hero__lead">
+    qaechi-parser turns PDFs, slide decks, spreadsheets and text into structured data.
+    Every value comes back with <strong>the exact quote and page</strong> it was read from,
+    and a value it cannot prove comes back as <code>null</code>.
+  </p>
+  <div class="qaechi-hero__actions">
+    <a class="md-button md-button--primary" href="{{ 'getting-started/' | url }}">Get started</a>
+    <a class="md-button" href="{{ 'parsing-rules/' | url }}">How parsing works</a>
+    <a class="md-button" href="{{ config.repo_url }}" rel="noopener">
+      {% include ".icons/fontawesome/brands/github.svg" %} GitHub
+    </a>
+    <a class="md-button" href="https://pypi.org/project/qaechi-parser/" rel="noopener">
+      {% include ".icons/fontawesome/brands/python.svg" %} PyPI
+    </a>
+  </div>
+  <ul class="qaechi-formats" aria-label="Supported formats">
+    <li>PDF</li><li>PPTX</li><li>XLSX</li><li>CSV</li><li>TXT</li><li>MD</li>
+  </ul>
+</section>
+{% endblock %}
+
+{#- The hero holds the page's h1, so render the Markdown as-is (no auto title). -#}
+{% block content %}
+  {{ page.content }}
+{% endblock %}
