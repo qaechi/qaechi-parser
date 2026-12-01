@@ -1490,7 +1490,7 @@ runs in <code>stub</code> mode: every value <code>null</code>, the reason in <co
 <tr>
 <td><strong>PDF</strong></td>
 <td>PDF page</td>
-<td>Text layer via pymupdf4llm, tables kept as markdown. A page with no text is kept empty and reported in <code>notes</code> as <code>no text on N page(s)</code> (likely scanned; put OCR in front). Encrypted files fail unless <code>QAECHI_PDF_PASSWORD</code> opens them.</td>
+<td>Text layer via pdfplumber (or pymupdf4llm, see <a href="#install-options">Install options</a>), ruled tables kept as markdown rows in reading order. A page with no text is kept empty and reported in <code>notes</code> as <code>no text on N page(s)</code> (likely scanned; put OCR in front). Encrypted files fail unless <code>QAECHI_PDF_PASSWORD</code> opens them.</td>
 </tr>
 <tr>
 <td><strong>PPTX</strong></td>
