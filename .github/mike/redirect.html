@@ -1,0 +1,25 @@
+{#- Root page of https://qaechi.github.io/qaechi-parser/ that sends visitors to the default
+    version (mike set-default --template, see .github/workflows/docs.yml). mike passes one
+    variable, href (e.g. "latest/").
+    GitHub Pages cannot send a 301, so the redirect is JavaScript, plus a canonical link that
+    tells search engines the real page is /latest/. No <meta http-equiv="refresh">: Bing Site
+    Scan flags it. The title, description and h1 keep the page valid if a crawler stops here. -#}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>qaechi-parser documentation</title>
+  <meta name="description" content="qaechi-parser parses PDF, PPTX, XLSX, CSV and text into structured data and returns each value with the exact quote and page it came from. Open source, Apache-2.0.">
+  <link rel="canonical" href="https://qaechi.github.io/qaechi-parser/{{href}}">
+  <script>
+    window.location.replace(
+      "{{href}}" + window.location.search + window.location.hash
+    );
+  </script>
+</head>
+<body>
+  <h1>qaechi-parser documentation</h1>
+  <p>The documentation has moved to <a href="{{href}}">the latest version</a>.</p>
+</body>
+</html>

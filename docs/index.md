@@ -1,6 +1,6 @@
 ---
 title: qaechi-parser
-og_title: qaechi-parser — Python document parser with a quote and page for every value
+og_title: qaechi-parser — Python document parser with evidence
 description: qaechi-parser parses unstructured documents (PDF, PPTX, XLSX, CSV, text) into structured data and returns each value with the exact quote and page it came from. Open source, Apache-2.0.
 template: home.html
 hide: [navigation, toc, path]
