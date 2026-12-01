@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.4.2](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.4.1...qaechi-parser-v2.4.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* move AGPL PyMuPDF to an opt-in extra and add DCO, SPDX/REUSE ([#30](https://github.com/qaechi/qaechi-parser/issues/30)) ([1bcaee6](https://github.com/qaechi/qaechi-parser/commit/1bcaee60f4a4b10ddb041f1295cd5bd946fb33db))
+
 ## [2.4.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.4.0...qaechi-parser-v2.4.1) (2026-12-01)
 
 
