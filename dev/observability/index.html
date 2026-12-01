@@ -234,6 +234,9 @@
                 <li>
                   <a href="../queue-mode/" class="qaechi-menu__link">Queue mode</a>
                 </li>
+                <li>
+                  <a href="../caching-and-rate-limits/" class="qaechi-menu__link">Caching and rate limits</a>
+                </li>
             </ul>
           </div>
         </li>
@@ -800,6 +803,8 @@
       
         
       
+        
+      
     
     
     
@@ -1051,6 +1056,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../caching-and-rate-limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Caching and rate limits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1069,6 +1102,8 @@
       
         
           
+        
+      
         
       
         
@@ -1232,6 +1267,34 @@
     
   
     큐 모드
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ko/caching-and-rate-limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    캐시와 호출 한도
   
 
     
@@ -1465,6 +1528,21 @@ same in the library (<code>qp.parse(...)</code>) and in the HTTP service.</p>
 <td><code>qaechi_queue_messages_total</code></td>
 <td><code>outcome</code></td>
 <td><a href="../queue-mode/">Queue mode</a> workers: <code>processed</code>, <code>duplicate</code> (redelivery skipped), <code>dlq</code>, <code>gave_up</code></td>
+</tr>
+<tr>
+<td><code>qaechi_cache_lookups_total</code></td>
+<td><code>outcome</code></td>
+<td><a href="../caching-and-rate-limits/#result-cache">Result cache</a>: <code>hit</code>, <code>miss</code>, <code>error</code></td>
+</tr>
+<tr>
+<td><code>qaechi_llm_throttled_total</code></td>
+<td><code>call</code>, <code>reason</code></td>
+<td>Model calls that waited for the <a href="../caching-and-rate-limits/#rate-limit-for-model-calls">rate limit</a> (<code>limit</code>) or after a provider 429 (<code>429</code>)</td>
+</tr>
+<tr>
+<td><code>qaechi_llm_throttle_wait_seconds</code> (histogram)</td>
+<td><code>call</code>, <code>reason</code></td>
+<td>How long those calls waited</td>
 </tr>
 </tbody>
 </table>

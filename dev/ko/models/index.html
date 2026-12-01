@@ -234,6 +234,9 @@
                 <li>
                   <a href="../../queue-mode/" class="qaechi-menu__link">Queue mode</a>
                 </li>
+                <li>
+                  <a href="../../caching-and-rate-limits/" class="qaechi-menu__link">Caching and rate limits</a>
+                </li>
             </ul>
           </div>
         </li>
@@ -798,6 +801,8 @@
       
         
       
+        
+      
     
     
     
@@ -955,6 +960,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../caching-and-rate-limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Caching and rate limits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -975,6 +1008,8 @@
       
         
           
+        
+      
         
       
         
@@ -1295,6 +1330,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../caching-and-rate-limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    캐시와 호출 한도
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1511,7 +1574,8 @@ Gemini API 무료 등급을 쓰세요. 유료 모델로 바꾸는 건 <em>내 �
 </tbody>
 </table>
 <p>관련 설정: <code>QAECHI_LLM_TIMEOUT_SECONDS</code>(120), <code>QAECHI_LLM_MAX_RETRIES</code>(2),
-<code>QAECHI_LLM_MAX_INPUT_CHARS</code>(200,000자. 이보다 긴 입력은 잘라 내지 않고 실패 처리합니다).</p>
+<code>QAECHI_LLM_MAX_INPUT_CHARS</code>(200,000자. 이보다 긴 입력은 잘라 내지 않고 실패 처리합니다).
+제공사의 분당 요청 수와 토큰 수 한도를 지키려면 <a href="../caching-and-rate-limits/">캐시와 호출 한도</a>를 보세요.</p>
 <p>qaechi-parser가 모델에 요구하는 것:</p>
 <ul>
 <li><strong>도구 호출.</strong> 추출과 등급 판정에 function calling 기반 구조화 출력을 쓰므로 모델이 도구 호출을 지원해야 합니다.</li>

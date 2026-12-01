@@ -234,6 +234,9 @@
                 <li>
                   <a href="../../queue-mode/" class="qaechi-menu__link">Queue mode</a>
                 </li>
+                <li>
+                  <a href="../../caching-and-rate-limits/" class="qaechi-menu__link">Caching and rate limits</a>
+                </li>
             </ul>
           </div>
         </li>
@@ -798,6 +801,8 @@
       
         
       
+        
+      
     
     
     
@@ -955,6 +960,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../caching-and-rate-limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Caching and rate limits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -975,6 +1008,8 @@
       
         
           
+        
+      
         
       
         
@@ -1245,6 +1280,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../caching-and-rate-limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    캐시와 호출 한도
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1464,6 +1527,21 @@ HTTP 서비스 모두 같은 방식으로 동작합니다.</p>
 <td><code>qaechi_queue_messages_total</code></td>
 <td><code>outcome</code></td>
 <td><a href="../queue-mode/">큐 모드</a> worker: <code>processed</code>, <code>duplicate</code>(재전달 건너뜀), <code>dlq</code>, <code>gave_up</code></td>
+</tr>
+<tr>
+<td><code>qaechi_cache_lookups_total</code></td>
+<td><code>outcome</code></td>
+<td><a href="../caching-and-rate-limits/">결과 캐시</a>: <code>hit</code>, <code>miss</code>, <code>error</code></td>
+</tr>
+<tr>
+<td><code>qaechi_llm_throttled_total</code></td>
+<td><code>call</code>, <code>reason</code></td>
+<td><a href="../caching-and-rate-limits/">호출 한도</a> 때문에(<code>limit</code>) 또는 제공사 429 뒤에(<code>429</code>) 기다린 모델 호출</td>
+</tr>
+<tr>
+<td><code>qaechi_llm_throttle_wait_seconds</code> (histogram)</td>
+<td><code>call</code>, <code>reason</code></td>
+<td>그 호출이 기다린 시간</td>
 </tr>
 </tbody>
 </table>
