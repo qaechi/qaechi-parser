@@ -19,7 +19,8 @@ theme:
   custom_dir: docs/overrides
   language: en
   logo: assets/logo.svg
-  favicon: assets/brand/qaechi-avatar-64.png
+  # 96 px: Google Search shows favicons at 48 px multiples. More sizes: docs/overrides/main.html.
+  favicon: assets/brand/qaechi-avatar-96.png
   icon:
     repo: fontawesome/brands/github
     edit: material/pencil
