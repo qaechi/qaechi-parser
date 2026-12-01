@@ -57,4 +57,4 @@ jobs:
         run: |
           VERSION=$(echo "$TAG" | sed -E 's/^.*v([0-9]+)\.([0-9]+).*$/\1.\2/')
           mike deploy --push --update-aliases "$VERSION" latest
-          mike set-default --push latest
+          mike set-default --push --template .github/mike/redirect.html latest

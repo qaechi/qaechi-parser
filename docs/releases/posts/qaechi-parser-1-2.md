@@ -1,6 +1,7 @@
 ---
 date: 2026-11-29
 slug: qaechi-parser-1-2
+og_title: "qaechi-parser 1.2: lossless loading, table-safe chunks"
 description: qaechi-parser 1.2 recovers 100% of PPTX text, keeps every table whole and sends 78% less XLSX text to the LLM.
 authors: [taeyong]
 ---
