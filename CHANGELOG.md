@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.4.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.4...qaechi-parser-v2.4.0) (2026-12-01)
+
+
+### Features
+
+* result cache and shared LLM rate limit with Redis ([#26](https://github.com/qaechi/qaechi-parser/issues/26)) ([d68c78d](https://github.com/qaechi/qaechi-parser/commit/d68c78d9a11aa410f39f3a0c46e9b175d5c6b0e6))
+
 ## [2.3.4](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.3...qaechi-parser-v2.3.4) (2026-11-30)
 
 
