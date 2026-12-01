@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Prompts live in the repo, not a prompt hub, so they get code review.
 
 Bump PROMPT_VERSION whenever the wording changes; results are tagged with it.

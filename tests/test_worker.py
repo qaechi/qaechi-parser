@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Queue mode: message format, worker decisions, and the API publishing instead of running."""
 
 import json

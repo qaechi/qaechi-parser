@@ -55,6 +55,42 @@ them to pick the next version and write the changelog.
 
 PR titles follow the same format, since PRs are squash-merged.
 
+## Sign your commits (DCO)
+
+Every commit in a PR must carry a `Signed-off-by` line. It certifies the
+[Developer Certificate of Origin](https://developercertificate.org/): that you wrote the
+change, or otherwise have the right to submit it under this project's license. A CI check
+rejects PRs with unsigned commits.
+
+```bash
+git commit -s -m "fix: keep empty PDF pages"
+# adds: Signed-off-by: Your Name <you@example.com>
+```
+
+Use your real name and an email you can be reached at. Forgot it? Sign the commits already
+on the branch and force-push:
+
+```bash
+git rebase --signoff main
+git push --force-with-lease
+```
+
+## License headers
+
+New source files start with an SPDX header:
+
+```python
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+```
+
+`reuse annotate --copyright "Taeyong Kang and qaechi-parser contributors" --year 2026 --license Apache-2.0 <file>` writes it for you.
+
+Other files are covered by [`REUSE.toml`](REUSE.toml). CI runs `reuse lint`; run it
+yourself with `pipx run reuse lint`.
+
 ## License
 
-By contributing you agree that your work is released under the [Apache-2.0](LICENSE) license.
+Contributions are accepted under the [Apache-2.0](LICENSE) license (inbound = outbound),
+certified per commit by the DCO sign-off above. There is no CLA.

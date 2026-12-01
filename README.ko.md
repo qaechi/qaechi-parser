@@ -73,7 +73,7 @@ qaechi-parser 는 무엇을 읽고, 어떻게 자르고, 무엇을 근거로 인
 
 | 형식 | 페이지 단위 | 규칙 |
 |---|---|---|
-| **PDF** | PDF 쪽 | pymupdf4llm 으로 텍스트 레이어를 읽고 표는 마크다운으로 유지. 텍스트가 없는 쪽은 비워 두고 `notes` 에 `no text on N page(s)` 로 알림(스캔본일 가능성, OCR 을 앞단에). 암호화 파일은 `QAECHI_PDF_PASSWORD` 가 없으면 실패. |
+| **PDF** | PDF 쪽 | pdfplumber(또는 pymupdf4llm, 아래 라이선스 참고)로 텍스트 레이어를 읽고, 선으로 그은 표는 읽는 순서 그대로 마크다운 행으로 유지. 텍스트가 없는 쪽은 비워 두고 `notes` 에 `no text on N page(s)` 로 알림(스캔본일 가능성, OCR 을 앞단에). 암호화 파일은 `QAECHI_PDF_PASSWORD` 가 없으면 실패. |
 | **PPTX** | 슬라이드 | 제목을 `# 제목` 으로 맨 앞에. 도형은 **읽는 순서**(위→아래, 왼→오른쪽)로, **그룹 안 도형까지** 읽음. 표는 `\| a \| b \|` 행, **차트**는 시리즈·카테고리 값 표로, 발표자 노트는 `[notes]` 뒤에. |
 | **XLSX / XLSM** | 시트 | **모든 시트**, 숨김 시트도 `(hidden)` 표시와 함께. 수식이 아닌 저장된 값. 빈 행은 빼고 행 끝 빈 셀은 잘라 토큰 낭비를 막되, 중간 빈 셀은 열 정렬을 위해 유지. `1200000.0` → `1200000`, 자정 날짜 → `2026-01-31`, 반올림은 하지 않음. 파서는 시트당 20,000행, LLM 에는 빈 행 제외 앞 300행까지(시트 머리말에 명시). |
 | **CSV** | 파일 전체 | 구분자 자동 감지(`, ; tab \|`), BOM 유무 무관. 행 규칙은 XLSX 와 같음. |
@@ -155,3 +155,10 @@ NBSP), 따옴표·대시 모양, 로더가 붙인 마크다운(`|`, `**`, `__`, 
 ## 라이선스
 
 [Apache-2.0](LICENSE) © 2026 Taeyong Kang
+
+모든 파일에 SPDX 라이선스 표기가 있고 [REUSE](https://reuse.software/) 규격을 따릅니다(CI 에서 `reuse lint`).
+
+**선택 의존성 라이선스.** extra 는 MIT/BSD/ISC/Apache 계열 패키지를 설치하며, 예외는 둘입니다.
+`postgres` 의 psycopg 는 LGPL-3.0 이고, `pymupdf` extra(PyMuPDF, pymupdf4llm)는 **AGPL-3.0** 또는 Artifex 상용 라이선스이므로 조건이 맞을 때만
+설치하세요. 두 엔진이 모두 있으면 `auto` 가 기존 출력 유지를 위해 pymupdf 를 고르므로,
+AGPL 코드를 프로세스에서 빼려면 `QAECHI_PDF_ENGINE=pdfplumber` 로 지정합니다. 자세한 내용은 [NOTICE](NOTICE).

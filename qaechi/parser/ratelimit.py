@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Token-bucket rate limit for model calls, shared by the API and every worker.
 
 Off unless QAECHI_LLM_RPM or QAECHI_LLM_TPM is above 0. Each model has two buckets:

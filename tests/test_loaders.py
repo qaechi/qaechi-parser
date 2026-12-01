@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 import datetime as dt
 
 import pytest
@@ -9,6 +13,8 @@ from qaechi.parser.pipeline.load import (
     empty_pages,
     format_cell,
     load,
+    load_pdf,
+    pdf_engine,
     row_text,
     sheet_pages,
 )
@@ -97,6 +103,111 @@ def test_xlsx_reads_hidden_sheets(tmp_path):
     assert "(hidden)" in pages[1].text and "secret total | 99" in pages[1].text
 
 
+# --- PDF -------------------------------------------------------------------------------
+
+def _pdf(content: str) -> bytes:
+    """A one-page PDF with Helvetica, written by hand so tests need no PDF writer."""
+    stream = content.encode("latin-1")
+    objs = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+        b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+    ]
+    out, offsets = bytearray(b"%PDF-1.4\n"), []
+    for i, obj in enumerate(objs, start=1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % i + obj + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1)
+    out += b"".join(b"%010d 00000 n \n" % o for o in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (
+        len(objs) + 1, xref)
+    return bytes(out)
+
+
+def _text(x: int, y: int, s: str) -> str:
+    return f"BT /F1 12 Tf {x} {y} Td ({s}) Tj ET\n"
+
+
+INVOICE = (_text(72, 740, "Invoice 2026-001")
+           # A 2x2 ruled table between the heading and the total.
+           + "72 600 300 60 re S 72 630 m 372 630 l S 222 600 m 222 660 l S\n"
+           + _text(80, 640, "Item") + _text(230, 640, "Amount")
+           + _text(80, 610, "Hosting") + _text(230, 610, "30,000")
+           + _text(72, 560, "Total due 30,000"))
+
+
+def test_pdfplumber_keeps_table_rows_in_reading_order(tmp_path):
+    pytest.importorskip("pdfplumber")
+    path = tmp_path / "invoice.pdf"
+    path.write_bytes(_pdf(INVOICE))
+    [page] = load_pdf(str(path), engine="pdfplumber")
+    assert page.page_no == 1 and page.kind == "pdf"
+    text = page.text
+    assert "| Item | Amount |" in text and "| Hosting | 30,000 |" in text
+    assert text.index("Invoice 2026-001") < text.index("| Item |") < text.index("Total due")
+    # Cell text appears once, in the table, not again as loose prose.
+    assert text.count("Hosting") == 1
+
+
+def test_pdfplumber_keeps_a_page_with_no_text(tmp_path):
+    pytest.importorskip("pdfplumber")
+    path = tmp_path / "scan.pdf"
+    path.write_bytes(_pdf("72 600 300 60 re S\n"))
+    assert empty_pages(load_pdf(str(path), engine="pdfplumber")) == [1]
+
+
+@pytest.mark.parametrize("engine", ["pdfplumber", "pymupdf"])
+def test_encrypted_pdf_needs_the_password(tmp_path, engine):
+    pymupdf = pytest.importorskip("pymupdf")  # writes the encrypted file
+    pytest.importorskip("pdfplumber" if engine == "pdfplumber" else "pymupdf4llm")
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 72), "Secret clause")
+    path = tmp_path / "locked.pdf"
+    doc.save(str(path), encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="pw", owner_pw="own")
+    doc.close()
+    with pytest.raises(ValueError, match="QAECHI_PDF_PASSWORD"):
+        load_pdf(str(path), engine=engine)
+    with pytest.raises(ValueError, match="QAECHI_PDF_PASSWORD"):
+        load_pdf(str(path), password="wrong", engine=engine)
+    assert "Secret clause" in load_pdf(str(path), password="pw", engine=engine)[0].text
+
+
+def test_pdf_engine_choice(monkeypatch):
+    from qaechi.parser.pipeline import load as load_mod
+
+    installed = {"pdfplumber"}
+    monkeypatch.setattr(load_mod, "_installed", lambda m: m in installed)
+    assert pdf_engine("auto") == "pdfplumber"
+    with pytest.raises(ImportError, match=r"qaechi-parser\[pymupdf\]"):
+        pdf_engine("pymupdf")
+    with pytest.raises(ValueError, match="unknown PDF engine"):
+        pdf_engine("mupdf")
+
+    # An install that already has PyMuPDF keeps it under auto, so its output does not change.
+    installed |= {"pymupdf", "pymupdf4llm"}
+    assert pdf_engine("auto") == "pymupdf"
+    assert pdf_engine("pdfplumber") == "pdfplumber"
+
+    installed.clear()
+    with pytest.raises(ImportError, match=r"qaechi-parser\[parse\]"):
+        pdf_engine("auto")
+
+
+def test_pdf_engine_setting(monkeypatch):
+    from qaechi.parser import config
+
+    monkeypatch.delenv("QAECHI_PDF_ENGINE", raising=False)
+    assert config.pdf_engine() == "auto"
+    monkeypatch.setenv("QAECHI_PDF_ENGINE", " PDFPlumber ")
+    assert config.pdf_engine() == "pdfplumber"
+    monkeypatch.setenv("QAECHI_PDF_ENGINE", "typo")
+    assert config.pdf_engine() == "auto"
+
+
 # --- chunking --------------------------------------------------------------------------
 
 def test_mixed_page_splits_prose_but_not_the_table():
@@ -149,7 +260,7 @@ def test_empty_pages_are_reported(monkeypatch, tmp_path):
 
     path = tmp_path / "scan.txt"
     path.write_text("Party: Acme", encoding="utf-8")
-    monkeypatch.setattr(nodes, "load", lambda p, pw: [Page(1, "Party: Acme"), Page(2, "")])
+    monkeypatch.setattr(nodes, "load", lambda p, *_: [Page(1, "Party: Acme"), Page(2, "")])
     monkeypatch.setattr(config, "llm_available", lambda: True)
     monkeypatch.setattr(llm, "chat_model", lambda: FakeChat({
         "party": {"value": "Acme", "quote": "Party: Acme", "confidence": 0.9}}))

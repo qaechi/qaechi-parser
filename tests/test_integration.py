@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Against real databases and Kafka. Each part is skipped unless CI (or you) point at it:
 
     QAECHI_TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres

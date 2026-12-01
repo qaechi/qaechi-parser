@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Does each quote actually appear in the source?
 
 A model can invent a line and a matching quote, and a number-in-quote check passes

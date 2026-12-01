@@ -1,8 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Loaders. Each returns pages, and page numbers travel all the way to provenance.
 
 | Format         | Loader                            | Page            | Page.kind |
 |----------------|-----------------------------------|-----------------|-----------|
-| PDF (text)     | pymupdf4llm, keeps tables         | PDF page        | `pdf`     |
+| PDF (text)     | pdfplumber or pymupdf4llm, tables | PDF page        | `pdf`     |
 | PPTX           | python-pptx, reading order        | slide           | `slide`   |
 | XLSX / XLSM    | openpyxl, **every sheet**         | sheet           | `sheet`   |
 | CSV            | stdlib, delimiter sniffed         | whole file      | `sheet`   |
@@ -17,7 +21,10 @@ Rules the loaders follow (the README "Parsing rules" section lists them for user
   text and trailing empty cells are trimmed, so a sheet formatted out to column XFD does
   not cost tokens. Whole-number floats print as integers, midnight datetimes as dates.
 - PDF: a page with no text layer is kept (empty) and reported by `empty_pages`, so a
-  scanned page shows up in the result notes instead of disappearing.
+  scanned page shows up in the result notes instead of disappearing. Two engines:
+  pdfplumber (MIT, the `parse` extra) and pymupdf4llm (AGPL-3.0, the opt-in `pymupdf`
+  extra). `auto` uses pymupdf4llm when it is installed, so an existing install keeps
+  its output; set QAECHI_PDF_ENGINE=pdfplumber to stay on permissive licenses.
 
 Scanned PDFs are not supported. Add OCR in front and treat its output as the source text.
 """
@@ -31,7 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-# MuPDF is not thread-safe and jobs run in a thread pool.
+# PDF libraries are not thread-safe and jobs run in a thread pool.
 PDF_LOCK = threading.RLock()
 
 MAX_SHEET_ROWS = 20_000
@@ -63,6 +70,30 @@ def empty_pages(pages: list[Page]) -> list[int]:
     return [p.page_no for p in pages if not p.text.strip()]
 
 
+PdfEngine = Literal["auto", "pdfplumber", "pymupdf"]
+PDF_ENGINES = ("auto", "pdfplumber", "pymupdf")
+
+
+def _installed(module: str) -> bool:
+    import importlib.util
+
+    return importlib.util.find_spec(module) is not None
+
+
+def pdf_engine(engine: str = "auto") -> str:
+    """The engine `load_pdf` will use. Fails when the one asked for is not installed."""
+    if engine not in PDF_ENGINES:
+        raise ValueError(f"unknown PDF engine {engine!r}: use one of {', '.join(PDF_ENGINES)}")
+    has_pymupdf = _installed("pymupdf4llm") and _installed("pymupdf")
+    if engine == "pymupdf" or (engine == "auto" and has_pymupdf):
+        if not has_pymupdf:
+            raise ImportError('PDF engine "pymupdf" needs: pip install "qaechi-parser[pymupdf]"')
+        return "pymupdf"
+    if not _installed("pdfplumber"):
+        raise ImportError('reading PDF needs: pip install "qaechi-parser[parse]"')
+    return "pdfplumber"
+
+
 def open_pdf(path: str, password: str | None = None):
     import pymupdf
 
@@ -74,18 +105,80 @@ def open_pdf(path: str, password: str | None = None):
     return doc
 
 
-def load_pdf(path: str, password: str | None = None) -> list[Page]:
+def _load_pdf_pymupdf(path: str, password: str | None) -> list[Page]:
     import pymupdf4llm
 
-    with PDF_LOCK:
-        doc = open_pdf(path, password)
-        try:
-            # page_chunks keeps page boundaries, which provenance.page depends on.
-            raw = pymupdf4llm.to_markdown(doc=doc, page_chunks=True, force_text=True)
-        finally:
-            doc.close()
+    doc = open_pdf(path, password)
+    try:
+        # page_chunks keeps page boundaries, which provenance.page depends on.
+        raw = pymupdf4llm.to_markdown(doc=doc, page_chunks=True, force_text=True)
+    finally:
+        doc.close()
     return [Page(page_no=i, text=p.get("text", ""), kind="pdf")
             for i, p in enumerate(raw, start=1)]
+
+
+def _wrong_password(exc: BaseException) -> bool:
+    from pdfminer.pdfdocument import PDFPasswordIncorrect
+
+    # pdfplumber wraps pdfminer errors, so look down the chain.
+    seen: BaseException | None = exc
+    while seen is not None:
+        if isinstance(seen, PDFPasswordIncorrect) or any(
+                isinstance(a, PDFPasswordIncorrect) for a in getattr(seen, "args", ())):
+            return True
+        seen = seen.__cause__ or seen.__context__
+    return False
+
+
+def _pdfplumber_page_text(page: Any) -> str:
+    """Text and tables top to bottom. Each table becomes `| a | b |` rows in its place."""
+    tables = sorted(page.find_tables(), key=lambda t: t.bbox[1])
+    parts: list[str] = []
+    top = page.bbox[1]
+    x0, x1, bottom = page.bbox[0], page.bbox[2], page.bbox[3]
+
+    def text_between(y0: float, y1: float) -> None:
+        if y1 - y0 > 0.5:
+            text = page.crop((x0, y0, x1, y1), strict=False).extract_text() or ""
+            if text.strip():
+                parts.append(text)
+
+    for table in tables:
+        t_top, t_bottom = max(table.bbox[1], top), table.bbox[3]
+        text_between(top, t_top)
+        cells = table.extract()
+        rows = [table_line([c or "" for c in row]) for row in cells]
+        if rows:
+            # Header separator, so the table is markdown like pymupdf4llm's output.
+            rows.insert(1, table_line(["---"] * len(cells[0])))
+            parts.append("\n".join(rows))
+        top = max(top, t_bottom)
+    text_between(top, bottom)
+    return "\n\n".join(parts)
+
+
+def _load_pdf_pdfplumber(path: str, password: str | None) -> list[Page]:
+    import pdfplumber
+
+    try:
+        pdf = pdfplumber.open(path, password=password or "")
+    except Exception as exc:
+        if _wrong_password(exc):
+            raise ValueError("encrypted PDF: set QAECHI_PDF_PASSWORD") from None
+        raise
+    with pdf:
+        return [Page(page_no=i, text=_pdfplumber_page_text(page), kind="pdf")
+                for i, page in enumerate(pdf.pages, start=1)]
+
+
+def load_pdf(path: str, password: str | None = None, engine: str = "auto") -> list[Page]:
+    use = pdf_engine(engine)
+    # Neither MuPDF nor pdfminer is safe to share across threads, and jobs run in a pool.
+    with PDF_LOCK:
+        if use == "pymupdf":
+            return _load_pdf_pymupdf(path, password)
+        return _load_pdf_pdfplumber(path, password)
 
 
 # --- PPTX -----------------------------------------------------------------------------
@@ -252,10 +345,10 @@ def sheet_pages(sheets: list[SheetRows], max_rows: int = MAX_SHEET_TEXT_ROWS) ->
     return pages
 
 
-def load(path: str, password: str | None = None) -> list[Page]:
+def load(path: str, password: str | None = None, pdf_engine: str = "auto") -> list[Page]:
     lower = path.lower()
     if lower.endswith(".pdf"):
-        return load_pdf(path, password)
+        return load_pdf(path, password, pdf_engine)
     if lower.endswith(".pptx"):
         return load_pptx(path)
     if lower.endswith((".xlsx", ".xlsm")):

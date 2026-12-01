@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """In-memory vector index, used to narrow long documents before extraction.
 
 Search is always filtered by document_id. Mixing in another document's text is not

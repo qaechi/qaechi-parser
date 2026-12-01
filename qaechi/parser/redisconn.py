@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """One Redis client per process, shared by the result cache and the LLM rate limit.
 
     pip install "qaechi-parser[redis]"
