@@ -25,6 +25,9 @@ jobs:
         include:
           - python: "3.12"
             extras: "dev,parse"
+          # The opt-in AGPL PDF engine, so both engines stay tested.
+          - python: "3.12"
+            extras: "dev,parse,pymupdf"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -118,6 +121,17 @@ jobs:
           set -o pipefail
           pytest tests/test_integration.py -rs | tee /tmp/it.txt
           ! grep -q "skipped" /tmp/it.txt
+
+  # Every file has a license and copyright notice (https://reuse.software).
+  reuse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install "reuse>=6,<7" && reuse lint
 
   build:
     runs-on: ubuntu-latest

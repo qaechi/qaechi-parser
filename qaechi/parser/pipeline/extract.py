@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Extraction routes. All three produce the same `ParseOutput`.
 
   parser  a registered plugin reads the file directly. No tokens, confidence 1.0

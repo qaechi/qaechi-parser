@@ -3,3 +3,17 @@ Copyright 2026 Taeyong Kang
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 Redistributions must keep this NOTICE file.
+
+Optional dependencies
+---------------------
+qaechi-parser does not bundle third-party code. Its optional extras install packages
+that keep their own licenses. Most install only packages under permissive licenses
+(MIT, BSD, ISC, Apache-2.0). Two do not:
+
+- `postgres` installs psycopg, licensed under the GNU LGPL-3.0.
+- `pymupdf` installs PyMuPDF and pymupdf4llm (below).
+
+The `pymupdf` extra installs PyMuPDF and pymupdf4llm, which are
+licensed under the GNU AGPL-3.0 or a commercial license from Artifex Software, Inc.
+Installing that extra, or running with QAECHI_PDF_ENGINE=pymupdf, means your use of
+those packages is subject to their license, not to Apache-2.0.

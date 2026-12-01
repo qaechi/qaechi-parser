@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Graph state. Nodes return partial updates that the graph merges.
 
 `run` is shared with code outside the graph. If a node raises, the graph returns no

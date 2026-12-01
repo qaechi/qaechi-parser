@@ -22,6 +22,9 @@ description: Install qaechi-parser and parse your first document from the CLI, P
     Free and local models work too (Ollama, Gemini free tier). See
     [Choosing an LLM](models.md).
 
+PDFs are read with pdfplumber (MIT). PyMuPDF is an optional engine under the AGPL-3.0:
+`pip install "qaechi-parser[pymupdf]"` adds it, and `QAECHI_PDF_ENGINE` picks the engine.
+
 ## Parse a file
 
 === "CLI"

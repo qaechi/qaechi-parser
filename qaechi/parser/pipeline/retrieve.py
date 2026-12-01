@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Pick the chunks that hold evidence (QAECHI_RETRIEVE), and widen again on a failed grade
 (QAECHI_REWRITE). Both are off by default because they change results.
 

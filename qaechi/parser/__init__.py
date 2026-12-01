@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """qaechi-parser: evidence-first document extraction engine."""
 
 from .schemas import Extraction, FieldSpec, FieldValue, JobRequest, LineItem, Provenance

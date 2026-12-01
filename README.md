@@ -130,7 +130,7 @@ Every loader returns **pages**, and the page number travels to `provenance.page`
 
 | Format | Page = | Rules |
 |---|---|---|
-| **PDF** | PDF page | Text layer via pymupdf4llm, tables kept as markdown. A page with no text is kept empty and reported in `notes` as `no text on N page(s)` (likely scanned; put OCR in front). Encrypted files fail unless `QAECHI_PDF_PASSWORD` opens them. |
+| **PDF** | PDF page | Text layer via pdfplumber (or pymupdf4llm, see [Install options](#install-options)), ruled tables kept as markdown rows in reading order. A page with no text is kept empty and reported in `notes` as `no text on N page(s)` (likely scanned; put OCR in front). Encrypted files fail unless `QAECHI_PDF_PASSWORD` opens them. |
 | **PPTX** | slide | Title first as `# title`. Shapes in **reading order** (top-to-bottom, then left-to-right), **including shapes inside groups**. Tables become `\| a \| b \|` rows. **Charts** become a `series \| category...` table with their values. Speaker notes follow a `[notes]` marker. |
 | **XLSX / XLSM** | sheet | **Every sheet**, hidden sheets too (marked `(hidden)`). Cached values, not formulas. Blank rows dropped and trailing empty cells trimmed; empty cells in the middle stay so columns line up. `1200000.0` prints as `1200000`, a midnight datetime as `2026-01-31`; nothing is rounded. Up to 20,000 rows are read per sheet for parsers; the first 300 non-blank rows go to the LLM, and the sheet header says so. |
 | **CSV** | whole file | Delimiter sniffed (`, ; tab \|`), UTF-8 with or without BOM. Same row rules as XLSX. |
@@ -266,6 +266,7 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_RETRIEVE` / `QAECHI_REWRITE` | off | narrowing and one retry (they change results) |
 | `QAECHI_PLUGINS` | | comma-separated modules to import |
 | `QAECHI_PDF_PASSWORD` | | for encrypted PDFs |
+| `QAECHI_PDF_ENGINE` | `auto` | `pdfplumber`, `pymupdf`, or `auto` (pymupdf when installed, else pdfplumber) |
 
 All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/main/.env.example).
 
@@ -275,15 +276,23 @@ All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/mai
 |---|---|
 | *(none)* | the library: CSV/TXT, parser plugins, stub mode |
 | `server` | the HTTP service (`qaechi-parser serve`): FastAPI, Uvicorn |
-| `parse` | PDF, PPTX, XLSX, HTTP sources |
+| `parse` | PDF (pdfplumber), PPTX, XLSX, HTTP sources. Permissive licenses only |
+| `pymupdf` | Optional PDF engine: PyMuPDF and pymupdf4llm. **AGPL-3.0**, see below |
 | `llm` | LLM extraction, grading, LangGraph |
 | `otel` | OpenTelemetry metrics and traces ([Observability](https://qaechi.github.io/qaechi-parser/latest/observability/)) |
 | `kafka` | queue mode: `qaechi-parser worker` and `POST /jobs` publishing to Kafka ([Queue mode](https://qaechi.github.io/qaechi-parser/latest/queue-mode/)) |
 | `postgres`, `mysql`, `mongodb` | Job and result store shared by the API and workers: PostgreSQL (incl. Supabase, Neon), MySQL or MariaDB, MongoDB (incl. Atlas). Install the one you run |
 | `redis` | Result cache and LLM rate limit shared by every process ([Caching and rate limits](https://qaechi.github.io/qaechi-parser/latest/caching-and-rate-limits/)) |
-| `all` | all of the above |
+| `all` | all of the above except `pymupdf` |
 
-Docker: `docker build -t qaechi-parser . && docker run -p 127.0.0.1:3100:3100 --env-file .env qaechi-parser`
+**License note.** qaechi-parser is Apache-2.0. The extras install permissive packages
+(MIT, BSD, ISC, Apache-2.0) with two exceptions: `postgres` brings psycopg (LGPL-3.0), and
+`pymupdf` brings PyMuPDF and pymupdf4llm, licensed under the AGPL-3.0 or a commercial
+license from Artifex. Install `pymupdf` only if those terms work for you. When both PDF
+engines are installed, `auto` picks pymupdf so existing installs keep their output; set
+`QAECHI_PDF_ENGINE=pdfplumber` to keep AGPL code out of the process.
+
+Docker (no AGPL packages by default; add `--build-arg EXTRAS=...,pymupdf` to opt in): `docker build -t qaechi-parser . && docker run -p 127.0.0.1:3100:3100 --env-file .env qaechi-parser`
 
 ## Roadmap
 
@@ -330,3 +339,7 @@ This background shapes qaechi's next modules: batch processing and event streami
 ## License
 
 [Apache-2.0](https://github.com/qaechi/qaechi-parser/blob/main/LICENSE) © 2026 Taeyong Kang
+
+Every file carries an SPDX license tag and the repository follows the
+[REUSE](https://reuse.software/) specification (`reuse lint` runs in CI). Optional
+dependencies keep their own licenses; see [NOTICE](https://github.com/qaechi/qaechi-parser/blob/main/NOTICE).

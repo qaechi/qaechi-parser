@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Pipeline nodes and branches. LangGraph and the sequential runner use the same functions.
 
 There is no gate node. Accepting or rejecting a result is the caller's job:
@@ -87,7 +91,7 @@ def parse(state: PipelineState) -> dict[str, Any]:
 
 
 def load_pages(state: PipelineState) -> dict[str, Any]:
-    return {"pages": load(state["path"] or "", config.pdf_password())}
+    return {"pages": load(state["path"] or "", config.pdf_password(), config.pdf_engine())}
 
 
 def chunk(state: PipelineState) -> dict[str, Any]:

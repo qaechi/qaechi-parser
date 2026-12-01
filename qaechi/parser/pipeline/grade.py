@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Groundedness grader. A secondary signal only.
 
 The grader is also an LLM, so its errors correlate with the extractor's. Base hard

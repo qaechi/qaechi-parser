@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Run one job end to end: fetch, extract, grade, save.
 
 Every failure ends as job status 'failed' with a short message. Stopping loudly beats

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Ledger parser: a table of labels and amounts (CSV, XLSX, XLSM).
 
 doc_type `ledger`. In each sheet it looks for a header row with a label column and

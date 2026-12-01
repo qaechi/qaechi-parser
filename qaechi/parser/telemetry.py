@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """OpenTelemetry metrics and traces for jobs, pipeline steps and extraction quality.
 
 Off unless both are true:

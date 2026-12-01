@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Settings from environment variables.
 
 Only QAECHI_INTERNAL_TOKEN is required, and only for protected routes. Anything else
@@ -76,6 +80,12 @@ def source_max_bytes() -> int:
 
 def pdf_password() -> str | None:
     return _get("QAECHI_PDF_PASSWORD")
+
+
+def pdf_engine() -> str:
+    """auto, pdfplumber or pymupdf. A typo falls back to auto, like the other settings."""
+    value = (_get("QAECHI_PDF_ENGINE") or "auto").lower()
+    return value if value in ("auto", "pdfplumber", "pymupdf") else "auto"
 
 
 # LLM

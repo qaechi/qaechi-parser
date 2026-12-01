@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Result cache: the same file with the same request is not extracted twice.
 
 Off unless QAECHI_CACHE=on. The key is a SHA-256 over

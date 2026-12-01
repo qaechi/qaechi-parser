@@ -34,12 +34,18 @@ server = [
   "fastapi>=0.110,<1",
   "uvicorn[standard]>=0.29,<1",
 ]
+# Every dependency here is under a permissive license (MIT, BSD or Apache-2.0).
 parse = [
   "httpx>=0.27,<1",
   "openpyxl>=3.1,<4",
+  "pdfplumber>=0.11,<1",
+  "python-pptx>=1.0,<2",
+]
+# Opt-in PDF engine. PyMuPDF and pymupdf4llm are AGPL-3.0 (or an Artifex commercial
+# license), so they are kept out of `parse` and `all`. See NOTICE.
+pymupdf = [
   "pymupdf>=1.24,<3",
   "pymupdf4llm>=0.0.17",
-  "python-pptx>=1.0,<2",
 ]
 llm = [
   "langchain-openai>=1.0,<2",

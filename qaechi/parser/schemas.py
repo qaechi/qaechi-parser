@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Wire contract. JSON is camelCase, Python stays snake_case."""
 
 from __future__ import annotations

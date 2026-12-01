@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """HTTP API.
 
 qaechi-parser does not know users. The caller authorizes them and calls this service
@@ -22,8 +26,8 @@ from .schemas import Extraction, ExtractionList, ExtractionSummary, Job, JobRequ
 
 log = logging.getLogger(__name__)
 
-OPTIONAL_MODULES = ("httpx", "pymupdf", "pymupdf4llm", "openpyxl", "pptx", "langchain_openai",
-                    "langgraph", "confluent_kafka", "psycopg", "redis")
+OPTIONAL_MODULES = ("httpx", "pdfplumber", "pymupdf", "pymupdf4llm", "openpyxl", "pptx",
+                    "langchain_openai", "langgraph", "confluent_kafka", "psycopg", "redis")
 MAX_LIMIT = 200
 
 

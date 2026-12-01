@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Chunking. Tables are never split.
 
 Splitting a table separates rows from their header and the numbers lose meaning.

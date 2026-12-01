@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Kafka worker: `qaechi-parser worker`.
 
 Each process is one consumer in the group and runs one job at a time, so parsing (CPU heavy,
