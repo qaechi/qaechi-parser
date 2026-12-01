@@ -16,14 +16,14 @@ import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query
 
-from . import __version__, config, jobqueue, registry, sources, store, telemetry
+from . import __version__, cache, config, jobqueue, ratelimit, registry, sources, store, telemetry
 from .pipeline import graph, run_job
 from .schemas import Extraction, ExtractionList, ExtractionSummary, Job, JobRequest, ParserInfo
 
 log = logging.getLogger(__name__)
 
 OPTIONAL_MODULES = ("httpx", "pymupdf", "pymupdf4llm", "openpyxl", "pptx", "langchain_openai",
-                    "langgraph", "confluent_kafka", "psycopg")
+                    "langgraph", "confluent_kafka", "psycopg", "redis")
 MAX_LIMIT = 200
 
 
@@ -103,6 +103,8 @@ def health() -> dict[str, object]:
         "llm": config.llm_available(),
         "store": store.backend_name(),
         "queue": config.queue_mode(),
+        "cache": cache.backend_name(),
+        "llm_rate_limit": ratelimit.backend_name(),
         "pipeline_engine": graph.engine(),
         "retrieve": config.retrieve_enabled(),
         "rewrite": config.rewrite_enabled(),

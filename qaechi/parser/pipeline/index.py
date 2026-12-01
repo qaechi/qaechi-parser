@@ -29,7 +29,7 @@ class MemoryIndex:
         if not chunks:
             return 0
         llm.check_embed_count(len(chunks))
-        vectors = llm.embeddings_model().embed_documents([c.content for c in chunks])
+        vectors = llm.embed_documents([c.content for c in chunks])
         with self._lock:
             # Re-indexing a document replaces its old chunks.
             self._docs[document_id] = [(c.ord, v) for c, v in zip(chunks, vectors)]
@@ -40,7 +40,7 @@ class MemoryIndex:
             rows = list(self._docs.get(document_id, []))
         if not rows:
             return []
-        q = llm.embeddings_model().embed_query(query)
+        q = llm.embed_query(query)
         floor = config.search_min_score()
         hits = [Hit(ord, _cosine(q, v)) for ord, v in rows]
         hits = [h for h in hits if h.score >= floor]

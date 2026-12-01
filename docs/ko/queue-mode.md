@@ -143,4 +143,8 @@ QAECHI_KAFKA_CONF_SASL_PASSWORD=...        # 비밀 저장소에서
 `duplicate`, `dlq`, `gave_up`)을 더하고, trace 하나가 `POST /jobs`에서 Kafka를 거쳐 worker의 파이프라인
 단계까지 이어집니다.
 
+worker 여러 개가 모델 계정 하나를 함께 쓴다면 `QAECHI_REDIS_URL`과 `QAECHI_LLM_RPM` / `QAECHI_LLM_TPM`을
+설정해 한도를 공유하고, 같은 파일이 반복되면 `QAECHI_CACHE=on`으로 결과를 다시 쓰세요.
+[캐시와 호출 한도](caching-and-rate-limits.md)를 참고하세요.
+
 [English](../queue-mode.md)

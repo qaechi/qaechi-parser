@@ -4,7 +4,8 @@
     QAECHI_DATABASE_URL=mysql://qaechi:secret@db:3306/qaechi
 
 Works with MySQL 8.4+, MariaDB 11+, Amazon Aurora MySQL and other MySQL-compatible services.
-Tables are created on first use (`qaechi_jobs`, `qaechi_results`); results are stored as JSON.
+Tables are created on first use (`qaechi_jobs`, `qaechi_results`, `qaechi_cache`); results are
+stored as JSON.
 """
 
 from __future__ import annotations
@@ -43,6 +44,12 @@ SCHEMA = (
         body        JSON         NOT NULL,
         KEY qaechi_results_document_idx (document_id, created_at),
         KEY qaechi_results_created_idx (created_at)
+    ) CHARACTER SET utf8mb4""",
+    """CREATE TABLE IF NOT EXISTS qaechi_cache (
+        cache_key   CHAR(64)     NOT NULL PRIMARY KEY,
+        expires_at  DATETIME(6)  NOT NULL,
+        body        JSON         NOT NULL,
+        KEY qaechi_cache_expires_idx (expires_at)
     ) CHARACTER SET utf8mb4""",
 )
 
@@ -194,6 +201,21 @@ class MySQLStore:
     def get_result(self, result_id: str) -> Extraction | None:
         _, rows = self._run("SELECT body FROM qaechi_results WHERE id = %s", (result_id,))
         return Extraction.model_validate_json(rows[0][0]) if rows else None
+
+    def cache_get(self, key: str) -> Extraction | None:
+        _, rows = self._run("SELECT body FROM qaechi_cache WHERE cache_key = %s "
+                            "AND expires_at > UTC_TIMESTAMP(6)", (key,))
+        return Extraction.model_validate_json(rows[0][0]) if rows else None
+
+    def cache_put(self, key: str, result: Extraction, ttl_seconds: int) -> None:
+        self._run(
+            "INSERT INTO qaechi_cache (cache_key, expires_at, body) "
+            "VALUES (%s, TIMESTAMPADD(SECOND, %s, UTC_TIMESTAMP(6)), %s) "
+            "ON DUPLICATE KEY UPDATE expires_at = VALUES(expires_at), body = VALUES(body)",
+            (key, ttl_seconds,
+             json.dumps(result.model_dump(mode="json", by_alias=True), ensure_ascii=False)))
+        # Expired rows are never read; drop a few on each write so the table stays small.
+        self._run("DELETE FROM qaechi_cache WHERE expires_at <= UTC_TIMESTAMP(6) LIMIT 100")
 
     def list_results(self, *, document_id: str | None, limit: int,
                      offset: int) -> tuple[list[Extraction], int]:

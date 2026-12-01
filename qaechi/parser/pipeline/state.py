@@ -33,3 +33,6 @@ class PipelineState(TypedDict, total=False):
     verdict: Groundedness
     attempts: int
     result: Extraction
+    # Result cache (QAECHI_CACHE): the key for this request and, on a hit, the stored result.
+    cache_key: str
+    cached: Extraction | None

@@ -145,4 +145,8 @@ With the `otel` extra on, the worker adds `qaechi_queue_messages_total{outcome}`
 `duplicate`, `dlq`, `gave_up`) to the [metrics](observability.md), and one trace follows a job from
 `POST /jobs` through Kafka to the worker's pipeline steps.
 
+Many workers share one model account: set `QAECHI_REDIS_URL` with `QAECHI_LLM_RPM` / `QAECHI_LLM_TPM`
+so they share one limit, and `QAECHI_CACHE=on` to reuse results for repeated files. See
+[Caching and rate limits](caching-and-rate-limits.md).
+
 [한국어](ko/queue-mode.md)

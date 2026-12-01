@@ -45,7 +45,7 @@ def grade(out: ParseOutput, chunks: list[Chunk]) -> Groundedness:
     try:
         llm.check_input_chars(context, "grade")
         structured = llm.chat_model().with_structured_output(Verdict, method="function_calling")
-        verdict: Verdict = structured.invoke([
+        verdict: Verdict = llm.invoke_chat(structured, [
             {"role": "system", "content": GRADE_SYSTEM_PROMPT},
             {"role": "user", "content": f"Source:\n{fence(context)}\n\nValues:\n" + "\n".join(rows)},
         ])

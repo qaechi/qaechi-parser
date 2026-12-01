@@ -1,11 +1,13 @@
 import pytest
 
-from qaechi.parser import store
+from qaechi.parser import cache, ratelimit, store
 
 ENV = ("QAECHI_INTERNAL_TOKEN", "QAECHI_SOURCE_DIR", "QAECHI_SOURCE_URL", "QAECHI_SOURCE_TOKEN",
        "OPENAI_API_KEY", "QAECHI_RETRIEVE", "QAECHI_REWRITE", "QAECHI_PLUGINS", "QAECHI_API_DOCS",
        "QAECHI_QUEUE", "QAECHI_DATABASE_URL", "QAECHI_KAFKA_BOOTSTRAP_SERVERS",
-       "QAECHI_WORKER_MAX_ATTEMPTS")
+       "QAECHI_WORKER_MAX_ATTEMPTS", "QAECHI_REDIS_URL", "QAECHI_CACHE", "QAECHI_CACHE_TTL_SECONDS",
+       "QAECHI_LLM_RPM", "QAECHI_LLM_TPM", "QAECHI_LLM_MAX_WAIT_SECONDS",
+       "QAECHI_LLM_RATE_LIMIT_RETRIES")
 
 
 @pytest.fixture(autouse=True)
@@ -14,7 +16,40 @@ def clean_env(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("QAECHI_INTERNAL_TOKEN", "test-token")
     store.set_store(store.MemoryStore())
+    cache.reset_for_tests()
+    ratelimit.set_limiter(None)
     yield
+    cache.reset_for_tests()
+    ratelimit.set_limiter(None)
+
+
+@pytest.fixture
+def metrics():
+    """In-memory OpenTelemetry metrics. Yields points(name) -> data points of that metric."""
+    pytest.importorskip("opentelemetry.sdk")
+    from opentelemetry.sdk.metrics import MeterProvider
+    from opentelemetry.sdk.metrics.export import InMemoryMetricReader
+    from opentelemetry.sdk.trace import TracerProvider
+
+    from qaechi.parser import telemetry
+
+    telemetry.reset_for_tests()
+    reader = InMemoryMetricReader()
+    telemetry._install(TracerProvider().get_tracer("test"),
+                       MeterProvider(metric_readers=[reader]).get_meter("test"))
+
+    def points(name):
+        out = []
+        data = reader.get_metrics_data()
+        for rm in data.resource_metrics if data else []:
+            for sm in rm.scope_metrics:
+                for m in sm.metrics:
+                    if m.name == name:
+                        out.extend(m.data.data_points)
+        return out
+
+    yield points
+    telemetry.reset_for_tests()
 
 
 @pytest.fixture

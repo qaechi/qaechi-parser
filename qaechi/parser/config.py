@@ -206,3 +206,42 @@ def worker_processes() -> int:
 def worker_max_attempts() -> int:
     # Deliveries of the same job before it is marked failed (a crash mid-job redelivers it).
     return _int("QAECHI_WORKER_MAX_ATTEMPTS", 3)
+
+
+# Redis: shared result cache and LLM rate limit across the API and every worker.
+def redis_url() -> str | None:
+    # redis://host:6379/0 or rediss:// for TLS. Needs the [redis] extra.
+    return _get("QAECHI_REDIS_URL")
+
+
+# Result cache. Off by default: a cached result is reused for the same file and request.
+def cache_enabled() -> bool:
+    return _flag("QAECHI_CACHE")
+
+
+def cache_ttl_seconds() -> int:
+    return _int("QAECHI_CACHE_TTL_SECONDS", 86_400)
+
+
+def cache_max_entries() -> int:
+    # In-process cache only (no Redis and a store without a cache table).
+    return _int("QAECHI_CACHE_MAX_ENTRIES", 1_000)
+
+
+# LLM rate limit, per model. 0 turns a limit off.
+def llm_requests_per_minute() -> int:
+    return _int("QAECHI_LLM_RPM", 0, minimum=0)
+
+
+def llm_tokens_per_minute() -> int:
+    return _int("QAECHI_LLM_TPM", 0, minimum=0)
+
+
+def llm_max_wait_seconds() -> int:
+    # Longest a call waits for the rate limit before the job fails.
+    return _int("QAECHI_LLM_MAX_WAIT_SECONDS", 300)
+
+
+def llm_rate_limit_retries() -> int:
+    # Extra attempts after the provider answers 429, with exponential backoff.
+    return _int("QAECHI_LLM_RATE_LIMIT_RETRIES", 4, minimum=0)

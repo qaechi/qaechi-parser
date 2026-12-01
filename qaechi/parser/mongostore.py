@@ -5,12 +5,12 @@
 
 Works with MongoDB 7+, MongoDB Atlas (mongodb+srv://) and compatible services such as Amazon
 DocumentDB. The database comes from the URL path (default `qaechi`). Collections: `qaechi_jobs`,
-`qaechi_results`.
+`qaechi_results`, and `qaechi_cache` for the result cache (a TTL index removes expired entries).
 """
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .schemas import Extraction, Job, JobRequest, JobStatus
@@ -43,6 +43,9 @@ class MongoStore:
         self._results.create_index([("document_id", ASCENDING), ("created_at", DESCENDING)],
                                    name="qaechi_results_document_idx")
         self._results.create_index([("created_at", DESCENDING)], name="qaechi_results_created_idx")
+        self._cache = db["qaechi_cache"]
+        self._cache.create_index([("expires_at", ASCENDING)], name="qaechi_cache_expires_idx",
+                                 expireAfterSeconds=0)
 
     def close(self) -> None:
         self._client.close()
@@ -111,6 +114,18 @@ class MongoStore:
     def get_result(self, result_id: str) -> Extraction | None:
         doc = self._results.find_one({"_id": result_id}, {"body": 1})
         return Extraction.model_validate(doc["body"]) if doc else None
+
+    def cache_get(self, key: str) -> Extraction | None:
+        # The TTL monitor runs about once a minute, so check the expiry here as well.
+        doc = self._cache.find_one({"_id": key, "expires_at": {"$gt": _now()}}, {"body": 1})
+        return Extraction.model_validate(doc["body"]) if doc else None
+
+    def cache_put(self, key: str, result: Extraction, ttl_seconds: int) -> None:
+        self._cache.replace_one(
+            {"_id": key},
+            {"expires_at": _now() + timedelta(seconds=ttl_seconds),
+             "body": result.model_dump(mode="json", by_alias=True)},
+            upsert=True)
 
     def list_results(self, *, document_id: str | None, limit: int,
                      offset: int) -> tuple[list[Extraction], int]:

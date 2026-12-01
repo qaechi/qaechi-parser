@@ -47,6 +47,9 @@ Prometheus 호환 백엔드에서 보이는 이름입니다.
 | `qaechi_quotes_not_in_source_total` | `route`, `doc_type` | 모델이 준 인용 중 원문에 없는 것. 0이어야 정상 |
 | `qaechi_results_total` | `route`, `doc_type`, `groundedness` | 결과의 등급 `yes`, `no`, `unknown` |
 | `qaechi_queue_messages_total` | `outcome` | [큐 모드](queue-mode.md) worker: `processed`, `duplicate`(재전달 건너뜀), `dlq`, `gave_up` |
+| `qaechi_cache_lookups_total` | `outcome` | [결과 캐시](caching-and-rate-limits.md): `hit`, `miss`, `error` |
+| `qaechi_llm_throttled_total` | `call`, `reason` | [호출 한도](caching-and-rate-limits.md) 때문에(`limit`) 또는 제공사 429 뒤에(`429`) 기다린 모델 호출 |
+| `qaechi_llm_throttle_wait_seconds` (histogram) | `call`, `reason` | 그 호출이 기다린 시간 |
 
 차별점은 품질 지표입니다. 모델이나 프롬프트를 바꾸면 근거가 확인된 값의 비율이 떨어지는지 바로 보입니다.
 

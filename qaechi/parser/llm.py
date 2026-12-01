@@ -2,13 +2,16 @@
 
 Inputs over the limit fail instead of being cut. A truncated document silently
 loses its last items, which looks like a normal result.
+
+Every call goes through `ratelimit`: the RPM/TPM limit when one is set, and backoff on 429.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
-from . import config
+from . import config, ratelimit
 
 
 class InputTooLarge(RuntimeError):
@@ -51,3 +54,22 @@ def embeddings_model() -> Any:
         timeout=config.llm_timeout_seconds(),
         max_retries=config.llm_max_retries(),
     )
+
+
+def invoke_chat(runnable: Any, messages: Sequence[dict[str, str]]) -> Any:
+    """`runnable.invoke(messages)` under the rate limit, sized by the message text."""
+    chars = sum(len(m.get("content") or "") for m in messages)
+    return ratelimit.call(lambda: runnable.invoke(list(messages)), kind="chat",
+                          model=config.llm_model(), chars=chars)
+
+
+def embed_documents(texts: Sequence[str]) -> list[list[float]]:
+    model = embeddings_model()
+    return ratelimit.call(lambda: model.embed_documents(list(texts)), kind="embed",
+                          model=config.embedding_model(), chars=sum(len(t) for t in texts))
+
+
+def embed_query(text: str) -> list[float]:
+    model = embeddings_model()
+    return ratelimit.call(lambda: model.embed_query(text), kind="embed",
+                          model=config.embedding_model(), chars=len(text))

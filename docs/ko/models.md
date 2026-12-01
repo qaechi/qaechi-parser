@@ -26,6 +26,7 @@ qaechi-parser는 **도구(function) 호출을 지원하는 OpenAI Chat Completio
 
 관련 설정: `QAECHI_LLM_TIMEOUT_SECONDS`(120), `QAECHI_LLM_MAX_RETRIES`(2),
 `QAECHI_LLM_MAX_INPUT_CHARS`(200,000자. 이보다 긴 입력은 잘라 내지 않고 실패 처리합니다).
+제공사의 분당 요청 수와 토큰 수 한도를 지키려면 [캐시와 호출 한도](caching-and-rate-limits.md)를 보세요.
 
 qaechi-parser가 모델에 요구하는 것:
 

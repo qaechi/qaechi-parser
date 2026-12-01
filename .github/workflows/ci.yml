@@ -60,7 +60,7 @@ jobs:
           QAECHI_PLUGINS=examples.key_value_parser qaechi-parser parse examples/receipt.txt \
             --doc-type receipt | grep -q '"parser": "key_value"'
 
-  # Against the real thing: PostgreSQL, MySQL and MongoDB stores, Kafka round trip through a worker.
+  # Against the real thing: PostgreSQL, MySQL and MongoDB stores, Redis, Kafka round trip through a worker.
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -88,6 +88,12 @@ jobs:
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1}).ok'" --health-interval 3s
           --health-timeout 5s --health-retries 40
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s
+          --health-retries 30
       kafka:
         image: apache/kafka:4.4.0
         ports: ["9092:9092"]
@@ -107,6 +113,7 @@ jobs:
           QAECHI_TEST_MYSQL_URL: mysql://root:mysql@127.0.0.1:3306/qaechi
           QAECHI_TEST_MONGODB_URL: mongodb://localhost:27017/qaechi
           QAECHI_TEST_KAFKA_BOOTSTRAP: localhost:9092
+          QAECHI_TEST_REDIS_URL: redis://localhost:6379/0
         run: |
           set -o pipefail
           pytest tests/test_integration.py -rs | tee /tmp/it.txt

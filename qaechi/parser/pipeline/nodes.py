@@ -11,7 +11,7 @@ import time
 import uuid
 from typing import Any, Literal
 
-from .. import config, registry, sources
+from .. import cache, config, registry, sources
 from ..schemas import Extraction, QuoteCheck
 from ..store import get_store, now
 from . import extract as ex
@@ -39,17 +39,32 @@ def fetch(state: PipelineState) -> dict[str, Any]:
 
     spec = registry.find(req.doc_type, path, req.source_kind)
     if spec is not None:
-        return {"path": path, "route": "parser", "parser": spec}
+        return {"path": path, "route": "parser", "parser": spec, **_cached(path, req, spec)}
     if path is None:
         return {"path": None, "route": "stub", "parser": None,
                 "stub_reason": "no source backend configured"}
     if not config.llm_available():
         return {"path": path, "route": "stub", "parser": None,
                 "stub_reason": f"no parser for doc_type '{req.doc_type}' and no LLM configured"}
-    return {"path": path, "route": "llm", "parser": None}
+    return {"path": path, "route": "llm", "parser": None, **_cached(path, req, None)}
 
 
-def after_fetch(state: PipelineState) -> Literal["parse", "load", "extract"]:
+def _cached(path: str | None, req: Any, spec: Any) -> dict[str, Any]:
+    """Look the request up in the result cache (QAECHI_CACHE). Empty when off or no file."""
+    store = cache.get_cache()
+    if store is None or path is None:
+        return {}
+    key = cache.key_for(path, req, spec)
+    found = cache.lookup(store, key)
+    if found is None:
+        return {"cache_key": key}
+    log.info("cache hit for doc=%s, reusing result %s", req.document_id, found.id)
+    return {"cache_key": key, "cached": found, "route": found.route}
+
+
+def after_fetch(state: PipelineState) -> Literal["parse", "load", "extract", "save"]:
+    if state.get("cached") is not None:
+        return "save"
     route = state["route"]
     if route == "parser":
         return "parse"
@@ -138,6 +153,11 @@ def rewrite(state: PipelineState) -> dict[str, Any]:
 
 def save(state: PipelineState) -> dict[str, Any]:
     req = state["req"]
+    hit = state.get("cached")
+    if hit is not None:
+        return _finish(state, cache.reuse(hit, result_id=str(uuid.uuid4()),
+                                          job_id=state.get("job_id"),
+                                          document_id=req.document_id, created_at=now()))
     out = state["output"]
     spec = state.get("parser")
     route = state["route"]
@@ -178,6 +198,14 @@ def save(state: PipelineState) -> dict[str, Any]:
         payload=payload,
         created_at=now(),
     )
+    key = state.get("cache_key")
+    active = cache.get_cache() if key else None
+    if active is not None and key:
+        cache.store(active, key, result)
+    return _finish(state, result)
+
+
+def _finish(state: PipelineState, result: Extraction) -> dict[str, Any]:
     job_id = state.get("job_id")
     if job_id is not None:
         get_store().save_result(result)
