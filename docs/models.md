@@ -25,7 +25,8 @@ qaechi-parser talks to any server that speaks the **OpenAI Chat Completions API 
 | `QAECHI_LLM_MODEL` | Model ID on that server. | `gpt-4o-mini` |
 
 Related settings: `QAECHI_LLM_TIMEOUT_SECONDS` (120), `QAECHI_LLM_MAX_RETRIES` (2) and
-`QAECHI_LLM_MAX_INPUT_CHARS` (200,000; longer input fails instead of being cut).
+`QAECHI_LLM_MAX_INPUT_CHARS` (200,000; longer input fails instead of being cut). To stay under
+your provider's requests and tokens per minute, see [Caching and rate limits](caching-and-rate-limits.md).
 
 What qaechi-parser asks of the model:
 

@@ -1,0 +1,234 @@
+"""Result cache: the same file with the same request is not extracted twice.
+
+Off unless QAECHI_CACHE=on. The key is a SHA-256 over
+
+  - the file content (not its name or document ID, so a re-upload still hits)
+  - docType, the requested fields, `lines`, `period` and `sourceKind`
+  - the extractor that would run: the parser and its version, or the model, prompt version
+    and the retrieval settings
+  - the qaechi-parser version, so an upgrade never serves results from older code
+
+Where entries live, first match wins:
+
+  QAECHI_REDIS_URL set       Redis, shared by every process ([redis] extra)
+  QAECHI_DATABASE_URL set    the same database as jobs and results (`qaechi_cache`)
+  neither                    in this process's memory, bounded by QAECHI_CACHE_MAX_ENTRIES
+
+Entries expire after QAECHI_CACHE_TTL_SECONDS. A cache error never fails a job: the
+lookup counts as a miss and the job runs as usual.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import threading
+import time
+from collections import OrderedDict
+from typing import TYPE_CHECKING, Any, Protocol
+
+from . import __version__, config, telemetry
+from .schemas import Extraction, FieldValue, JobRequest
+from .store import get_store
+
+if TYPE_CHECKING:
+    from .registry import ParserSpec
+
+log = logging.getLogger(__name__)
+
+KEY_VERSION = 1
+REDIS_PREFIX = "qaechi:cache:"
+
+
+class Cache(Protocol):
+    backend: str
+
+    def get(self, key: str) -> Extraction | None: ...
+
+    def put(self, key: str, result: Extraction, ttl_seconds: int) -> None: ...
+
+
+class MemoryCache:
+    backend = "memory"
+
+    def __init__(self, max_entries: int | None = None) -> None:
+        self._lock = threading.Lock()
+        self._items: OrderedDict[str, tuple[float, Extraction]] = OrderedDict()
+        self._max = max_entries or config.cache_max_entries()
+
+    def get(self, key: str) -> Extraction | None:
+        with self._lock:
+            item = self._items.get(key)
+            if item is None:
+                return None
+            if item[0] <= time.monotonic():
+                del self._items[key]
+                return None
+            self._items.move_to_end(key)
+            return item[1]
+
+    def put(self, key: str, result: Extraction, ttl_seconds: int) -> None:
+        with self._lock:
+            self._items[key] = (time.monotonic() + ttl_seconds, result)
+            self._items.move_to_end(key)
+            while len(self._items) > self._max:
+                self._items.popitem(last=False)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._items.clear()
+
+
+class RedisCache:
+    backend = "redis"
+
+    def __init__(self, client: Any) -> None:
+        self._r = client
+
+    def get(self, key: str) -> Extraction | None:
+        raw = self._r.get(REDIS_PREFIX + key)
+        return Extraction.model_validate_json(raw) if raw else None
+
+    def put(self, key: str, result: Extraction, ttl_seconds: int) -> None:
+        self._r.set(REDIS_PREFIX + key, result.model_dump_json(by_alias=True), ex=ttl_seconds)
+
+
+class StoreCache:
+    """Entries in the job/result database. The store needs `cache_get` and `cache_put`."""
+
+    def __init__(self, store: Any) -> None:
+        self._store = store
+        self.backend = getattr(store, "backend", type(store).__name__)
+
+    def get(self, key: str) -> Extraction | None:
+        return self._store.cache_get(key)
+
+    def put(self, key: str, result: Extraction, ttl_seconds: int) -> None:
+        self._store.cache_put(key, result, ttl_seconds)
+
+
+_memory: MemoryCache | None = None
+_override: Cache | None = None
+_lock = threading.Lock()
+
+
+def set_cache(cache: Cache | None) -> None:
+    """Replace the cache backend. None goes back to the one chosen from the environment."""
+    global _override
+    _override = cache
+
+
+def reset_for_tests() -> None:
+    global _memory, _override
+    with _lock:
+        _memory = None
+        _override = None
+
+
+def get_cache() -> Cache | None:
+    """The active cache, or None when QAECHI_CACHE is off."""
+    global _memory
+    if not config.cache_enabled():
+        return None
+    if _override is not None:
+        return _override
+    if config.redis_url():
+        from . import redisconn
+
+        return RedisCache(redisconn.client())
+    current = get_store()
+    if hasattr(current, "cache_get") and hasattr(current, "cache_put"):
+        return StoreCache(current)
+    with _lock:
+        if _memory is None:
+            _memory = MemoryCache()
+        return _memory
+
+
+def backend_name() -> str:
+    try:
+        current = get_cache()
+    except Exception:  # noqa: BLE001 - /health must not fail on a cache setting
+        return "error"
+    return "off" if current is None else current.backend
+
+
+def file_sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
+    from .pipeline.prompts import PROMPT_VERSION
+
+    if spec is not None:
+        extractor: dict[str, Any] = {"parser": spec.name, "version": spec.version}
+    else:
+        extractor = {"model": config.llm_model(), "prompt": PROMPT_VERSION,
+                     "retrieve": config.retrieve_enabled(), "rewrite": config.rewrite_enabled()}
+        if config.retrieve_enabled():
+            extractor.update(embedding=config.embedding_model(), dim=config.embedding_dim(),
+                             min_chars=config.retrieve_min_chars(),
+                             min_score=config.search_min_score())
+    material = {
+        "v": KEY_VERSION,
+        "qaechi": __version__,
+        "content": file_sha256(path),
+        "docType": req.doc_type,
+        "fields": [f.model_dump(mode="json", by_alias=True) for f in req.fields],
+        "lines": req.lines,
+        "period": req.period,
+        "sourceKind": req.source_kind,
+        "extractor": extractor,
+    }
+    blob = json.dumps(material, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def lookup(cache: Cache, key: str) -> Extraction | None:
+    try:
+        found = cache.get(key)
+    except Exception:  # noqa: BLE001 - a cache outage must not fail extraction
+        log.warning("result cache lookup failed, extracting as usual", exc_info=True)
+        telemetry.record_cache("error")
+        return None
+    telemetry.record_cache("hit" if found is not None else "miss")
+    return found
+
+
+def store(cache: Cache, key: str, result: Extraction) -> None:
+    if result.stub:
+        return  # nothing was read; never reuse it
+    try:
+        cache.put(key, result, config.cache_ttl_seconds())
+    except Exception:  # noqa: BLE001
+        log.warning("result cache write failed", exc_info=True)
+
+
+def _rebind(fv: FieldValue | None, document_id: str) -> FieldValue | None:
+    if fv is None or fv.provenance is None:
+        return fv
+    return fv.model_copy(update={
+        "provenance": fv.provenance.model_copy(update={"document_id": document_id})})
+
+
+def reuse(cached: Extraction, *, result_id: str, job_id: str | None, document_id: str,
+          created_at: Any) -> Extraction:
+    """A cached result for a new job: new IDs, the caller's document ID, a note saying so."""
+    return cached.model_copy(update={
+        "id": result_id,
+        "job_id": job_id,
+        "document_id": document_id,
+        "fields": {k: _rebind(v, document_id) for k, v in cached.fields.items()},
+        "lines": [ln.model_copy(update={"amount": _rebind(ln.amount, document_id)})
+                  for ln in cached.lines],
+        "total": _rebind(cached.total, document_id),
+        "notes": [*cached.notes,
+                  f"cache: reused result {cached.id} from {cached.created_at.isoformat()} "
+                  "(same file and request)"],
+        "created_at": created_at,
+    })

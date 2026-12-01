@@ -6,7 +6,8 @@
 Any PostgreSQL 14+ works, including managed ones: Supabase (direct or pooler URL, add
 ?sslmode=require), Neon, Amazon RDS and Aurora PostgreSQL, Google Cloud SQL, Azure.
 
-Tables are created on first use (`qaechi_jobs`, `qaechi_results`). Results are kept as JSONB
+Tables are created on first use (`qaechi_jobs`, `qaechi_results`, and `qaechi_cache` for the
+result cache). Results are kept as JSONB
 so the wire format and the stored format stay the same.
 """
 
@@ -44,6 +45,12 @@ CREATE TABLE IF NOT EXISTS qaechi_results (
 CREATE INDEX IF NOT EXISTS qaechi_results_document_idx
     ON qaechi_results (document_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS qaechi_results_created_idx ON qaechi_results (created_at DESC);
+CREATE TABLE IF NOT EXISTS qaechi_cache (
+    key         text PRIMARY KEY,
+    expires_at  timestamptz NOT NULL,
+    body        jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS qaechi_cache_expires_idx ON qaechi_cache (expires_at);
 """
 
 JOB_COLUMNS = "job_id, status, document_id, doc_type, created_at, finished_at, error, result_id, attempts"
@@ -137,6 +144,23 @@ class PostgresStore:
             row = conn.execute("SELECT body FROM qaechi_results WHERE id = %s",
                                (result_id,)).fetchone()
         return Extraction.model_validate(row[0]) if row else None
+
+    def cache_get(self, key: str) -> Extraction | None:
+        with self._pool.connection() as conn:
+            row = conn.execute("SELECT body FROM qaechi_cache WHERE key = %s AND expires_at > now()",
+                               (key,)).fetchone()
+        return Extraction.model_validate(row[0]) if row else None
+
+    def cache_put(self, key: str, result: Extraction, ttl_seconds: int) -> None:
+        with self._pool.connection() as conn:
+            conn.execute(
+                "INSERT INTO qaechi_cache (key, expires_at, body) "
+                "VALUES (%s, now() + %s * interval '1 second', %s) ON CONFLICT (key) DO UPDATE "
+                "SET expires_at = EXCLUDED.expires_at, body = EXCLUDED.body",
+                (key, ttl_seconds, self._jsonb(result.model_dump(mode="json", by_alias=True))))
+            # Expired rows are never read; drop a few on each write so the table stays small.
+            conn.execute("DELETE FROM qaechi_cache WHERE key IN (SELECT key FROM qaechi_cache "
+                         "WHERE expires_at <= now() LIMIT 100)")
 
     def list_results(self, *, document_id: str | None, limit: int,
                      offset: int) -> tuple[list[Extraction], int]:

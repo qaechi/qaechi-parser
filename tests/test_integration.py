@@ -4,6 +4,7 @@
     QAECHI_TEST_MYSQL_URL=mysql://root:mysql@127.0.0.1:3306/qaechi
     QAECHI_TEST_MONGODB_URL=mongodb://localhost:27017/qaechi
     QAECHI_TEST_KAFKA_BOOTSTRAP=localhost:9092
+    QAECHI_TEST_REDIS_URL=redis://localhost:6379/0
 """
 
 import json
@@ -13,11 +14,12 @@ import uuid
 
 import pytest
 
-from qaechi.parser import config, jobqueue, store, worker
+from qaechi.parser import cache, config, jobqueue, ratelimit, redisconn, store, worker
 from qaechi.parser.schemas import JobRequest
 
 DB = os.getenv("QAECHI_TEST_DATABASE_URL")
 KAFKA = os.getenv("QAECHI_TEST_KAFKA_BOOTSTRAP")
+REDIS = os.getenv("QAECHI_TEST_REDIS_URL")
 STORES = {
     "postgres": "QAECHI_TEST_DATABASE_URL",
     "mysql": "QAECHI_TEST_MYSQL_URL",
@@ -78,6 +80,58 @@ def test_store_jobs_claims_and_results(db, monkeypatch, ledger_csv):
     items, total = db.list_results(document_id=doc, limit=10, offset=0)
     assert total == 1 and items[0].id == result.id
     assert db.get_result("missing") is None and db.get_job("missing") is None
+
+
+def test_store_result_cache(db, monkeypatch, ledger_csv):
+    from qaechi.parser.pipeline import run_job
+
+    monkeypatch.setenv("QAECHI_SOURCE_DIR", str(ledger_csv.parent))
+    monkeypatch.setenv("QAECHI_CACHE", "on")
+    assert cache.backend_name() == db.backend
+    run = uuid.uuid4().hex[:8]
+    ledger_csv.write_text(ledger_csv.read_text(encoding="utf-8") + f"Run {run},1,1" + chr(10),
+                          encoding="utf-8")  # a file no earlier run has cached
+    results = []
+    for doc in (f"first-{run}", f"second-{run}"):
+        job_id = str(uuid.uuid4())
+        db.insert_job(job_id, req(doc))
+        results.append(run_job(job_id, req(doc)))
+    first, second = results
+    assert not any(n.startswith("cache:") for n in first.notes)
+    assert second.notes[-1].startswith(f"cache: reused result {first.id}")
+    assert db.get_result(second.id).document_id == f"second-{run}"
+
+    key = f"expired-{run}"
+    db.cache_put(key, first, 1)
+    assert db.cache_get(key) is not None
+    time.sleep(1.5)
+    assert db.cache_get(key) is None
+    db.cache_put(key, second, 60)  # overwrite an existing key
+    assert db.cache_get(key).id == second.id
+
+
+def test_redis_cache_and_shared_rate_limit(monkeypatch, ledger_csv):
+    if not REDIS:
+        pytest.skip("QAECHI_TEST_REDIS_URL not set")
+    client = redisconn.client(REDIS)
+    model = f"test-model-{uuid.uuid4().hex[:8]}"
+    a = ratelimit.RedisLimiter(client, rpm=2, tpm=0)
+    b = ratelimit.RedisLimiter(redisconn.client(REDIS), rpm=2, tpm=0)
+    assert a.try_acquire(model, 1) == 0 and b.try_acquire(model, 1) == 0
+    assert 29 < a.try_acquire(model, 1) <= 30
+    b.pause(model + "-p", 2)
+    assert 1 < a.try_acquire(model + "-p", 1) <= 2
+
+    monkeypatch.setenv("QAECHI_REDIS_URL", REDIS)
+    monkeypatch.setenv("QAECHI_CACHE", "on")
+    assert cache.backend_name() == "redis"
+    from qaechi.parser import parse
+
+    ledger_csv.write_text(ledger_csv.read_text(encoding="utf-8") + f"Run {model},1,1" + chr(10),
+                          encoding="utf-8")
+    first = parse(str(ledger_csv), "ledger", lines=True)
+    second = parse(str(ledger_csv), "ledger", lines=True)
+    assert second.notes[-1].startswith(f"cache: reused result {first.id}")
 
 
 def _consume_one() -> list[str]:

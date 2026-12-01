@@ -1,6 +1,7 @@
 """Pipeline graph.
 
-    fetch ─┬─ parse ──────────────────────────────────────────────── save
+    fetch ─┬─ save (result cache hit, QAECHI_CACHE)
+           ├─ parse ──────────────────────────────────────────────── save
            ├─ extract (stub) ─ grade ─────────────────────────────── save
            └─ load ─ chunk ─ index ─ retrieve ─ extract ─ grade ─┬─ save
                                                 ▲                 └─ rewrite (once)
@@ -55,7 +56,7 @@ EDGES: dict[str, str] = {
     "save": END,
 }
 BRANCHES: dict[str, tuple[Callable[[PipelineState], str], tuple[str, ...]]] = {
-    "fetch": (nodes.after_fetch, ("parse", "load", "extract")),
+    "fetch": (nodes.after_fetch, ("parse", "load", "extract", "save")),
     "grade": (nodes.after_grade, ("rewrite", "save")),
 }
 ENTRY = "fetch"

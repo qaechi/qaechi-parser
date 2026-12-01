@@ -97,6 +97,14 @@ body, input { -webkit-font-smoothing: antialiased; }
 @media screen and (min-width: 76.25em) {
   .qaechi-menu { display: flex; align-self: stretch; flex-shrink: 0; margin: 0 .6rem 0 .4rem; }
   .md-header__title { flex-grow: 1; margin-right: .4rem; }
+  /* Material positions both title topics absolutely, so the title has no width of its own and
+     the menu squeezes it down to "q". Let the site name and version picker set its width. */
+  .md-header__title { flex-shrink: 0; }
+  .md-header__topic:first-child { position: relative; }
+  /* The room comes from the search field and the repo box. An open search takes the menu's place. */
+  [data-md-toggle="search"]:not(:checked) ~ .md-header .md-search__inner { width: 8rem; }
+  [data-md-toggle="search"]:checked ~ .md-header .qaechi-menu { display: none; }
+  .md-header__source { width: auto; min-width: 0; max-width: 8.5rem; margin-left: .6rem; }
 }
 .qaechi-menu__list { display: flex; align-items: stretch; gap: .1rem; margin: 0; padding: 0; list-style: none; }
 .qaechi-menu__item { position: relative; display: flex; align-items: center; }

@@ -48,6 +48,9 @@ Names as they appear in Prometheus-compatible backends.
 | `qaechi_quotes_not_in_source_total` | `route`, `doc_type` | Quotes the model gave that are not in the document. Should stay at 0 |
 | `qaechi_results_total` | `route`, `doc_type`, `groundedness` | Results graded `yes`, `no` or `unknown` |
 | `qaechi_queue_messages_total` | `outcome` | [Queue mode](queue-mode.md) workers: `processed`, `duplicate` (redelivery skipped), `dlq`, `gave_up` |
+| `qaechi_cache_lookups_total` | `outcome` | [Result cache](caching-and-rate-limits.md#result-cache): `hit`, `miss`, `error` |
+| `qaechi_llm_throttled_total` | `call`, `reason` | Model calls that waited for the [rate limit](caching-and-rate-limits.md#rate-limit-for-model-calls) (`limit`) or after a provider 429 (`429`) |
+| `qaechi_llm_throttle_wait_seconds` (histogram) | `call`, `reason` | How long those calls waited |
 
 The quality metrics are what set this apart: change a model or a prompt and you see at once whether
 the share of verified values drops.

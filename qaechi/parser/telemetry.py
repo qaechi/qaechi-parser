@@ -16,6 +16,9 @@ Metrics (Prometheus names after OTLP ingestion):
   qaechi_quotes_not_in_source_total{route,doc_type}
   qaechi_results_total{route,doc_type,groundedness}
   qaechi_queue_messages_total{outcome}                     worker: processed | duplicate | dlq | gave_up
+  qaechi_cache_lookups_total{outcome}                      result cache: hit | miss | error
+  qaechi_llm_throttled_total{call,reason}                  call = chat | embed; reason = limit | 429
+  qaechi_llm_throttle_wait_seconds{call,reason}            histogram of time spent waiting
 
 Queue mode carries the W3C `traceparent` in Kafka headers, so one trace covers the HTTP
 request, the queue and the worker.
@@ -111,6 +114,12 @@ def _install(tracer: Any, meter: Any) -> None:
                                         description="Results by groundedness"),
         "messages": meter.create_counter("qaechi.queue.messages", unit="{message}",
                                          description="Queue messages handled by workers"),
+        "cache": meter.create_counter("qaechi.cache.lookups", unit="{lookup}",
+                                      description="Result cache lookups by outcome"),
+        "throttled": meter.create_counter("qaechi.llm.throttled", unit="{call}",
+                                          description="Model calls delayed by the rate limit or a 429"),
+        "throttle_wait": meter.create_histogram("qaechi.llm.throttle.wait", unit="s",
+                                                description="Time a model call waited before it ran"),
     })
 
 
@@ -179,6 +188,20 @@ def record_result(result: Extraction) -> None:
 def record_message(outcome: str) -> None:
     if _m:
         _m["messages"].add(1, {"outcome": outcome})
+
+
+def record_cache(outcome: str) -> None:
+    if _m:
+        _m["cache"].add(1, {"outcome": outcome})
+
+
+def record_throttle(call: str, reason: str, seconds: float) -> None:
+    """A model call that had to wait: `limit` for the configured RPM/TPM, `429` for the provider."""
+    if not _m:
+        return
+    attrs = {"call": call, "reason": reason}
+    _m["throttled"].add(1, attrs)
+    _m["throttle_wait"].record(seconds, attrs)
 
 
 def inject() -> dict[str, str]:

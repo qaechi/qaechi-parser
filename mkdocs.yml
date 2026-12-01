@@ -180,10 +180,12 @@ nav:
       - HTTP API: api.md
       - Observability: observability.md
       - Queue mode: queue-mode.md
+      - Caching and rate limits: caching-and-rate-limits.md
   - 한국어:
       - ko/index.md
       - LLM 모델 선택: ko/models.md
       - 내 앱에서 사용하기: ko/use-from-your-app.md
       - 관측성: ko/observability.md
       - 큐 모드: ko/queue-mode.md
+      - 캐시와 호출 한도: ko/caching-and-rate-limits.md
   - Enterprise: https://qaechi.github.io/enterprise/
