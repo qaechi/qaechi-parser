@@ -52,7 +52,7 @@ decides what to accept.
 ```bash
 pip install "qaechi-parser[parse]"
 
-# Parse a local file (built-in ledger parser)
+# Parse a local file (bundled sample ledger)
 qaechi-parser parse examples/ledger.csv --doc-type ledger
 ```
 
