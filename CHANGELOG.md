@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.4.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.4.0...qaechi-parser-v2.4.1) (2026-12-01)
+
+
+### Documentation
+
+* add search structured data, favicons and a descriptive home title ([#28](https://github.com/qaechi/qaechi-parser/issues/28)) ([57b9026](https://github.com/qaechi/qaechi-parser/commit/57b902666d46246297ad3b3f58d2a3cbef1d76b9))
+
 ## [2.4.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.3.4...qaechi-parser-v2.4.0) (2026-12-01)
 
 

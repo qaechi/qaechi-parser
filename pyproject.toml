@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qaechi-parser"
-version = "2.4.0"
+version = "2.4.1"
 description = "Evidence-first document extraction engine: every value comes with its quote and page."
 readme = "README.md"
 license = "Apache-2.0"
