@@ -10,8 +10,13 @@ permissions:
 
 jobs:
   sign-off:
-    # Release and dependency bots do not sign off; their PRs carry no outside code.
-    if: github.event.pull_request.user.type != 'Bot'
+    # Bot PRs carry no outside code and do not sign off. release-please opens its PR with
+    # a maintainer's PAT (see release.yml), so it is matched by its branch in this repo;
+    # a fork cannot pass, because its head repo differs.
+    if: >-
+      github.event.pull_request.user.type != 'Bot' &&
+      !(github.event.pull_request.head.repo.full_name == github.repository &&
+        startsWith(github.event.pull_request.head.ref, 'release-please--'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
