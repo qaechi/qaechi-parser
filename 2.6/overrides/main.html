@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{#- Search result and tab title. A page may set og_title in its front matter (the home page does);
+    it is then the whole title instead of Material's "<title> - qaechi-parser". -#}
+{% block htmltitle %}
+  {%- if page and page.meta and page.meta.og_title %}
+    <title>{{ page.meta.og_title }}</title>
+  {%- else %}
+    {{ super() }}
+  {%- endif %}
+{% endblock %}
+
+{% block extrahead %}
+  <link rel="icon" type="image/svg+xml" href="{{ 'assets/brand/qaechi-avatar.svg' | url }}">
+  <link rel="icon" type="image/png" sizes="48x48" href="{{ 'assets/brand/qaechi-avatar-48.png' | url }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ 'assets/brand/qaechi-avatar-192.png' | url }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ 'assets/brand/apple-touch-icon-180.png' | url }}">
+  {{ super() }}
+  {#- Search Console ownership is verified on the org site (qaechi.github.io),
+      which covers every path under it, including /qaechi-parser/. Set
+      extra.google_site_verification in mkdocs.yml only if a separate property needs
+      the HTML-tag method; when it is empty, no tag is emitted. -#}
+  {%- if config.extra.google_site_verification %}
+  <meta name="google-site-verification" content="{{ config.extra.google_site_verification | e }}">
+  {%- endif %}
+  {%- if page %}
+  {%- set title = page.meta.og_title or ((page.title ~ " - " if page.title and not page.is_homepage) ~ config.site_name) %}
+  {%- set desc = page.meta.description or config.site_description %}
+  {%- set image = config.site_url ~ "assets/brand/qaechi-social-preview-1280x640.png" %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ desc }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:image" content="{{ image }}">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ title }}">
+  <meta name="twitter:description" content="{{ desc }}">
+  <meta name="twitter:image" content="{{ image }}">
+  {%- endif %}
+  <meta name="theme-color" content="#101418">
+
+  {#- Structured data on the English home page: tells search engines that qaechi-parser (also
+      written "qaechi parser") is one Python package with this repository, PyPI page and docs. -#}
+  {%- if page and page.file.src_uri == "index.md" %}
+  <script type="application/ld+json">
+  {{ {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "qaechi-parser",
+    "alternateName": ["qaechi parser", "qaechi.parser"],
+    "description": page.meta.description or config.site_description,
+    "url": page.canonical_url,
+    "codeRepository": config.repo_url,
+    "programmingLanguage": "Python",
+    "runtimePlatform": "Python 3.11+",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "keywords": "document parsing, PDF extraction, structured data, RAG, provenance, Python",
+    "sameAs": ["https://pypi.org/project/qaechi-parser/", config.repo_url],
+    "author": {"@type": "Organization", "name": "qaechi Foundation", "url": "https://qaechi.github.io/"}
+  } | tojson }}
+  </script>
+  {%- endif %}
+{% endblock %}
+
+{% block announce %}
+  <strong>qaechi-parser is on PyPI</strong>: <code>pip install qaechi-parser</code>.
+  <a href="{{ 'versions/' | url }}">See what's new &rarr;</a>
+{% endblock %}
