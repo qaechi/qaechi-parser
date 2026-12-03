@@ -35,6 +35,8 @@ log = logging.getLogger(__name__)
 class LayoutError(ValueError):
     """The document does not look like what the parser expects. Stop rather than misread."""
 
+    error_code = "unsupported_format"
+
 
 @dataclass(frozen=True)
 class ParseInput:

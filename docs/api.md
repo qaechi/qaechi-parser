@@ -33,8 +33,11 @@ Returns `202` with a `Job`.
 
 ```json
 { "jobId": "…", "status": "succeeded", "documentId": "doc-1", "docType": "contract",
-  "createdAt": "…", "finishedAt": "…", "error": null, "resultId": "…" }
+  "createdAt": "…", "finishedAt": "…", "error": null, "errorCode": null, "resultId": "…" }
 ```
+
+`errorCode` classifies a failed job for programs (`source_not_found`, `timeout`, ...). The codes are
+listed in [Queue mode](queue-mode.md#result-events); treat one you do not know as `internal`.
 
 ## Extraction
 

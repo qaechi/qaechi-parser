@@ -30,7 +30,9 @@ log = logging.getLogger(__name__)
 
 
 class SourceError(RuntimeError):
-    pass
+    def __init__(self, message: str, code: str = "upstream_error") -> None:
+        super().__init__(message)
+        self.error_code = code  # see errors.py
 
 
 @dataclass(frozen=True)
@@ -53,7 +55,7 @@ def backend() -> str | None:
 def _clean(source: str) -> str:
     parts = PurePosixPath(source.replace("\\", "/").lstrip("/")).parts
     if not parts or any(p in ("..", "") for p in parts):
-        raise SourceError(f"invalid source path: {source}")
+        raise SourceError(f"invalid source path: {source}", "invalid_request")
     return "/".join(parts)
 
 
@@ -62,9 +64,9 @@ def _local(source: str) -> Fetched:
     path = (root / _clean(source)).resolve()
     # Resolve first, then check, so symlinks cannot escape the root.
     if not path.is_relative_to(root):
-        raise SourceError(f"source is outside QAECHI_SOURCE_DIR: {source}")
+        raise SourceError(f"source is outside QAECHI_SOURCE_DIR: {source}", "invalid_request")
     if not path.is_file():
-        raise SourceError(f"source not found: {source}")
+        raise SourceError(f"source not found: {source}", "source_not_found")
     return Fetched(str(path), temporary=False)
 
 
@@ -72,7 +74,8 @@ def _http(source: str) -> Fetched:
     try:
         import httpx
     except ModuleNotFoundError as exc:
-        raise SourceError("httpx is required for QAECHI_SOURCE_URL: pip install 'qaechi-parser[parse]'") \
+        raise SourceError("httpx is required for QAECHI_SOURCE_URL: pip install 'qaechi-parser[parse]'",
+                          "internal") \
             from exc
 
     base = (config.source_url() or "").rstrip("/")
@@ -90,12 +93,12 @@ def _http(source: str) -> Fetched:
         with os.fdopen(fd, "wb") as out, httpx.Client(timeout=120.0) as client:
             with client.stream("GET", url, headers=headers) as resp:
                 if resp.status_code == 404:
-                    raise SourceError(f"source not found: {source}")
+                    raise SourceError(f"source not found: {source}", "source_not_found")
                 resp.raise_for_status()
                 for block in resp.iter_bytes():
                     size += len(block)
                     if size > limit:
-                        raise SourceError(f"source is larger than {limit // 1024 // 1024} MB")
+                        raise SourceError(f"source is larger than {limit // 1024 // 1024} MB", "source_too_large")
                     out.write(block)
     except BaseException:
         os.unlink(tmp)
@@ -107,7 +110,8 @@ def _http(source: str) -> Fetched:
 def _s3_location() -> tuple[str, str]:
     uri = config.source_s3() or ""
     if not uri.startswith("s3://") or not uri[5:].split("/", 1)[0]:
-        raise SourceError(f"QAECHI_SOURCE_S3 must look like s3://bucket/prefix, got {uri!r}")
+        raise SourceError(f"QAECHI_SOURCE_S3 must look like s3://bucket/prefix, got {uri!r}",
+                          "internal")
     bucket, _, prefix = uri[5:].partition("/")
     return bucket, prefix.strip("/")
 
@@ -122,7 +126,8 @@ def _s3_client():
         import boto3
         from botocore.config import Config
     except ModuleNotFoundError as exc:
-        raise SourceError("boto3 is required for QAECHI_SOURCE_S3: pip install 'qaechi-parser[s3]'")             from exc
+        raise SourceError("boto3 is required for QAECHI_SOURCE_S3: pip install 'qaechi-parser[s3]'",
+                          "internal") from exc
     endpoint = config.s3_endpoint_url()
     with _s3_lock:
         client = _s3_clients.get(endpoint)
@@ -153,11 +158,11 @@ def _s3(source: str) -> Fetched:
     except ClientError as exc:
         code = exc.response.get("Error", {}).get("Code", "")
         if code in ("NoSuchKey", "404", "NotFound"):
-            raise SourceError(f"source not found: {source}") from exc
+            raise SourceError(f"source not found: {source}", "source_not_found") from exc
         raise SourceError(f"could not read source {source}: {code or exc}") from exc
     if (obj.get("ContentLength") or 0) > limit:
         obj["Body"].close()
-        raise SourceError(f"source is larger than {limit // 1024 // 1024} MB")
+        raise SourceError(f"source is larger than {limit // 1024 // 1024} MB", "source_too_large")
 
     suffix = os.path.splitext(source)[1] or ".bin"
     fd, tmp = tempfile.mkstemp(suffix=suffix, prefix="qaechi-")
@@ -167,7 +172,7 @@ def _s3(source: str) -> Fetched:
             for block in obj["Body"].iter_chunks(chunk_size=1024 * 1024):
                 size += len(block)
                 if size > limit:
-                    raise SourceError(f"source is larger than {limit // 1024 // 1024} MB")
+                    raise SourceError(f"source is larger than {limit // 1024 // 1024} MB", "source_too_large")
                 out.write(block)
     except BaseException:
         obj["Body"].close()

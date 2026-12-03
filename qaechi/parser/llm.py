@@ -19,7 +19,7 @@ from . import config, ratelimit
 
 
 class InputTooLarge(RuntimeError):
-    pass
+    error_code = "source_too_large"
 
 
 def check_input_chars(text: str, what: str) -> None:

@@ -125,6 +125,8 @@ class Job(Base):
     created_at: datetime
     finished_at: datetime | None = None
     error: str | None = None
+    # Machine-readable failure class (errors.py). Since 2.6.
+    error_code: str | None = None
     result_id: str | None = None
     # Deliveries so far when a worker runs the job (queue mode). 0 for in-process jobs.
     attempts: int = 0

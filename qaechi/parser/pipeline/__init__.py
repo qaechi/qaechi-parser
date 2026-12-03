@@ -17,6 +17,7 @@ import uuid
 from typing import Any
 
 from .. import telemetry
+from ..errors import error_code
 from ..schemas import Extraction, FieldSpec, JobRequest
 from ..store import get_store
 from . import graph
@@ -54,7 +55,8 @@ def run_job(job_id: str, req: JobRequest) -> Extraction | None:
         return result
     except Exception as exc:  # noqa: BLE001 - every failure becomes a job status
         log.exception("job %s failed", job_id)
-        store.update_job(job_id, "failed", error=f"{type(exc).__name__}: {exc}"[:500])
+        store.update_job(job_id, "failed", error=f"{type(exc).__name__}: {exc}"[:500],
+                         error_code=error_code(exc))
         return None
     finally:
         _record(req, result, started)

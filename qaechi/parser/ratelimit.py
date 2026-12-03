@@ -43,6 +43,8 @@ REDIS_PREFIX = "qaechi:llm:"
 class RateLimitExceeded(RuntimeError):
     """The call waited longer than QAECHI_LLM_MAX_WAIT_SECONDS, or kept getting 429."""
 
+    error_code = "rate_limited"
+
 
 def estimate_tokens(chars: int) -> int:
     # About 3 characters per token is conservative for English and generous for CJK text.

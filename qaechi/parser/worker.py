@@ -32,7 +32,7 @@ from collections.abc import Callable
 from typing import Any
 
 from . import config, registry, telemetry
-from .jobqueue import Headers, carrier_from, decode_job, encode_result, headers_from, publish
+from .jobqueue import Headers, carrier_from, decode_message, encode_result, headers_from, publish
 from .store import Store, get_store
 
 log = logging.getLogger(__name__)
@@ -44,13 +44,14 @@ def handle(value: bytes | None, headers: Headers | None, *, store: Store,
            send: Publish) -> str:
     """Process one job message. Returns the outcome; raises only for infrastructure errors."""
     try:
-        job_id, req = decode_job(value)
+        msg = decode_message(value)
     except ValueError as exc:
         log.warning("unreadable job message, sent to DLQ: %s", exc)
         send(config.kafka_topic_dlq(), "", value or b"",
              [*(headers or []), ("qaechi-error", str(exc).encode())])
         return "dlq"
 
+    job_id, req = msg.job_id, msg.request
     carrier = carrier_from(headers)
     if store.get_job(job_id) is None:
         # Published by another system (an outbox, a batch job), not through the HTTP API.
@@ -83,7 +84,7 @@ def handle(value: bytes | None, headers: Headers | None, *, store: Store,
     job = store.get_job(job_id)
     if job is not None:
         send(config.kafka_topic_results(), req.document_id,
-             encode_result(job, route, groundedness), out_headers)
+             encode_result(job, route, groundedness, msg.run_id), out_headers)
     return "processed" if decision == "run" else "gave_up"
 
 

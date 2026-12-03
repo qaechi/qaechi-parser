@@ -16,6 +16,7 @@ from typing import Any
 from pydantic import BaseModel, Field, create_model
 
 from .. import llm
+from ..errors import InvalidRequest
 from ..registry import ParseInput, ParseOutput, ParserSpec
 from ..schemas import FieldKind, FieldSpec, FieldValue, LineItem, Provenance
 from .chunk import Chunk
@@ -80,7 +81,7 @@ def cite(document_id: str, item: Cited | None, value: Any,
 def run_llm(document_id: str, fields: list[FieldSpec], lines: bool,
             chunks: list[Chunk]) -> ParseOutput:
     if not fields and not lines:
-        raise ValueError("nothing to extract: pass `fields` or set `lines` to true")
+        raise InvalidRequest("nothing to extract: pass `fields` or set `lines` to true")
     context = "\n\n".join(c.content for c in chunks)
     llm.check_input_chars(context, "extract")
     model = output_model(fields, lines)

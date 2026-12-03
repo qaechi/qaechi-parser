@@ -61,6 +61,7 @@ class MongoStore:
         return Job(job_id=doc["_id"], status=doc["status"], document_id=doc["document_id"],
                    doc_type=doc["doc_type"], created_at=_utc(doc["created_at"]),
                    finished_at=_utc(doc.get("finished_at")), error=doc.get("error"),
+                   error_code=doc.get("error_code"),
                    result_id=doc.get("result_id"), attempts=doc.get("attempts", 0))
 
     def insert_job(self, job_id: str, req: JobRequest) -> Job:
@@ -80,9 +81,9 @@ class MongoStore:
         return self._job(self._jobs.find_one({"_id": job_id}))
 
     def update_job(self, job_id: str, status: JobStatus, *, error: str | None = None,
-                   result_id: str | None = None) -> None:
+                   error_code: str | None = None, result_id: str | None = None) -> None:
         done = status in ("succeeded", "failed")
-        update: dict[str, Any] = {"status": status, "error": error,
+        update: dict[str, Any] = {"status": status, "error": error, "error_code": error_code,
                                   "finished_at": _now() if done else None}
         if result_id is not None:
             update["result_id"] = result_id
@@ -103,7 +104,8 @@ class MongoStore:
         if current is None:
             return "done"
         self._jobs.update_one({"_id": job_id}, {"$set": {
-            "error": f"gave up after {current.get('attempts', 0)} attempts"}})
+            "error": f"gave up after {current.get('attempts', 0)} attempts",
+            "error_code": "max_attempts"}})
         return "gave_up"
 
     def save_result(self, result: Extraction) -> str:

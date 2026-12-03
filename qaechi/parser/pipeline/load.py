@@ -38,6 +38,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+from ..errors import UnsupportedFormat
+
 # PDF libraries are not thread-safe and jobs run in a thread pool.
 PDF_LOCK = threading.RLock()
 
@@ -101,7 +103,7 @@ def open_pdf(path: str, password: str | None = None):
     # Fail loudly. An empty page list would turn into an empty result that looks valid.
     if doc.needs_pass and (not password or not doc.authenticate(password)):
         doc.close()
-        raise ValueError("encrypted PDF: set QAECHI_PDF_PASSWORD")
+        raise UnsupportedFormat("encrypted PDF: set QAECHI_PDF_PASSWORD")
     return doc
 
 
@@ -165,7 +167,7 @@ def _load_pdf_pdfplumber(path: str, password: str | None) -> list[Page]:
         pdf = pdfplumber.open(path, password=password or "")
     except Exception as exc:
         if _wrong_password(exc):
-            raise ValueError("encrypted PDF: set QAECHI_PDF_PASSWORD") from None
+            raise UnsupportedFormat("encrypted PDF: set QAECHI_PDF_PASSWORD") from None
         raise
     with pdf:
         return [Page(page_no=i, text=_pdfplumber_page_text(page), kind="pdf")
@@ -357,4 +359,4 @@ def load(path: str, password: str | None = None, pdf_engine: str = "auto") -> li
         return sheet_pages([load_csv_rows(path)])
     if lower.endswith((".txt", ".md")):
         return [Page(page_no=1, text=Path(path).read_text(encoding="utf-8-sig"))]
-    raise ValueError(f"unsupported format: {Path(path).suffix or path}")
+    raise UnsupportedFormat(f"unsupported format: {Path(path).suffix or path}")

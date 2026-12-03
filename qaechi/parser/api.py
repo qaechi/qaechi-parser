@@ -61,7 +61,7 @@ def create_job(req: JobRequest, background: BackgroundTasks) -> Job:
             jobqueue.submit(job_id, req, telemetry.inject())
         except jobqueue.QueueError as exc:
             log.error("job %s not queued: %s", job_id, exc)
-            db.update_job(job_id, "failed", error=f"not queued: {exc}"[:500])
+            db.update_job(job_id, "failed", error=f"not queued: {exc}"[:500], error_code="internal")
             raise HTTPException(status_code=503, detail="queue unavailable, try again") from exc
     return job
 

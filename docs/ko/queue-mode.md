@@ -97,6 +97,9 @@ PostgreSQL, Grafana 대시보드까지 연결된 상태로 제공합니다.
 
 키는 `documentId`입니다. 헤더에 `traceparent`(W3C)를 넣으면 worker의 span이 내 trace에 이어집니다.
 
+배치 실행기는 `jobId` 옆에 `"runId"`(최대 200자)를 넣을 수 있습니다. worker는 이 값을 쓰지 않고 결과
+이벤트에 그대로 돌려주므로, 실행기가 결과를 자기 실행과 맞춰 볼 수 있습니다. worker가 모르는 필드는 무시합니다.
+
 ## 결과 이벤트
 
 끝난 작업마다 `qaechi.parse.results`에 `documentId`를 키로 발행합니다.
@@ -105,9 +108,28 @@ PostgreSQL, Grafana 대시보드까지 연결된 상태로 제공합니다.
 {
   "specVersion": "1", "jobId": "4f6c2a0e-...", "documentId": "inv-2026-0042",
   "docType": "invoice", "status": "succeeded", "resultId": "9b1e...", "route": "parser",
-  "groundedness": "yes", "error": null, "attempts": 1, "finishedAt": "2026-11-30T09:12:44+00:00"
+  "groundedness": "yes", "error": null, "errorCode": null, "runId": null, "attempts": 1,
+  "finishedAt": "2026-11-30T09:12:44+00:00"
 }
 ```
+
+`runId`는 작업 메시지에 있던 값이고, 없으면 `null`입니다.
+`errorCode`는 `status`가 `failed`일 때 채워지며, 다음 행동을 정하는 프로그램이 읽는 값입니다. `error` 문장은
+사람이 읽는 용도라 버전마다 바뀔 수 있습니다.
+
+| `errorCode` | 뜻 | 재시도하면? |
+|---|---|---|
+| `source_not_found` | 소스가 없음 | 소용없음 |
+| `source_too_large` | `QAECHI_SOURCE_MAX_MB`나 모델 입력 한도를 넘음 | 소용없음 |
+| `unsupported_format` | 읽을 수 있는 리더나 파서가 없거나 암호화된 파일 | 소용없음 |
+| `invalid_request` | 요청 자체를 실행할 수 없음(잘못된 경로, 추출할 항목 없음) | 소용없음 |
+| `timeout` | `QAECHI_JOB_TIMEOUT_SECONDS`를 넘김 | 될 수 있음 |
+| `rate_limited` | 모델 제공자가 호출을 계속 거절함 | 나중에 |
+| `upstream_error` | 소스 저장소나 모델 제공자 오류 | 될 수 있음 |
+| `max_attempts` | `QAECHI_WORKER_MAX_ATTEMPTS`번 배달되고도 끝나지 않음 | 소용없음 |
+| `internal` | 그 밖의 오류 | 될 수 있음 |
+
+마이너 버전에서 코드가 늘어날 수 있으므로, 모르는 코드는 `internal`로 다루세요.
 
 polling 대신 이 이벤트를 구독해 문서가 끝나는 즉시 내 시스템을 갱신하세요. 값은
 `GET /results/{resultId}`로 가져옵니다.
