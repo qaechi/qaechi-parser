@@ -68,6 +68,7 @@ def test_store_jobs_claims_and_results(db, monkeypatch, ledger_csv):
     assert db.claim(job_id, 2) == "gave_up"
     job = db.get_job(job_id)
     assert job.status == "failed" and job.error == "gave up after 2 attempts"
+    assert job.error_code == "max_attempts"
     assert job.finished_at is not None and job.finished_at.tzinfo is not None
     assert db.claim(job_id, 2) == "done"
 
@@ -84,6 +85,14 @@ def test_store_jobs_claims_and_results(db, monkeypatch, ledger_csv):
     items, total = db.list_results(document_id=doc, limit=10, offset=0)
     assert total == 1 and items[0].id == result.id
     assert db.get_result("missing") is None and db.get_job("missing") is None
+
+    # errorCode is stored, and cleared when the job runs again (2.6 column on existing tables too).
+    third = str(uuid.uuid4())
+    db.insert_job(third, req(f"doc-{third}"))
+    db.update_job(third, "failed", error="source not found: x", error_code="source_not_found")
+    assert db.get_job(third).error_code == "source_not_found"
+    db.update_job(third, "running")
+    assert db.get_job(third).error_code is None
 
 
 def test_store_result_cache(db, monkeypatch, ledger_csv):

@@ -57,7 +57,8 @@ SCHEMA = (
     ) CHARACTER SET utf8mb4""",
 )
 
-JOB_COLUMNS = "job_id, status, document_id, doc_type, created_at, finished_at, error, result_id, attempts"
+JOB_COLUMNS = ("job_id, status, document_id, doc_type, created_at, finished_at, error, error_code, "
+               "result_id, attempts")
 
 
 def _utc(value: datetime | None) -> datetime | None:
@@ -140,6 +141,12 @@ class MySQLStore:
             try:
                 for statement in SCHEMA:
                     cur.execute(statement)
+                # 2.6: machine-readable failure code. MySQL has no ADD COLUMN IF NOT EXISTS.
+                cur.execute("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = "
+                            "DATABASE() AND TABLE_NAME = 'qaechi_jobs' AND COLUMN_NAME = 'error_code'")
+                row = cur.fetchone()
+                if not row or not list(row.values() if isinstance(row, dict) else row)[0]:
+                    cur.execute("ALTER TABLE qaechi_jobs ADD COLUMN error_code VARCHAR(64) NULL AFTER error")
             finally:
                 cur.execute("SELECT RELEASE_LOCK('qaechi_schema')")
 
@@ -173,12 +180,13 @@ class MySQLStore:
         return self._job(job_id)
 
     def update_job(self, job_id: str, status: JobStatus, *, error: str | None = None,
-                   result_id: str | None = None) -> None:
+                   error_code: str | None = None, result_id: str | None = None) -> None:
         done = status in ("succeeded", "failed")
         self._run(
-            "UPDATE qaechi_jobs SET status = %s, error = %s, result_id = COALESCE(%s, result_id), "
+            "UPDATE qaechi_jobs SET status = %s, error = %s, error_code = %s, "
+            "result_id = COALESCE(%s, result_id), "
             "finished_at = IF(%s, UTC_TIMESTAMP(6), NULL) WHERE job_id = %s",
-            (status, error, result_id, done, job_id))
+            (status, error, error_code, result_id, done, job_id))
 
     def claim(self, job_id: str, max_attempts: int) -> Claim:
         affected, _ = self._run(
@@ -189,7 +197,7 @@ class MySQLStore:
             return "run"
         affected, _ = self._run(
             "UPDATE qaechi_jobs SET status = 'failed', finished_at = UTC_TIMESTAMP(6), "
-            "error = CONCAT('gave up after ', attempts, ' attempts') "
+            "error = CONCAT('gave up after ', attempts, ' attempts'), error_code = 'max_attempts' "
             "WHERE job_id = %s AND status IN ('queued', 'running')", (job_id,))
         return "gave_up" if affected else "done"
 

@@ -99,6 +99,10 @@ service. The worker creates the job record if the API has not.
 
 Key: the `documentId`. Optional header: `traceparent` (W3C), so the worker's spans join your trace.
 
+A batch runner can add `"runId"` next to `jobId` (up to 200 characters). The worker does not use it;
+it returns it in the result event so the runner can match results to its run. Fields the worker
+does not know are ignored.
+
 ## Result events
 
 Every finished job is published to `qaechi.parse.results`, keyed by `documentId`:
@@ -107,9 +111,28 @@ Every finished job is published to `qaechi.parse.results`, keyed by `documentId`
 {
   "specVersion": "1", "jobId": "4f6c2a0e-...", "documentId": "inv-2026-0042",
   "docType": "invoice", "status": "succeeded", "resultId": "9b1e...", "route": "parser",
-  "groundedness": "yes", "error": null, "attempts": 1, "finishedAt": "2026-11-30T09:12:44+00:00"
+  "groundedness": "yes", "error": null, "errorCode": null, "runId": null, "attempts": 1,
+  "finishedAt": "2026-11-30T09:12:44+00:00"
 }
 ```
+
+`runId` is the one from the job message, or `null`.
+`errorCode` is set when `status` is `failed`, for programs that decide what to do next. The
+`error` text is for people and can change between releases.
+
+| `errorCode` | Meaning | Retry helps? |
+|---|---|---|
+| `source_not_found` | The source does not exist | No |
+| `source_too_large` | Over `QAECHI_SOURCE_MAX_MB` or the model input limits | No |
+| `unsupported_format` | No reader or parser for the file, or it is encrypted | No |
+| `invalid_request` | The request cannot run as given (bad path, nothing to extract) | No |
+| `timeout` | The job ran past `QAECHI_JOB_TIMEOUT_SECONDS` | Maybe |
+| `rate_limited` | The model provider kept refusing calls | Later |
+| `upstream_error` | A source store or model provider failed | Maybe |
+| `max_attempts` | Delivered `QAECHI_WORKER_MAX_ATTEMPTS` times without finishing | No |
+| `internal` | Anything else | Maybe |
+
+New codes may be added in a minor release: treat a code you do not know as `internal`.
 
 Consume it to update your system as soon as a document is done instead of polling. Fetch the
 values with `GET /results/{resultId}`.

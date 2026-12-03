@@ -55,9 +55,12 @@ CREATE TABLE IF NOT EXISTS qaechi_cache (
     body        jsonb NOT NULL
 );
 CREATE INDEX IF NOT EXISTS qaechi_cache_expires_idx ON qaechi_cache (expires_at);
+-- 2.6: machine-readable failure code
+ALTER TABLE qaechi_jobs ADD COLUMN IF NOT EXISTS error_code text;
 """
 
-JOB_COLUMNS = "job_id, status, document_id, doc_type, created_at, finished_at, error, result_id, attempts"
+JOB_COLUMNS = ("job_id, status, document_id, doc_type, created_at, finished_at, error, error_code, "
+               "result_id, attempts")
 
 
 class PostgresStore:
@@ -110,14 +113,14 @@ class PostgresStore:
         return self._job(f"SELECT {JOB_COLUMNS} FROM qaechi_jobs WHERE job_id = %s", (job_id,))
 
     def update_job(self, job_id: str, status: JobStatus, *, error: str | None = None,
-                   result_id: str | None = None) -> None:
+                   error_code: str | None = None, result_id: str | None = None) -> None:
         done = status in ("succeeded", "failed")
         with self._pool.connection() as conn:
             conn.execute(
-                "UPDATE qaechi_jobs SET status = %s, error = %s, "
+                "UPDATE qaechi_jobs SET status = %s, error = %s, error_code = %s, "
                 "result_id = COALESCE(%s, result_id), "
                 "finished_at = CASE WHEN %s THEN now() ELSE NULL END WHERE job_id = %s",
-                (status, error, result_id, done, job_id))
+                (status, error, error_code, result_id, done, job_id))
 
     def claim(self, job_id: str, max_attempts: int) -> Claim:
         with self._pool.connection() as conn:
@@ -129,7 +132,7 @@ class PostgresStore:
                 return "run"
             row = conn.execute(
                 "UPDATE qaechi_jobs SET status = 'failed', finished_at = now(), "
-                "error = 'gave up after ' || attempts || ' attempts' "
+                "error = 'gave up after ' || attempts || ' attempts', error_code = 'max_attempts' "
                 "WHERE job_id = %s AND status IN ('queued', 'running') RETURNING attempts",
                 (job_id,)).fetchone()
         return "gave_up" if row is not None else "done"

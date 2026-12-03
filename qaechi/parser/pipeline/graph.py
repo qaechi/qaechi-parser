@@ -34,7 +34,7 @@ NodeFn = Callable[[PipelineState], dict[str, Any]]
 
 
 class JobTimeout(RuntimeError):
-    pass
+    error_code = "timeout"
 
 
 NODES: dict[str, NodeFn] = {

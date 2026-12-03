@@ -17,6 +17,8 @@ A job message:
 
   {"specVersion": "1", "jobId": "<uuid>", "request": {<JobRequest, camelCase>}}
 
+plus an optional "runId" when the job belongs to a batch run; the result event carries it back.
+
 Delivery is at least once. Workers commit after a job finishes and skip jobs that are
 already done, so a redelivery does not parse the document twice.
 """
@@ -26,6 +28,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -44,14 +47,30 @@ class QueueError(RuntimeError):
     pass
 
 
-def encode_job(job_id: str, req: JobRequest) -> bytes:
-    return json.dumps({"specVersion": SPEC_VERSION, "jobId": job_id,
-                       "request": req.model_dump(mode="json", by_alias=True)},
-                      ensure_ascii=False).encode()
+def encode_job(job_id: str, req: JobRequest, run_id: str | None = None) -> bytes:
+    body: dict[str, Any] = {"specVersion": SPEC_VERSION, "jobId": job_id}
+    if run_id is not None:
+        body["runId"] = run_id
+    body["request"] = req.model_dump(mode="json", by_alias=True)
+    return json.dumps(body, ensure_ascii=False).encode()
+
+
+@dataclass(frozen=True)
+class JobMessage:
+    job_id: str
+    request: JobRequest
+    # The batch run this job belongs to (contracts 1.1), returned in the result event.
+    run_id: str | None = None
 
 
 def decode_job(value: bytes | None) -> tuple[str, JobRequest]:
     """Raises ValueError with a short reason for anything a worker cannot run."""
+    msg = decode_message(value)
+    return msg.job_id, msg.request
+
+
+def decode_message(value: bytes | None) -> JobMessage:
+    """Like decode_job, with the envelope fields. Unknown top-level fields are ignored."""
     if not value:
         raise ValueError("empty message")
     try:
@@ -65,15 +84,18 @@ def decode_job(value: bytes | None) -> tuple[str, JobRequest]:
     job_id = body.get("jobId")
     if not isinstance(job_id, str) or not 0 < len(job_id) <= 200:
         raise ValueError("jobId missing or invalid")
+    run_id = body.get("runId")
+    if run_id is not None and (not isinstance(run_id, str) or not 0 < len(run_id) <= 200):
+        raise ValueError("runId invalid")
     try:
         req = JobRequest.model_validate(body.get("request"))
     except ValidationError as exc:
         raise ValueError(f"invalid request: {exc.error_count()} error(s)") from exc
-    return job_id, req
+    return JobMessage(job_id, req, run_id)
 
 
-def encode_result(job: Job, route: str | None = None,
-                  groundedness: str | None = None) -> bytes:
+def encode_result(job: Job, route: str | None = None, groundedness: str | None = None,
+                  run_id: str | None = None) -> bytes:
     def iso(value: datetime | None) -> str | None:
         return value.isoformat() if value else None
 
@@ -87,6 +109,8 @@ def encode_result(job: Job, route: str | None = None,
         "route": route,
         "groundedness": groundedness,
         "error": job.error,
+        "errorCode": job.error_code,
+        "runId": run_id,
         "attempts": job.attempts,
         "finishedAt": iso(job.finished_at),
     }, ensure_ascii=False).encode()

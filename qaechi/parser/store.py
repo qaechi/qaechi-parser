@@ -31,7 +31,7 @@ class Store(Protocol):
     def get_job(self, job_id: str) -> Job | None: ...
 
     def update_job(self, job_id: str, status: JobStatus, *, error: str | None = None,
-                   result_id: str | None = None) -> None: ...
+                   error_code: str | None = None, result_id: str | None = None) -> None: ...
 
     def save_result(self, result: Extraction) -> str: ...
 
@@ -65,7 +65,7 @@ class MemoryStore:
             return self._jobs.get(job_id)
 
     def update_job(self, job_id: str, status: JobStatus, *, error: str | None = None,
-                   result_id: str | None = None) -> None:
+                   error_code: str | None = None, result_id: str | None = None) -> None:
         with self._lock:
             job = self._jobs.get(job_id)
             if job is None:
@@ -74,6 +74,7 @@ class MemoryStore:
             self._jobs[job_id] = job.model_copy(update={
                 "status": status,
                 "error": error,
+                "error_code": error_code,
                 "result_id": result_id or job.result_id,
                 "finished_at": now() if done else None,
             })
@@ -86,7 +87,8 @@ class MemoryStore:
             if job.attempts >= max_attempts:
                 self._jobs[job_id] = job.model_copy(update={
                     "status": "failed", "finished_at": now(),
-                    "error": f"gave up after {job.attempts} attempts"})
+                    "error": f"gave up after {job.attempts} attempts",
+                    "error_code": "max_attempts"})
                 return "gave_up"
             self._jobs[job_id] = job.model_copy(update={"status": "running",
                                                         "attempts": job.attempts + 1})
