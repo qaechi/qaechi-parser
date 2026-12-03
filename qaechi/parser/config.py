@@ -74,6 +74,16 @@ def source_token() -> str | None:
     return _get("QAECHI_SOURCE_TOKEN")
 
 
+def source_s3() -> str | None:
+    """s3://bucket or s3://bucket/prefix. Credentials come from the standard AWS chain."""
+    return _get("QAECHI_SOURCE_S3")
+
+
+def s3_endpoint_url() -> str | None:
+    """For S3-compatible stores (MinIO, Supabase Storage, Cloudflare R2). Unset for AWS S3."""
+    return _get("QAECHI_S3_ENDPOINT_URL")
+
+
 def source_max_bytes() -> int:
     return _int("QAECHI_SOURCE_MAX_MB", 100) * 1024 * 1024
 

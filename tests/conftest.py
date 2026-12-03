@@ -4,9 +4,10 @@
 
 import pytest
 
-from qaechi.parser import cache, ratelimit, store
+from qaechi.parser import cache, ratelimit, sources, store
 
 ENV = ("QAECHI_INTERNAL_TOKEN", "QAECHI_SOURCE_DIR", "QAECHI_SOURCE_URL", "QAECHI_SOURCE_TOKEN",
+       "QAECHI_SOURCE_S3", "QAECHI_S3_ENDPOINT_URL", "QAECHI_SOURCE_MAX_MB",
        "OPENAI_API_KEY", "QAECHI_RETRIEVE", "QAECHI_REWRITE", "QAECHI_PLUGINS", "QAECHI_API_DOCS",
        "QAECHI_QUEUE", "QAECHI_DATABASE_URL", "QAECHI_KAFKA_BOOTSTRAP_SERVERS",
        "QAECHI_WORKER_MAX_ATTEMPTS", "QAECHI_REDIS_URL", "QAECHI_CACHE", "QAECHI_CACHE_TTL_SECONDS",
@@ -22,6 +23,7 @@ def clean_env(monkeypatch):
     store.set_store(store.MemoryStore())
     cache.reset_for_tests()
     ratelimit.set_limiter(None)
+    sources.reset_for_tests()
     yield
     cache.reset_for_tests()
     ratelimit.set_limiter(None)
