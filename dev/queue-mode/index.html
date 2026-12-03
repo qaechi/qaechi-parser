@@ -1647,14 +1647,78 @@ service. The worker creates the job record if the API has not.</p>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Key: the <code>documentId</code>. Optional header: <code>traceparent</code> (W3C), so the worker's spans join your trace.</p>
+<p>A batch runner can add <code>"runId"</code> next to <code>jobId</code> (up to 200 characters). The worker does not use it;
+it returns it in the result event so the runner can match results to its run. Fields the worker
+does not know are ignored.</p>
 <h2 id="result-events">Result events<a class="headerlink" href="#result-events" title="Permanent link">&para;</a></h2>
 <p>Every finished job is published to <code>qaechi.parse.results</code>, keyed by <code>documentId</code>:</p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"specVersion"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"jobId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"4f6c2a0e-..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"inv-2026-0042"</span><span class="p">,</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"docType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"invoice"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"succeeded"</span><span class="p">,</span><span class="w"> </span><span class="nt">"resultId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9b1e..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"route"</span><span class="p">:</span><span class="w"> </span><span class="s2">"parser"</span><span class="p">,</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">"groundedness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yes"</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"attempts"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"finishedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-30T09:12:44+00:00"</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">"groundedness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yes"</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"errorCode"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"runId"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"attempts"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">"finishedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-30T09:12:44+00:00"</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">}</span>
 </span></code></pre></div>
+<p><code>runId</code> is the one from the job message, or <code>null</code>.
+<code>errorCode</code> is set when <code>status</code> is <code>failed</code>, for programs that decide what to do next. The
+<code>error</code> text is for people and can change between releases.</p>
+<table>
+<thead>
+<tr>
+<th><code>errorCode</code></th>
+<th>Meaning</th>
+<th>Retry helps?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source_not_found</code></td>
+<td>The source does not exist</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>source_too_large</code></td>
+<td>Over <code>QAECHI_SOURCE_MAX_MB</code> or the model input limits</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>unsupported_format</code></td>
+<td>No reader or parser for the file, or it is encrypted</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>invalid_request</code></td>
+<td>The request cannot run as given (bad path, nothing to extract)</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>The job ran past <code>QAECHI_JOB_TIMEOUT_SECONDS</code></td>
+<td>Maybe</td>
+</tr>
+<tr>
+<td><code>rate_limited</code></td>
+<td>The model provider kept refusing calls</td>
+<td>Later</td>
+</tr>
+<tr>
+<td><code>upstream_error</code></td>
+<td>A source store or model provider failed</td>
+<td>Maybe</td>
+</tr>
+<tr>
+<td><code>max_attempts</code></td>
+<td>Delivered <code>QAECHI_WORKER_MAX_ATTEMPTS</code> times without finishing</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>Anything else</td>
+<td>Maybe</td>
+</tr>
+</tbody>
+</table>
+<p>New codes may be added in a minor release: treat a code you do not know as <code>internal</code>.</p>
 <p>Consume it to update your system as soon as a document is done instead of polling. Fetch the
 values with <code>GET /results/{resultId}</code>.</p>
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
