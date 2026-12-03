@@ -261,6 +261,8 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_INTERNAL_TOKEN` | *(required for API)* | shared token for `X-Internal-Token` |
 | `QAECHI_SOURCE_DIR` | | read sources from this directory |
 | `QAECHI_SOURCE_URL` / `QAECHI_SOURCE_TOKEN` | | read sources from `{url}/{source}` with a bearer token |
+| `QAECHI_SOURCE_S3` | | read sources from `s3://bucket/prefix` (`[s3]` extra; AWS credentials from the standard chain). Wins over the two above |
+| `QAECHI_S3_ENDPOINT_URL` | | for S3-compatible stores (MinIO, Cloudflare R2, Supabase Storage). Unset for AWS S3 |
 | `OPENAI_API_KEY` | | enables model-based extraction and grading |
 | `QAECHI_LLM_MODEL` | `gpt-4o-mini` | |
 | `QAECHI_RETRIEVE` / `QAECHI_REWRITE` | off | narrowing and one retry (they change results) |
@@ -282,6 +284,7 @@ All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/mai
 | `otel` | OpenTelemetry metrics and traces ([Observability](https://qaechi.github.io/qaechi-parser/latest/observability/)) |
 | `kafka` | queue mode: `qaechi-parser worker` and `POST /jobs` publishing to Kafka ([Queue mode](https://qaechi.github.io/qaechi-parser/latest/queue-mode/)) |
 | `postgres`, `mysql`, `mongodb` | Job and result store shared by the API and workers: PostgreSQL (incl. Supabase, Neon), MySQL or MariaDB, MongoDB (incl. Atlas). Install the one you run |
+| `s3` | Sources from AWS S3 or an S3-compatible store (boto3): `QAECHI_SOURCE_S3` |
 | `redis` | Result cache and LLM rate limit shared by every process ([Caching and rate limits](https://qaechi.github.io/qaechi-parser/latest/caching-and-rate-limits/)) |
 | `all` | all of the above except `pymupdf` |
 

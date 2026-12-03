@@ -154,9 +154,26 @@ sequenceDiagram
   Q-->>App: Extraction (값마다 quote와 page)
 ```
 
-`source`는 서비스의 `QAECHI_SOURCE_DIR` 기준 경로이거나 객체 저장소(`QAECHI_SOURCE_URL`)의 키입니다.
+`source`는 서비스의 `QAECHI_SOURCE_DIR` 기준 경로이거나 객체 저장소(`QAECHI_SOURCE_URL` 또는
+`QAECHI_SOURCE_S3`)의 키입니다.
 파일은 서비스가 직접 읽으므로 내용이 아니라 이름만 보냅니다. `/health`를 제외한 모든 호출에
 `X-Internal-Token` 헤더를 보냅니다. 전체 필드는 [HTTP API](../api.md)를 참고하세요.
+
+### S3에 있는 소스
+
+파일이 AWS S3나 S3 호환 저장소(MinIO, Cloudflare R2, Supabase Storage)에 있다면 `s3` extra를
+설치하고 버킷과 접두어(선택)를 지정합니다.
+
+```bash
+pip install "qaechi-parser[server,parse,s3]"
+QAECHI_SOURCE_S3=s3://my-bucket/inbox            # source "2026/a.pdf" → 키 inbox/2026/a.pdf
+QAECHI_S3_ENDPOINT_URL=http://minio:9000         # AWS S3가 아닌 저장소에만
+```
+
+자격 증명은 AWS 표준 순서를 따릅니다. `AWS_ACCESS_KEY_ID`와 `AWS_SECRET_ACCESS_KEY`, 프로필,
+또는 머신이나 파드의 IAM 역할입니다. 서비스는 읽기(`s3:GetObject`)만 합니다. 키가 없으면 작업이
+`source not found`로 실패하고, `QAECHI_SOURCE_MAX_MB`(기본 100)는 다른 소스와 똑같이 적용됩니다.
+`QAECHI_SOURCE_S3`를 설정하면 `QAECHI_SOURCE_URL`과 `QAECHI_SOURCE_DIR` 대신 이것을 씁니다.
 
 ## 결과 읽기
 

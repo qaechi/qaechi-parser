@@ -154,8 +154,26 @@ sequenceDiagram
 ```
 
 `source` is a path relative to the service's `QAECHI_SOURCE_DIR`, or a key in its object store
-(`QAECHI_SOURCE_URL`). The service reads the file itself; you send a name, not bytes. Every call
-except `/health` sends the `X-Internal-Token` header. See the [HTTP API](api.md) for every field.
+(`QAECHI_SOURCE_URL`, or `QAECHI_SOURCE_S3`). The service reads the file itself; you send a name,
+not bytes. Every call except `/health` sends the `X-Internal-Token` header. See the
+[HTTP API](api.md) for every field.
+
+### Sources in S3
+
+If your files are in AWS S3 or an S3-compatible store (MinIO, Cloudflare R2, Supabase Storage),
+install the `s3` extra and point the service at a bucket and an optional prefix:
+
+```bash
+pip install "qaechi-parser[server,parse,s3]"
+QAECHI_SOURCE_S3=s3://my-bucket/inbox            # source "2026/a.pdf" → key inbox/2026/a.pdf
+QAECHI_S3_ENDPOINT_URL=http://minio:9000         # only for stores other than AWS S3
+```
+
+Credentials come from the standard AWS chain: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, a
+profile, or the IAM role of the machine or pod. The service only reads (`s3:GetObject`). A missing
+key fails the job with `source not found`, and `QAECHI_SOURCE_MAX_MB` (default 100) applies as for
+the other sources. When `QAECHI_SOURCE_S3` is set it is used instead of `QAECHI_SOURCE_URL` and
+`QAECHI_SOURCE_DIR`.
 
 ## Read the result
 

@@ -20,7 +20,8 @@ All routes except `/health` need `X-Internal-Token`. JSON keys are camelCase.
 }
 ```
 
-- `source` is relative to `QAECHI_SOURCE_DIR` or `QAECHI_SOURCE_URL`. `..` is rejected.
+- `source` is relative to `QAECHI_SOURCE_DIR` or `QAECHI_SOURCE_URL`, or a key under
+  `QAECHI_SOURCE_S3`. `..` is rejected.
 - `kind` is one of `text`, `integer`, `number`, `date`.
 - `lines: true` also asks for line items and a total.
 - `sourceKind` lets one `docType` choose between parsers.

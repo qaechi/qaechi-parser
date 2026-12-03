@@ -73,13 +73,19 @@ mongodb = [
   # pymongo allows older dnspython releases that have known vulnerabilities.
   "dnspython>=2.9.2,<3",
 ]
+# Read sources from AWS S3 or an S3-compatible store (MinIO, Supabase Storage, R2): QAECHI_SOURCE_S3.
+s3 = [
+  "boto3>=1.35,<2",
+]
 # Shared result cache and LLM rate limit across processes and hosts.
 redis = [
   "redis>=6,<9",
 ]
-all = ["qaechi-parser[parse,llm,server,otel,kafka,postgres,mysql,mongodb,redis]"]
+all = ["qaechi-parser[parse,llm,server,otel,kafka,postgres,mysql,mongodb,redis,s3]"]
 dev = [
-  "qaechi-parser[server,otel,kafka,postgres,mysql,mongodb,redis]",
+  "qaechi-parser[server,otel,kafka,postgres,mysql,mongodb,redis,s3]",
+  # A real S3 API on localhost (moto's server), for the S3 source tests.
+  "moto[s3,server]>=5,<6",
   # In-memory Redis with Lua scripting, for the rate-limit and cache tests.
   "fakeredis[lua]>=2.30,<3",
   "pytest>=8,<10",
