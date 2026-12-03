@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.5.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.4.3...qaechi-parser-v2.5.0) (2026-12-03)
+
+
+### Features
+
+* read sources from S3 and S3-compatible stores ([#36](https://github.com/qaechi/qaechi-parser/issues/36)) ([1b2d4dc](https://github.com/qaechi/qaechi-parser/commit/1b2d4dc79d8282d7ff93e139d53098c16416d964))
+
 ## [2.4.3](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.4.2...qaechi-parser-v2.4.3) (2026-12-01)
 
 
