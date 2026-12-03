@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.6.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.5.0...qaechi-parser-v2.6.0) (2026-12-03)
+
+
+### Features
+
+* return runId and errorCode in result events ([#39](https://github.com/qaechi/qaechi-parser/issues/39)) ([da201b6](https://github.com/qaechi/qaechi-parser/commit/da201b6478b30247d377a2f2d0273647b5480d53))
+
 ## [2.5.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.4.3...qaechi-parser-v2.5.0) (2026-12-03)
 
 
