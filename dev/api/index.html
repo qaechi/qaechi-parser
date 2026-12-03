@@ -1491,7 +1491,8 @@
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">}</span>
 </span></code></pre></div>
 <ul>
-<li><code>source</code> is relative to <code>QAECHI_SOURCE_DIR</code> or <code>QAECHI_SOURCE_URL</code>. <code>..</code> is rejected.</li>
+<li><code>source</code> is relative to <code>QAECHI_SOURCE_DIR</code> or <code>QAECHI_SOURCE_URL</code>, or a key under
+  <code>QAECHI_SOURCE_S3</code>. <code>..</code> is rejected.</li>
 <li><code>kind</code> is one of <code>text</code>, <code>integer</code>, <code>number</code>, <code>date</code>.</li>
 <li><code>lines: true</code> also asks for line items and a total.</li>
 <li><code>sourceKind</code> lets one <code>docType</code> choose between parsers.</li>
