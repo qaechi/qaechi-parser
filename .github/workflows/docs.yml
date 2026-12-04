@@ -31,7 +31,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20   # 10 for the build and deploy, plus the IndexNow wait for Pages
     steps:
       - uses: actions/checkout@v7
         with:
@@ -56,5 +56,13 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           VERSION=$(echo "$TAG" | sed -E 's/^.*v([0-9]+)\.([0-9]+).*$/\1.\2/')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           mike deploy --push --update-aliases "$VERSION" latest
           mike set-default --push --template .github/mike/redirect.html latest
+      # Releases only: /dev/ is not in any sitemap and its canonical is latest. Waits for Pages to
+      # serve the new latest, then sends its sitemap URLs to IndexNow (Bing, Naver...). Never fails the job.
+      - name: Notify IndexNow
+        if: ${{ inputs.tag }}
+        continue-on-error: true
+        timeout-minutes: 12
+        run: python .github/scripts/indexnow.py --version "$VERSION"
