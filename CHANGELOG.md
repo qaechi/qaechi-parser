@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.6.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.6.0...qaechi-parser-v2.6.1) (2026-12-04)
+
+
+### Documentation
+
+* search engine improvements (html lang, hreflang, IndexNow, project URLs) ([#41](https://github.com/qaechi/qaechi-parser/issues/41)) ([df5c03e](https://github.com/qaechi/qaechi-parser/commit/df5c03ea2c074dea7a51f04f8957b5d1d38ae022))
+
 ## [2.6.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.5.0...qaechi-parser-v2.6.0) (2026-12-03)
 
 
