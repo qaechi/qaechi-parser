@@ -100,8 +100,9 @@ dev = [
 qaechi-parser = "qaechi.parser.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/qaechi/qaechi-parser"
-Documentation = "https://qaechi.github.io/qaechi-parser/"
+Homepage = "https://qaechi.github.io/"
+Source = "https://github.com/qaechi/qaechi-parser"
+Documentation = "https://qaechi.github.io/qaechi-parser/latest/"
 Issues = "https://github.com/qaechi/qaechi-parser/issues"
 Changelog = "https://github.com/qaechi/qaechi-parser/blob/main/CHANGELOG.md"
 

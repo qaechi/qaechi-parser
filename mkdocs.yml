@@ -109,6 +109,12 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 
+# html_lang: <html lang> on the Korean docs (/ko/ -> ko); the theme alone writes en everywhere.
+# hreflang: page URLs for the hreflang links in docs/overrides/main.html.
+hooks:
+  - hooks/html_lang.py
+  - hooks/hreflang.py
+
 extra:
   # Search Console HTML-tag token (Settings > Ownership verification > HTML tag: the
   # value of content="..."). Keep empty: the property https://qaechi.github.io/ is

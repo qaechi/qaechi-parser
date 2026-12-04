@@ -42,6 +42,32 @@
   {%- endif %}
   <meta name="theme-color" content="#101418">
 
+  {#- hreflang, when the page exists in more than one language: English at the root, the others under
+      /<code>/ with the same path (docs/ko/models.md mirrors docs/models.md). Each version lists every
+      language that has the page, itself included, and x-default is English. Untranslated pages
+      list nothing. Page URLs come from hooks/hreflang.py (extra.page_urls); the absolute URL is
+      built like page.canonical_url, so it follows mike's canonical version (latest/). -#}
+  {%- if page and page.file and page.canonical_url %}
+    {%- set codes = config.extra.languages | map(attribute="code") | list -%}
+    {%- set url = page.url or "" -%}
+    {%- set head = url.split("/")[0] -%}
+    {%- set rest = url[head | length + 1:] if (head in codes and head != "en") else url -%}
+    {%- set base = page.canonical_url[:page.canonical_url | length - url | length] -%}
+    {%- set found = [] -%}
+    {%- for l in config.extra.languages -%}
+      {%- set target = rest if l.code == "en" else l.code ~ "/" ~ rest -%}
+      {%- if target in (config.extra.page_urls or []) -%}
+        {%- set _ = found.append((l.lang, target)) -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if found | length > 1 %}
+      {%- for lang, target in found %}
+  <link rel="alternate" hreflang="{{ lang }}" href="{{ base ~ target }}">
+      {%- endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ base ~ rest }}">
+    {%- endif %}
+  {%- endif %}
+
   {#- Structured data on the English home page: tells search engines that qaechi-parser (also
       written "qaechi parser") is one Python package with this repository, PyPI page and docs. -#}
   {%- if page and page.file.src_uri == "index.md" %}
