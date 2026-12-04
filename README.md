@@ -12,9 +12,9 @@ Every value comes back with the exact quote and page it was read from.
 [![Release](https://img.shields.io/github/v/release/qaechi/qaechi-parser?sort=semver)](https://github.com/qaechi/qaechi-parser/releases)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/qaechi/qaechi-parser/blob/main/pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](https://github.com/qaechi/qaechi-parser/blob/main/LICENSE)
-[![Docs](https://img.shields.io/badge/docs-qaechi--foundation.github.io-ffd84d?labelColor=101418)](https://qaechi.github.io/qaechi-parser/)
+[![Docs](https://img.shields.io/badge/docs-qaechi.github.io-ffd84d?labelColor=101418)](https://qaechi.github.io/qaechi-parser/)
 
-[Quickstart](#quickstart) | [How it works](#how-it-works) | [Parsing rules](#parsing-rules) | [Benchmarks](#benchmarks) | [Plugins](#write-a-parser-plugin) | [API](#http-api) | [Config](#configuration) | [Contact](#contact) | [Maintainer](#maintainer) | [한국어](https://github.com/qaechi/qaechi-parser/blob/main/README.ko.md)
+[Quickstart](#quickstart) | [How it works](#how-it-works) | [Parsing rules](#parsing-rules) | [Benchmarks](#benchmarks) | [Plugins](#write-a-parser-plugin) | [API](#http-api) | [Config](#configuration) | [Contact](#contact) | [Maintainer](#maintainer) | [Website](https://qaechi.github.io/) | [한국어](https://github.com/qaechi/qaechi-parser/blob/main/README.ko.md)
 
 </div>
 
