@@ -1,3 +1,7 @@
+---
+description: "The qaechi-parser HTTP API: submit parse jobs, poll their status and read results with quotes and pages. Routes, headers and JSON shapes."
+---
+
 # API contract
 
 All routes except `/health` need `X-Internal-Token`. JSON keys are camelCase.
