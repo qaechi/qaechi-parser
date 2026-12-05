@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.7.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.6.2...qaechi-parser-v2.7.0) (2026-12-05)
+
+
+### Features
+
+* add JSON logs with job and trace IDs and a health port for the worker ([#47](https://github.com/qaechi/qaechi-parser/issues/47)) ([a1fc6dc](https://github.com/qaechi/qaechi-parser/commit/a1fc6dc091c48bc6122abdfc05f4e33244452723))
+
 ## [2.6.2](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.6.1...qaechi-parser-v2.6.2) (2026-12-05)
 
 
