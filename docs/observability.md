@@ -41,12 +41,12 @@ Names as they appear in Prometheus-compatible backends.
 
 | Metric | Labels | Answers |
 |---|---|---|
-| `qaechi_jobs_total` | `route`, `doc_type`, `status` | How many jobs, how many failed, split by `route` |
-| `qaechi_job_duration_seconds` (histogram) | `route`, `doc_type`, `status` | p50 and p95 job time |
-| `qaechi_step_duration_seconds` (histogram) | `step`, `route` | Which step is the bottleneck: fetch, load, chunk, index, retrieve, extract, grade, save |
-| `qaechi_values_total` | `route`, `doc_type`, `evidence` | Values with `verified` quotes, `unverified` ones, and `missing` (`null`) |
-| `qaechi_quotes_not_in_source_total` | `route`, `doc_type` | Quotes the model gave that are not in the document. Should stay at 0 |
-| `qaechi_results_total` | `route`, `doc_type`, `groundedness` | Results graded `yes`, `no` or `unknown` |
+| `qaechi_jobs_total` | `doc_type`, `status` | How many jobs, how many failed |
+| `qaechi_job_duration_seconds` (histogram) | `doc_type`, `status` | p50 and p95 job time |
+| `qaechi_step_duration_seconds` (histogram) | `step` | Which pipeline step is the bottleneck |
+| `qaechi_values_total` | `doc_type`, `evidence` | Values with `verified` quotes, `unverified` ones, and `missing` (`null`) |
+| `qaechi_quotes_not_in_source_total` | `doc_type` | Quotes the model gave that are not in the document. Should stay at 0 |
+| `qaechi_results_total` | `doc_type`, `groundedness` | Results graded `yes`, `no` or `unknown` |
 | `qaechi_queue_messages_total` | `outcome` | [Queue mode](queue-mode.md) workers: `processed`, `duplicate` (redelivery skipped), `dlq`, `gave_up` |
 | `qaechi_cache_lookups_total` | `outcome` | [Result cache](caching-and-rate-limits.md#result-cache): `hit`, `miss`, `error` |
 | `qaechi_llm_throttled_total` | `call`, `reason` | Model calls that waited for the [rate limit](caching-and-rate-limits.md#rate-limit-for-model-calls) (`limit`) or after a provider 429 (`429`) |
@@ -58,8 +58,8 @@ the share of verified values drops.
 ## Traces
 
 Every job is a trace named `qaechi.job`, with one child span per pipeline step
-(`qaechi.step.fetch`, `qaechi.step.load`, ... `qaechi.step.save`). Attributes carry the document ID,
-document type and route, so you can find the slow or failed document and see which step took the time.
+(`qaechi.step.fetch`, `qaechi.step.load`, ... `qaechi.step.save`). Attributes carry the document ID
+and document type, so you can find the slow or failed document and see which step took the time.
 
 ```mermaid
 gantt
@@ -100,8 +100,8 @@ contain document text, extracted values or quotes: only IDs, counts, timings and
 ## Example queries
 
 ```promql
-# Jobs per minute by route
-sum by (route) (rate(qaechi_jobs_total[5m])) * 60
+# Jobs per minute by document type
+sum by (doc_type) (rate(qaechi_jobs_total[5m])) * 60
 
 # p95 per pipeline step
 histogram_quantile(0.95, sum by (le, step) (rate(qaechi_step_duration_seconds_bucket[5m])))
