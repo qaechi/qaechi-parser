@@ -1524,32 +1524,32 @@ HTTP 서비스 모두 같은 방식으로 동작합니다.</p>
 <tbody>
 <tr>
 <td><code>qaechi_jobs_total</code></td>
-<td><code>route</code>, <code>doc_type</code>, <code>status</code></td>
-<td>작업 수, 실패 수, <code>route</code>별 비율</td>
+<td><code>doc_type</code>, <code>status</code></td>
+<td>작업 수, 실패 수</td>
 </tr>
 <tr>
 <td><code>qaechi_job_duration_seconds</code> (히스토그램)</td>
-<td><code>route</code>, <code>doc_type</code>, <code>status</code></td>
+<td><code>doc_type</code>, <code>status</code></td>
 <td>작업 시간 p50, p95</td>
 </tr>
 <tr>
 <td><code>qaechi_step_duration_seconds</code> (히스토그램)</td>
-<td><code>step</code>, <code>route</code></td>
-<td>병목 단계: fetch, load, chunk, index, retrieve, extract, grade, save</td>
+<td><code>step</code></td>
+<td>병목이 되는 파이프라인 단계</td>
 </tr>
 <tr>
 <td><code>qaechi_values_total</code></td>
-<td><code>route</code>, <code>doc_type</code>, <code>evidence</code></td>
+<td><code>doc_type</code>, <code>evidence</code></td>
 <td>인용이 확인된(<code>verified</code>) 값, 확인 안 된(<code>unverified</code>) 값, 근거 없음(<code>missing</code>, <code>null</code>)</td>
 </tr>
 <tr>
 <td><code>qaechi_quotes_not_in_source_total</code></td>
-<td><code>route</code>, <code>doc_type</code></td>
+<td><code>doc_type</code></td>
 <td>모델이 준 인용 중 원문에 없는 것. 0이어야 정상</td>
 </tr>
 <tr>
 <td><code>qaechi_results_total</code></td>
-<td><code>route</code>, <code>doc_type</code>, <code>groundedness</code></td>
+<td><code>doc_type</code>, <code>groundedness</code></td>
 <td>결과의 등급 <code>yes</code>, <code>no</code>, <code>unknown</code></td>
 </tr>
 <tr>
@@ -1577,7 +1577,7 @@ HTTP 서비스 모두 같은 방식으로 동작합니다.</p>
 <p>차별점은 품질 지표입니다. 모델이나 프롬프트를 바꾸면 근거가 확인된 값의 비율이 떨어지는지 바로 보입니다.</p>
 <h2 id="trace">Trace<a class="headerlink" href="#trace" title="Permanent link">&para;</a></h2>
 <p>작업 하나가 <code>qaechi.job</code> trace 하나이고, 파이프라인 단계마다 하위 span이 붙습니다
-(<code>qaechi.step.fetch</code>, <code>qaechi.step.load</code>, ... <code>qaechi.step.save</code>). 문서 ID, 문서 유형, 경로가 속성으로
+(<code>qaechi.step.fetch</code>, <code>qaechi.step.load</code>, ... <code>qaechi.step.save</code>). 문서 ID와 문서 유형이 속성으로
 들어 있어서 느리거나 실패한 문서를 찾고 어느 단계에서 시간이 걸렸는지 볼 수 있습니다.</p>
 <pre class="mermaid"><code>gantt
   dateFormat X
@@ -1624,8 +1624,8 @@ HTTP 서비스 모두 같은 방식으로 동작합니다.</p>
 <p>로그는 stderr로 나갑니다. JSON 로그에서는 HTTP 서버의 접속 로그도 같은 형식으로 남습니다. 로그에는 문서 본문,
 추출 값, 인용문을 남기지 않고 ID, 건수, 시간, 오류 유형만 남깁니다.</p>
 <h2 id="_4">쿼리 예시<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<div class="language-promql highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 경로별 분당 작업 수</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">sum</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="nv">route</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">qaechi_jobs_total</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span>
+<div class="language-promql highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 문서 유형별 분당 작업 수</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">sum</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="nv">doc_type</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">qaechi_jobs_total</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># 단계별 p95</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="kr">histogram_quantile</span><span class="o">(</span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="k">sum</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="nv">le</span><span class="p">,</span><span class="w"> </span><span class="nv">step</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">qaechi_step_duration_seconds_bucket</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">)))</span>

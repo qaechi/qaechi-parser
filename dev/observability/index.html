@@ -1525,32 +1525,32 @@ same in the library (<code>qp.parse(...)</code>) and in the HTTP service.</p>
 <tbody>
 <tr>
 <td><code>qaechi_jobs_total</code></td>
-<td><code>route</code>, <code>doc_type</code>, <code>status</code></td>
-<td>How many jobs, how many failed, split by <code>route</code></td>
+<td><code>doc_type</code>, <code>status</code></td>
+<td>How many jobs, how many failed</td>
 </tr>
 <tr>
 <td><code>qaechi_job_duration_seconds</code> (histogram)</td>
-<td><code>route</code>, <code>doc_type</code>, <code>status</code></td>
+<td><code>doc_type</code>, <code>status</code></td>
 <td>p50 and p95 job time</td>
 </tr>
 <tr>
 <td><code>qaechi_step_duration_seconds</code> (histogram)</td>
-<td><code>step</code>, <code>route</code></td>
-<td>Which step is the bottleneck: fetch, load, chunk, index, retrieve, extract, grade, save</td>
+<td><code>step</code></td>
+<td>Which pipeline step is the bottleneck</td>
 </tr>
 <tr>
 <td><code>qaechi_values_total</code></td>
-<td><code>route</code>, <code>doc_type</code>, <code>evidence</code></td>
+<td><code>doc_type</code>, <code>evidence</code></td>
 <td>Values with <code>verified</code> quotes, <code>unverified</code> ones, and <code>missing</code> (<code>null</code>)</td>
 </tr>
 <tr>
 <td><code>qaechi_quotes_not_in_source_total</code></td>
-<td><code>route</code>, <code>doc_type</code></td>
+<td><code>doc_type</code></td>
 <td>Quotes the model gave that are not in the document. Should stay at 0</td>
 </tr>
 <tr>
 <td><code>qaechi_results_total</code></td>
-<td><code>route</code>, <code>doc_type</code>, <code>groundedness</code></td>
+<td><code>doc_type</code>, <code>groundedness</code></td>
 <td>Results graded <code>yes</code>, <code>no</code> or <code>unknown</code></td>
 </tr>
 <tr>
@@ -1579,8 +1579,8 @@ same in the library (<code>qp.parse(...)</code>) and in the HTTP service.</p>
 the share of verified values drops.</p>
 <h2 id="traces">Traces<a class="headerlink" href="#traces" title="Permanent link">&para;</a></h2>
 <p>Every job is a trace named <code>qaechi.job</code>, with one child span per pipeline step
-(<code>qaechi.step.fetch</code>, <code>qaechi.step.load</code>, ... <code>qaechi.step.save</code>). Attributes carry the document ID,
-document type and route, so you can find the slow or failed document and see which step took the time.</p>
+(<code>qaechi.step.fetch</code>, <code>qaechi.step.load</code>, ... <code>qaechi.step.save</code>). Attributes carry the document ID
+and document type, so you can find the slow or failed document and see which step took the time.</p>
 <pre class="mermaid"><code>gantt
   dateFormat X
   axisFormat %Ls
@@ -1626,8 +1626,8 @@ a log line leads to its trace:</p>
 <p>Logs go to stderr. With JSON logs, the HTTP server's access lines use the same format. Logs never
 contain document text, extracted values or quotes: only IDs, counts, timings and error types.</p>
 <h2 id="example-queries">Example queries<a class="headerlink" href="#example-queries" title="Permanent link">&para;</a></h2>
-<div class="language-promql highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Jobs per minute by route</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">sum</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="nv">route</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">qaechi_jobs_total</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span>
+<div class="language-promql highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Jobs per minute by document type</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">sum</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="nv">doc_type</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">qaechi_jobs_total</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># p95 per pipeline step</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="kr">histogram_quantile</span><span class="o">(</span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="k">sum</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="nv">le</span><span class="p">,</span><span class="w"> </span><span class="nv">step</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="kr">rate</span><span class="o">(</span><span class="nv">qaechi_step_duration_seconds_bucket</span><span class="p">[</span><span class="s">5m</span><span class="p">]</span><span class="o">)))</span>
