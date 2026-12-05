@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The qaechi-parser HTTP API: submit parse jobs, poll their status and read results with quotes and pages. Routes, headers and JSON shapes.">
+        <meta name="description" content="qaechi-parser API reference: the Python parse() call, the HTTP routes, the CLI, result types with quote and page, error codes and environment variables.">
       
       
         <meta name="author" content="Taeyong Kang">
@@ -30,7 +30,7 @@
     
     
       
-        <title>HTTP API - qaechi-parser</title>
+        <title>API reference - qaechi-parser</title>
       
     
 
@@ -76,15 +76,15 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="qaechi-parser">
-  <meta property="og:title" content="HTTP API - qaechi-parser">
-  <meta property="og:description" content="The qaechi-parser HTTP API: submit parse jobs, poll their status and read results with quotes and pages. Routes, headers and JSON shapes.">
+  <meta property="og:title" content="API reference - qaechi-parser">
+  <meta property="og:description" content="qaechi-parser API reference: the Python parse() call, the HTTP routes, the CLI, result types with quote and page, error codes and environment variables.">
   <meta property="og:url" content="https://qaechi.github.io/qaechi-parser/latest/api/">
   <meta property="og:image" content="https://qaechi.github.io/qaechi-parser/latestassets/brand/qaechi-social-preview-1280x640.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="HTTP API - qaechi-parser">
-  <meta name="twitter:description" content="The qaechi-parser HTTP API: submit parse jobs, poll their status and read results with quotes and pages. Routes, headers and JSON shapes.">
+  <meta name="twitter:title" content="API reference - qaechi-parser">
+  <meta name="twitter:description" content="qaechi-parser API reference: the Python parse() call, the HTTP routes, the CLI, result types with quote and page, error codes and environment variables.">
   <meta name="twitter:image" content="https://qaechi.github.io/qaechi-parser/latestassets/brand/qaechi-social-preview-1280x640.png">
   <meta name="theme-color" content="#101418">
 
@@ -107,7 +107,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#api-contract" class="md-skip">
+        <a href="#api-reference" class="md-skip">
           Skip to content
         </a>
       
@@ -164,7 +164,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              HTTP API
+              API reference
             
           </span>
         </div>
@@ -230,7 +230,7 @@
                   <a href="../parsing-rules/" class="qaechi-menu__link">Parsing rules</a>
                 </li>
                 <li>
-                  <a href="./" class="qaechi-menu__link qaechi-menu__link--active" aria-current="page">HTTP API</a>
+                  <a href="./" class="qaechi-menu__link qaechi-menu__link--active" aria-current="page">API reference</a>
                 </li>
                 <li>
                   <a href="../observability/" class="qaechi-menu__link">Observability</a>
@@ -908,7 +908,7 @@
   <span class="md-ellipsis">
     
   
-    HTTP API
+    API reference
   
 
     
@@ -926,7 +926,7 @@
   <span class="md-ellipsis">
     
   
-    HTTP API
+    API reference
   
 
     
@@ -952,10 +952,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#post-jobs" class="md-nav__link">
+  <a href="#conventions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        POST /jobs
+        Conventions
       
     </span>
   </a>
@@ -963,33 +963,44 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#job" class="md-nav__link">
+  <a href="#python-api" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Job
+        Python API
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#extraction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Extraction
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Extraction">
+    <nav class="md-nav" aria-label="Python API">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#suggested-gate-on-the-caller-side" class="md-nav__link">
+  <a href="#parse" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suggested gate on the caller side
+        parse()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#error-code-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        error_code()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parser-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parser plugins
       
     </span>
   </a>
@@ -1002,6 +1013,51 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#http-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTTP API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="HTTP API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /jobs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /jobs/{jobId}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#get-results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1009,6 +1065,365 @@
       
     </span>
   </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /results/{resultId}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-parsers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /parsers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /health
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CLI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cli-parse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli-serve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        serve
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli-parsers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parsers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#extraction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extraction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fieldvalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FieldValue
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Provenance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lineitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LineItem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quotecheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QuoteCheck
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#groundedness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Groundedness
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fieldspec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FieldSpec
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#jobrequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JobRequest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#extractionlist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ExtractionList
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parserinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ParserInfo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gate on the caller side
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Errors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#http-status-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTTP status codes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#error-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error codes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Service
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limits-and-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits and pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage-queue-cache-and-telemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage, queue, cache and telemetry
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1390,10 +1805,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#post-jobs" class="md-nav__link">
+  <a href="#conventions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        POST /jobs
+        Conventions
       
     </span>
   </a>
@@ -1401,33 +1816,44 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#job" class="md-nav__link">
+  <a href="#python-api" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Job
+        Python API
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#extraction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Extraction
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Extraction">
+    <nav class="md-nav" aria-label="Python API">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#suggested-gate-on-the-caller-side" class="md-nav__link">
+  <a href="#parse" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suggested gate on the caller side
+        parse()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#error-code-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        error_code()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parser-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parser plugins
       
     </span>
   </a>
@@ -1440,6 +1866,51 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#http-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTTP API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="HTTP API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /jobs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /jobs/{jobId}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#get-results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1447,6 +1918,365 @@
       
     </span>
   </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /results/{resultId}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-parsers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /parsers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /health
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CLI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cli-parse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli-serve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        serve
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli-parsers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parsers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#extraction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extraction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fieldvalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FieldValue
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Provenance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lineitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LineItem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quotecheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QuoteCheck
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#groundedness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Groundedness
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fieldspec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FieldSpec
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#jobrequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JobRequest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#extractionlist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ExtractionList
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parserinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ParserInfo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gate on the caller side
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Errors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#http-status-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTTP status codes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#error-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error codes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Service
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limits-and-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits and pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage-queue-cache-and-telemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage, queue, cache and telemetry
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1473,97 +2303,1930 @@
 
 
 
-<h1 id="api-contract">API contract<a class="headerlink" href="#api-contract" title="Permanent link">&para;</a></h1>
-<p>All routes except <code>/health</code> need <code>X-Internal-Token</code>. JSON keys are camelCase.</p>
-<h2 id="post-jobs">POST /jobs<a class="headerlink" href="#post-jobs" title="Permanent link">&para;</a></h2>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"doc-1"</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01/contract.pdf"</span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"docType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"contract"</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"party"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"counterparty name"</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fee"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"integer"</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="p">],</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">"lines"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">"period"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01"</span><span class="p">,</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nt">"sourceKind"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nt">"requestedBy"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user-42"</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">}</span>
-</span></code></pre></div>
-<ul>
-<li><code>source</code> is relative to <code>QAECHI_SOURCE_DIR</code> or <code>QAECHI_SOURCE_URL</code>, or a key under
-  <code>QAECHI_SOURCE_S3</code>. <code>..</code> is rejected.</li>
-<li><code>kind</code> is one of <code>text</code>, <code>integer</code>, <code>number</code>, <code>date</code>.</li>
-<li><code>lines: true</code> also asks for line items and a total.</li>
-<li><code>sourceKind</code> lets one <code>docType</code> choose between parsers.</li>
-<li><code>requestedBy</code> is for audit logs only.</li>
-</ul>
-<p>Returns <code>202</code> with a <code>Job</code>.</p>
-<h2 id="job">Job<a class="headerlink" href="#job" title="Permanent link">&para;</a></h2>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"jobId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"succeeded"</span><span class="p">,</span><span class="w"> </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"doc-1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"docType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"contract"</span><span class="p">,</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"finishedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"errorCode"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"resultId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="w"> </span><span class="p">}</span>
-</span></code></pre></div>
-<p><code>errorCode</code> classifies a failed job for programs (<code>source_not_found</code>, <code>timeout</code>, ...). The codes are
-listed in <a href="../queue-mode/#result-events">Queue mode</a>; treat one you do not know as <code>internal</code>.</p>
-<h2 id="extraction">Extraction<a class="headerlink" href="#extraction" title="Permanent link">&para;</a></h2>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="p">,</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"jobId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="p">,</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"doc-1"</span><span class="p">,</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">"docType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"contract"</span><span class="p">,</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nt">"route"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm"</span><span class="p">,</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nt">"parser"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="nt">"parserVersion"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm-gpt-4o-mini-p1"</span><span class="p">,</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="nt">"fee"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9</span><span class="p">,</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">             </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"doc-1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"chunkId"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Fee: 1,000"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span><span class="nt">"lines"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="nt">"groundedness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yes"</span><span class="p">,</span>
-</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span><span class="nt">"quoteCheck"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"checked"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"notInSource"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span><span class="nt">"stub"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
-</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span><span class="nt">"payload"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
-</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">  </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span>
-</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="p">}</span>
-</span></code></pre></div>
+<h1 id="api-reference">API reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h1>
+<p>qaechi-parser has three ways in. They share one engine, one set of types and one set of settings,
+so a result read from the CLI looks the same as one read over HTTP.</p>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Meaning</th>
+<th>Surface</th>
+<th>Entry point</th>
+<th>Install</th>
+<th>Use it when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>route</code></td>
-<td>How the document was read: <code>parser</code>, <code>llm</code> or <code>stub</code></td>
+<td><a href="#python-api">Python</a></td>
+<td><code>qaechi.parser.parse()</code></td>
+<td><code>pip install "qaechi-parser[parse]"</code></td>
+<td>Your app is in Python and the file is on local disk</td>
 </tr>
 <tr>
-<td><code>groundedness</code></td>
-<td><code>yes</code>, <code>no</code>, <code>unknown</code>. <code>unknown</code> when it could not be graded</td>
+<td><a href="#http-api">HTTP</a></td>
+<td><code>qaechi-parser serve</code>, then <code>POST /jobs</code></td>
+<td><code>pip install "qaechi-parser[server,parse]"</code></td>
+<td>Your app is in another language, or files live in a shared store</td>
 </tr>
 <tr>
-<td><code>quoteCheck.notInSource</code></td>
-<td>fields whose quote was not found in the source text</td>
-</tr>
-<tr>
-<td><code>stub</code></td>
-<td>nothing was read. Never accept stub values</td>
-</tr>
-<tr>
-<td><code>notes</code></td>
-<td>what was skipped or truncated</td>
+<td><a href="#cli">CLI</a></td>
+<td><code>qaechi-parser parse FILE</code></td>
+<td><code>pip install "qaechi-parser[parse]"</code></td>
+<td>Trying a file by hand, scripts, CI</td>
 </tr>
 </tbody>
 </table>
-<h3 id="suggested-gate-on-the-caller-side">Suggested gate on the caller side<a class="headerlink" href="#suggested-gate-on-the-caller-side" title="Permanent link">&para;</a></h3>
-<p>Reject when <code>stub</code> is true, when <code>quoteCheck.notInSource</code> is not empty, or when a required
-value has no <code>provenance</code>. Treat <code>groundedness: unknown</code> as "needs a human".</p>
-<h2 id="get-results">GET /results<a class="headerlink" href="#get-results" title="Permanent link">&para;</a></h2>
-<p>Query: <code>documentId</code>, <code>limit</code> (1 to 200, default 50), <code>offset</code>. Returns
-<code>{ items, total, limit, offset }</code>, newest first.</p>
+<p>Add the <code>llm</code> extra and <code>OPENAI_API_KEY</code> to read free-form documents with a model.
+Every extra is listed in the <a href="https://github.com/qaechi/qaechi-parser#install-options">README</a>.</p>
+<h2 id="conventions">Conventions<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Names</td>
+<td>JSON keys are camelCase (<code>documentId</code>). Python attributes are snake_case (<code>document_id</code>). Python models accept both spellings as input</td>
+</tr>
+<tr>
+<td>Results are proposals</td>
+<td>Nothing is final. Your code decides whether to accept a value: see <a href="#gate">Gate on the caller side</a></td>
+</tr>
+<tr>
+<td><code>null</code> values</td>
+<td><code>null</code> means no evidence was found. It is never a guess and never zero</td>
+</tr>
+<tr>
+<td>Auth (HTTP)</td>
+<td>Every route except <code>GET /health</code> needs the <code>X-Internal-Token</code> header</td>
+</tr>
+<tr>
+<td>Base URL (HTTP)</td>
+<td><code>http://127.0.0.1:3100</code> by default (<code>qaechi-parser serve --host --port</code>)</td>
+</tr>
+<tr>
+<td>Stability</td>
+<td>Field names and routes follow semantic versioning. New <code>errorCode</code> values can appear in a minor release: treat one you do not know as <code>internal</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="python-api">Python API<a class="headerlink" href="#python-api" title="Permanent link">&para;</a></h2>
+<p>The package exports <code>parse</code> and the types below. Import it as <code>qp</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">qaechi.parser</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qp</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Kind</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#parse"><code>parse</code></a></td>
+<td>function</td>
+<td>Parse one local file in-process</td>
+</tr>
+<tr>
+<td><a href="#extraction"><code>Extraction</code></a></td>
+<td>model</td>
+<td>The result</td>
+</tr>
+<tr>
+<td><a href="#fieldvalue"><code>FieldValue</code></a></td>
+<td>model</td>
+<td>One value with confidence and evidence</td>
+</tr>
+<tr>
+<td><a href="#provenance"><code>Provenance</code></a></td>
+<td>model</td>
+<td>The quote and page a value was read from</td>
+</tr>
+<tr>
+<td><a href="#lineitem"><code>LineItem</code></a></td>
+<td>model</td>
+<td>One line of a table (label and amount)</td>
+</tr>
+<tr>
+<td><a href="#fieldspec"><code>FieldSpec</code></a></td>
+<td>model</td>
+<td>A field you ask for</td>
+</tr>
+<tr>
+<td><a href="#jobrequest"><code>JobRequest</code></a></td>
+<td>model</td>
+<td>The body of <code>POST /jobs</code></td>
+</tr>
+<tr>
+<td><code>__version__</code></td>
+<td>str</td>
+<td>The installed version, such as <code>"2.6.1"</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="parse">parse()<a class="headerlink" href="#parse" title="Permanent link">&para;</a></h3>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">qaechi</span><span class="o">.</span><span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">doc_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">fields</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">FieldSpec</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">lines</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">period</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">source_kind</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">document_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Extraction</span>
+</span></code></pre></div>
+<p>Parses a local file in the current process and returns the result. No server, job store or
+token is involved, and nothing is saved. A failure raises an exception instead of becoming a
+failed job.</p>
+<p><strong>Parameters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>path</code></td>
+<td><code>str</code></td>
+<td></td>
+<td>yes</td>
+<td>Path to a local file. Read as is: the <code>QAECHI_SOURCE_*</code> settings are not used</td>
+</tr>
+<tr>
+<td><code>doc_type</code></td>
+<td><code>str</code></td>
+<td></td>
+<td>yes</td>
+<td>Document type, 1 to 64 characters. A <a href="#parser-plugins">parser plugin</a> registered for this type and extension reads the file; otherwise the model does</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td><code>list[FieldSpec | dict] | None</code></td>
+<td><code>None</code></td>
+<td>no</td>
+<td>Fields to extract, at most 50. A dict is read as a <a href="#fieldspec"><code>FieldSpec</code></a>. Used by the model route; parsers may ignore it</td>
+</tr>
+<tr>
+<td><code>lines</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td>no</td>
+<td>Also extract line items and a total (model route)</td>
+</tr>
+<tr>
+<td><code>period</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td>no</td>
+<td>Accounting period such as <code>"2026-01"</code>, up to 32 characters. Passed to parsers</td>
+</tr>
+<tr>
+<td><code>source_kind</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td>no</td>
+<td>Picks between parsers of the same <code>doc_type</code>, such as two vendors' invoices. Up to 64 characters</td>
+</tr>
+<tr>
+<td><code>document_id</code></td>
+<td><code>str | None</code></td>
+<td>new UUID</td>
+<td>no</td>
+<td>Your ID for the document, up to 200 characters. Copied into every <code>provenance.documentId</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong> <a href="#extraction"><code>Extraction</code></a>. <code>jobId</code> is <code>null</code>.</p>
+<p>If nothing can read the file (no parser matches and no model is configured), <code>parse()</code> does not
+raise: it returns a result with <code>stub: true</code>, every value <code>null</code>, and the reason in <code>notes</code>.</p>
+<p><strong>Raises</strong></p>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>When</th>
+<th><code>errorCode</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FileNotFoundError</code></td>
+<td><code>path</code> is not a file</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pydantic.ValidationError</code></td>
+<td>An argument breaks a limit above, or a field name or <code>kind</code> is invalid</td>
+<td></td>
+</tr>
+<tr>
+<td><code>qaechi.parser.errors.InvalidRequest</code></td>
+<td>Model route with no <code>fields</code> and <code>lines=False</code>: nothing to extract</td>
+<td><code>invalid_request</code></td>
+</tr>
+<tr>
+<td><code>qaechi.parser.errors.UnsupportedFormat</code></td>
+<td>No reader for the extension, or an encrypted PDF without <code>QAECHI_PDF_PASSWORD</code></td>
+<td><code>unsupported_format</code></td>
+</tr>
+<tr>
+<td><code>qaechi.parser.registry.LayoutError</code></td>
+<td>A parser found a layout it does not expect</td>
+<td><code>unsupported_format</code></td>
+</tr>
+<tr>
+<td><code>qaechi.parser.llm.InputTooLarge</code></td>
+<td>The text is over <code>QAECHI_LLM_MAX_INPUT_CHARS</code> or the chunks over <code>QAECHI_EMBED_MAX_CHUNKS</code></td>
+<td><code>source_too_large</code></td>
+</tr>
+<tr>
+<td><code>qaechi.parser.pipeline.graph.JobTimeout</code></td>
+<td>The run passed <code>QAECHI_JOB_TIMEOUT_SECONDS</code></td>
+<td><code>timeout</code></td>
+</tr>
+<tr>
+<td><code>ImportError</code></td>
+<td>The format needs an extra that is not installed, such as PDF without <code>[parse]</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Model provider errors</td>
+<td>The model API failed or kept refusing calls</td>
+<td><code>upstream_error</code>, <code>rate_limited</code></td>
+</tr>
+</tbody>
+</table>
+<p><a href="#error-code-function"><code>error_code(exc)</code></a> gives the same code the HTTP service would report.</p>
+<p><strong>Example</strong></p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Output</label><label for="__tabbed_1_3">With a model</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">qaechi.parser</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qp</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># The bundled sample: a ledger read by the built-in ledger parser, no model needed.</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">qp</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"examples/ledger.csv"</span><span class="p">,</span> <span class="s2">"ledger"</span><span class="p">,</span> <span class="n">document_id</span><span class="o">=</span><span class="s2">"ledger-2026-11"</span><span class="p">)</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">lines</span><span class="p">:</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">label</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">amount</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">amount</span><span class="o">.</span><span class="n">provenance</span><span class="o">.</span><span class="n">quote</span><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"total"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">total</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Design work 1200000 Design work | 1 | 1,200,000
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Hosting 30000 Hosting | 12 | 30000
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Refund -5000 Refund | 1 | (5000)
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>total 1225000
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">qaechi.parser</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qp</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Needs: pip install "qaechi-parser[all]" and OPENAI_API_KEY</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">qp</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="s2">"contract.pdf"</span><span class="p">,</span> <span class="s2">"contract"</span><span class="p">,</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">fields</span><span class="o">=</span><span class="p">[</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"party"</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"text"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"the counterparty name"</span><span class="p">},</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"fee"</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"integer"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"monthly fee"</span><span class="p">},</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="p">],</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">)</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">fee</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="s2">"fee"</span><span class="p">]</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">fee</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">fee</span><span class="o">.</span><span class="n">provenance</span><span class="o">.</span><span class="n">page</span><span class="p">,</span> <span class="n">fee</span><span class="o">.</span><span class="n">provenance</span><span class="o">.</span><span class="n">quote</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="error-code-function">error_code()<a class="headerlink" href="#error-code-function" title="Permanent link">&para;</a></h3>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">qaechi</span><span class="o">.</span><span class="n">parser</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">error_code</span><span class="p">(</span><span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</span></code></pre></div>
+<p>Classifies an exception as one of the <a href="#error-codes">error codes</a>. It follows the exception chain
+(<code>__cause__</code>, <code>__context__</code>) and returns <code>internal</code> when nothing matches.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exc</code></td>
+<td><code>BaseException</code></td>
+<td></td>
+<td>yes</td>
+<td>The exception to classify</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong> <code>str</code>, one of <code>qaechi.parser.errors.ERROR_CODES</code>. <strong>Raises</strong> nothing.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qaechi.parser.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnsupportedFormat</span><span class="p">,</span> <span class="n">error_code</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">error_code</span><span class="p">(</span><span class="n">UnsupportedFormat</span><span class="p">(</span><span class="s2">"encrypted PDF"</span><span class="p">)))</span>   <span class="c1"># unsupported_format</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">error_code</span><span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">"a.pdf"</span><span class="p">)))</span>           <span class="c1"># internal</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Around parse(): decide whether a retry can help.</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># try:</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1">#     result = qp.parse(path, doc_type, fields=fields)</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># except Exception as exc:</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1">#     code = error_code(exc)</span>
+</span></code></pre></div>
+<h3 id="parser-plugins">Parser plugins<a class="headerlink" href="#parser-plugins" title="Permanent link">&para;</a></h3>
+<p>A parser reads one fixed layout directly and never calls a model. Its values get
+<code>route: "parser"</code> and <code>groundedness: "yes"</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">qaechi</span><span class="o">.</span><span class="n">parser</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">doc_types</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">extensions</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1"</span><span class="p">,</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">source_kinds</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(),</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ParserFn</span><span class="p">],</span> <span class="n">ParserFn</span><span class="p">]</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>str</code></td>
+<td></td>
+<td>yes</td>
+<td>Unique parser name. Registering the same name again replaces it</td>
+</tr>
+<tr>
+<td><code>doc_types</code></td>
+<td><code>set[str]</code></td>
+<td></td>
+<td>yes</td>
+<td>Document types it reads</td>
+</tr>
+<tr>
+<td><code>extensions</code></td>
+<td><code>tuple[str, ...]</code></td>
+<td></td>
+<td>yes</td>
+<td>File extensions it reads, such as <code>(".xlsx",)</code>. Case-insensitive</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td><code>str</code></td>
+<td><code>"1"</code></td>
+<td>no</td>
+<td>Shown as <code>parserVersion: "{name}-{version}"</code> and in <code>GET /parsers</code></td>
+</tr>
+<tr>
+<td><code>source_kinds</code></td>
+<td><code>set[str]</code></td>
+<td>empty</td>
+<td>no</td>
+<td>Only match these <code>sourceKind</code> values. Empty matches any</td>
+</tr>
+</tbody>
+</table>
+<p>The decorated function takes a <code>ParseInput</code> and returns a <code>ParseOutput</code>
+(both in <code>qaechi.parser.registry</code>). Raise <code>LayoutError</code> when the file is not what you expect.</p>
+<table>
+<thead>
+<tr>
+<th><code>ParseInput</code></th>
+<th>Type</th>
+<th></th>
+<th><code>ParseOutput</code></th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>path</code></td>
+<td><code>str</code></td>
+<td></td>
+<td><code>fields</code></td>
+<td><code>dict[str, FieldValue]</code></td>
+</tr>
+<tr>
+<td><code>document_id</code></td>
+<td><code>str</code></td>
+<td></td>
+<td><code>lines</code></td>
+<td><code>list[LineItem]</code></td>
+</tr>
+<tr>
+<td><code>doc_type</code></td>
+<td><code>str</code></td>
+<td></td>
+<td><code>total</code></td>
+<td><code>FieldValue | None</code></td>
+</tr>
+<tr>
+<td><code>period</code></td>
+<td><code>str | None</code></td>
+<td></td>
+<td><code>notes</code></td>
+<td><code>list[str]</code></td>
+</tr>
+<tr>
+<td><code>source_kind</code></td>
+<td><code>str | None</code></td>
+<td></td>
+<td><code>payload</code></td>
+<td><code>dict[str, Any]</code></td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td><code>tuple[FieldSpec, ...]</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qaechi.parser.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">LayoutError</span><span class="p">,</span> <span class="n">ParseInput</span><span class="p">,</span> <span class="n">ParseOutput</span><span class="p">,</span> <span class="n">register</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qaechi.parser.schemas</span><span class="w"> </span><span class="kn">import</span> <span class="n">FieldValue</span><span class="p">,</span> <span class="n">Provenance</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nd">@register</span><span class="p">(</span><span class="s2">"acme_invoice"</span><span class="p">,</span> <span class="n">doc_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"invoice"</span><span class="p">},</span> <span class="n">extensions</span><span class="o">=</span><span class="p">(</span><span class="s2">".xlsx"</span><span class="p">,),</span> <span class="n">source_kinds</span><span class="o">=</span><span class="p">{</span><span class="s2">"acme"</span><span class="p">})</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">doc</span><span class="p">:</span> <span class="n">ParseInput</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParseOutput</span><span class="p">:</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="n">header_found</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># read doc.path here</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">header_found</span><span class="p">:</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>        <span class="k">raise</span> <span class="n">LayoutError</span><span class="p">(</span><span class="s2">"not an ACME invoice"</span><span class="p">)</span>   <span class="c1"># stop rather than misread</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="k">return</span> <span class="n">ParseOutput</span><span class="p">(</span><span class="n">fields</span><span class="o">=</span><span class="p">{</span><span class="s2">"invoice_no"</span><span class="p">:</span> <span class="n">FieldValue</span><span class="p">(</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>        <span class="n">value</span><span class="o">=</span><span class="s2">"A-001"</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>        <span class="n">provenance</span><span class="o">=</span><span class="n">Provenance</span><span class="p">(</span><span class="n">document_id</span><span class="o">=</span><span class="n">doc</span><span class="o">.</span><span class="n">document_id</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">quote</span><span class="o">=</span><span class="s2">"Invoice No. A-001"</span><span class="p">))})</span>
+</span></code></pre></div>
+<p>Plugins load from the built-ins, from the modules in <code>QAECHI_PLUGINS</code>, and from the
+<code>qaechi.parsers</code> entry point group. When several match, the one registered last wins.</p>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">[project.entry-points.</span><span class="s2">"qaechi.parsers"</span><span class="k">]</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">acme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"my_package.acme"</span>
+</span></code></pre></div>
+<p>A runnable plugin: <a href="https://github.com/qaechi/qaechi-parser/blob/main/examples/key_value_parser.py"><code>examples/key_value_parser.py</code></a>.</p>
+<hr />
+<h2 id="http-api">HTTP API<a class="headerlink" href="#http-api" title="Permanent link">&para;</a></h2>
+<p>Start the service with <code>qaechi-parser serve</code>. Parsing takes from seconds to minutes, so the
+service works with jobs: submit one, poll it, then read the result.</p>
+<pre class="mermaid"><code>sequenceDiagram
+  participant App as Your app
+  participant Q as qaechi-parser
+  App-&gt;&gt;Q: POST /jobs
+  Q--&gt;&gt;App: 202 Job {status: queued}
+  loop until succeeded or failed
+    App-&gt;&gt;Q: GET /jobs/{jobId}
+  end
+  App-&gt;&gt;Q: GET /results/{resultId}
+  Q--&gt;&gt;App: Extraction</code></pre>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Token</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="qaechi-verb qaechi-verb--post">POST</span></td>
+<td><a href="#post-jobs"><code>/jobs</code></a></td>
+<td>yes</td>
+<td><code>202</code> <a href="#job"><code>Job</code></a></td>
+</tr>
+<tr>
+<td><span class="qaechi-verb">GET</span></td>
+<td><a href="#get-job"><code>/jobs/{jobId}</code></a></td>
+<td>yes</td>
+<td><a href="#job"><code>Job</code></a></td>
+</tr>
+<tr>
+<td><span class="qaechi-verb">GET</span></td>
+<td><a href="#get-results"><code>/results</code></a></td>
+<td>yes</td>
+<td><a href="#extractionlist"><code>ExtractionList</code></a></td>
+</tr>
+<tr>
+<td><span class="qaechi-verb">GET</span></td>
+<td><a href="#get-result"><code>/results/{resultId}</code></a></td>
+<td>yes</td>
+<td><a href="#extraction"><code>Extraction</code></a></td>
+</tr>
+<tr>
+<td><span class="qaechi-verb">GET</span></td>
+<td><a href="#get-parsers"><code>/parsers</code></a></td>
+<td>yes</td>
+<td>list of <a href="#parserinfo"><code>ParserInfo</code></a></td>
+</tr>
+<tr>
+<td><span class="qaechi-verb">GET</span></td>
+<td><a href="#get-health"><code>/health</code></a></td>
+<td>no</td>
+<td>service status</td>
+</tr>
+<tr>
+<td><span class="qaechi-verb">GET</span></td>
+<td><code>/docs</code>, <code>/openapi.json</code></td>
+<td>no</td>
+<td>Swagger UI and schema, only with <code>QAECHI_API_DOCS=on</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h3>
+<p>Send the service's <code>QAECHI_INTERNAL_TOKEN</code> in the <code>X-Internal-Token</code> header. The token is a second
+line of defense: bind the service to <code>127.0.0.1</code> or a private network so browsers cannot reach it.</p>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>X-Internal-Token</code></td>
+<td>yes, except <code>/health</code></td>
+<td>Shared secret, compared in constant time</td>
+</tr>
+<tr>
+<td><code>Content-Type: application/json</code></td>
+<td>for <code>POST /jobs</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Errors come back as <code>{"detail": "..."}</code>. A <code>422</code> has a list of problems in <code>detail</code>.
+All status codes: <a href="#http-status-codes">HTTP status codes</a>.</p>
+<h3 id="post-jobs">POST /jobs<a class="headerlink" href="#post-jobs" title="Permanent link">&para;</a></h3>
+<div class="language-http highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="err">POST /jobs</span>
+</span></code></pre></div>
+<p>Creates a parse job and returns at once with <code>202</code>. By default the job runs in the same process;
+with <code>QAECHI_QUEUE=kafka</code> it goes to a Kafka topic for the workers (<a href="../queue-mode/">Queue mode</a>).</p>
+<p><strong>Request body</strong> <a href="#jobrequest"><code>JobRequest</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>documentId</code></td>
+<td>string</td>
+<td></td>
+<td>yes</td>
+<td>Your ID for the document, 1 to 200 characters</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>string</td>
+<td></td>
+<td>yes</td>
+<td>Where the file is, 1 to 1000 characters: a path under <code>QAECHI_SOURCE_DIR</code>, or a key under <code>QAECHI_SOURCE_URL</code> or <code>QAECHI_SOURCE_S3</code>. You send a name, not bytes</td>
+</tr>
+<tr>
+<td><code>docType</code></td>
+<td>string</td>
+<td></td>
+<td>yes</td>
+<td>Document type, 1 to 64 characters</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td><a href="#fieldspec"><code>FieldSpec</code></a>[]</td>
+<td><code>[]</code></td>
+<td>no</td>
+<td>Fields to extract, at most 50</td>
+</tr>
+<tr>
+<td><code>lines</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>no</td>
+<td>Also extract line items and a total</td>
+</tr>
+<tr>
+<td><code>period</code></td>
+<td>string</td>
+<td><code>null</code></td>
+<td>no</td>
+<td>Accounting period, up to 32 characters</td>
+</tr>
+<tr>
+<td><code>sourceKind</code></td>
+<td>string</td>
+<td><code>null</code></td>
+<td>no</td>
+<td>Picks between parsers of the same <code>docType</code>, up to 64 characters</td>
+</tr>
+<tr>
+<td><code>requestedBy</code></td>
+<td>string</td>
+<td><code>null</code></td>
+<td>no</td>
+<td>Who asked, for audit logs only. Up to 200 characters</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong> <code>202</code> with a <a href="#job"><code>Job</code></a> in status <code>queued</code>.</p>
+<p><strong>Errors</strong> <code>401</code> bad token · <code>422</code> invalid body · <code>500</code> no token configured ·
+<code>503</code> queue mode and Kafka unavailable (the job is saved as <code>failed</code>).
+A <code>source</code> that does not exist or leaves the source folder (<code>..</code>) is accepted here and the job
+then fails with <code>source_not_found</code> or <code>invalid_request</code>.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:4"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">curl</label><label for="__tabbed_2_2">Python (httpx)</label><label for="__tabbed_2_3">Response 202</label><label for="__tabbed_2_4">With fields</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:3100/jobs<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"X-Internal-Token: </span><span class="nv">$QAECHI_INTERNAL_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"documentId": "ledger-2026-11", "source": "ledger.csv", "docType": "ledger", "lines": true}'</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">httpx</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">job</span> <span class="o">=</span> <span class="n">httpx</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    <span class="s2">"http://127.0.0.1:3100/jobs"</span><span class="p">,</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"X-Internal-Token"</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"QAECHI_INTERNAL_TOKEN"</span><span class="p">]},</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">"documentId"</span><span class="p">:</span> <span class="s2">"ledger-2026-11"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"ledger.csv"</span><span class="p">,</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>          <span class="s2">"docType"</span><span class="p">:</span> <span class="s2">"ledger"</span><span class="p">,</span> <span class="s2">"lines"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">job</span><span class="p">[</span><span class="s2">"jobId"</span><span class="p">],</span> <span class="n">job</span><span class="p">[</span><span class="s2">"status"</span><span class="p">])</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="p">{</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nt">"jobId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fd5a740d-c1d1-4d90-969b-49be7f1496cf"</span><span class="p">,</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"queued"</span><span class="p">,</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger-2026-11"</span><span class="p">,</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">  </span><span class="nt">"docType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger"</span><span class="p">,</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">  </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-05T06:09:25.679046Z"</span><span class="p">,</span>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">  </span><span class="nt">"finishedAt"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">  </span><span class="nt">"errorCode"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">  </span><span class="nt">"resultId"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">  </span><span class="nt">"attempts"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
+</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="p">{</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"doc-1"</span><span class="p">,</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01/contract.pdf"</span><span class="p">,</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="nt">"docType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"contract"</span><span class="p">,</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"party"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"counterparty name"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fee"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"integer"</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">  </span><span class="p">],</span>
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">  </span><span class="nt">"lines"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">  </span><span class="nt">"period"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01"</span><span class="p">,</span>
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">  </span><span class="nt">"requestedBy"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user-42"</span>
+</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="get-job">GET /jobs/{jobId}<a class="headerlink" href="#get-job" title="Permanent link">&para;</a></h3>
+<div class="language-http highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="err">GET /jobs/{jobId}</span>
+</span></code></pre></div>
+<p>Returns the job's status. Poll it until <code>status</code> is <code>succeeded</code> or <code>failed</code>; a job stops at
+<code>QAECHI_JOB_TIMEOUT_SECONDS</code> (default 1800).</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>In</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jobId</code></td>
+<td>path</td>
+<td>string</td>
+<td>yes</td>
+<td>From <code>POST /jobs</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong> <a href="#job"><code>Job</code></a>. On success <code>resultId</code> is set; on failure <code>error</code> and <code>errorCode</code> are.</p>
+<p><strong>Errors</strong> <code>401</code> bad token · <code>404</code> <code>{"detail": "job not found"}</code>: unknown ID, or the service
+restarted with the default in-memory store.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">curl</label><label for="__tabbed_3_2">Response 200</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:3100/jobs/fd5a740d-c1d1-4d90-969b-49be7f1496cf<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"X-Internal-Token: </span><span class="nv">$QAECHI_INTERNAL_TOKEN</span><span class="s2">"</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="p">{</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="nt">"jobId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fd5a740d-c1d1-4d90-969b-49be7f1496cf"</span><span class="p">,</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"succeeded"</span><span class="p">,</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">  </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger-2026-11"</span><span class="p">,</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">  </span><span class="nt">"docType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger"</span><span class="p">,</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">  </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-05T06:09:25.679046Z"</span><span class="p">,</span>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">  </span><span class="nt">"finishedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-05T06:09:25.685054Z"</span><span class="p">,</span>
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-17-9"><a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="w">  </span><span class="nt">"errorCode"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-17-10"><a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="w">  </span><span class="nt">"resultId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"d207c513-0a9c-4695-9a6e-63797379b605"</span><span class="p">,</span>
+</span><span id="__span-17-11"><a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="w">  </span><span class="nt">"attempts"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
+</span><span id="__span-17-12"><a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="get-results">GET /results<a class="headerlink" href="#get-results" title="Permanent link">&para;</a></h3>
+<div class="language-http highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="err">GET /results?documentId={documentId}&amp;limit={limit}&amp;offset={offset}</span>
+</span></code></pre></div>
+<p>Lists result summaries, newest first. Fetch the values of one with
+<a href="#get-result"><code>GET /results/{resultId}</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>In</th>
+<th>Type</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>documentId</code></td>
+<td>query</td>
+<td>string</td>
+<td></td>
+<td>no</td>
+<td>Only results for this document</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>query</td>
+<td>integer</td>
+<td><code>50</code></td>
+<td>no</td>
+<td>Page size, 1 to 200</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>query</td>
+<td>integer</td>
+<td><code>0</code></td>
+<td>no</td>
+<td>Items to skip, 0 or more</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong> <a href="#extractionlist"><code>ExtractionList</code></a>.</p>
+<p><strong>Errors</strong> <code>401</code> bad token · <code>422</code> <code>limit</code> or <code>offset</code> out of range.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">curl</label><label for="__tabbed_4_2">Response 200</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://127.0.0.1:3100/results?documentId=ledger-2026-11&amp;limit=2"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"X-Internal-Token: </span><span class="nv">$QAECHI_INTERNAL_TOKEN</span><span class="s2">"</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="p">{</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">  </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"d207c513-0a9c-4695-9a6e-63797379b605"</span><span class="p">,</span>
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="w">      </span><span class="nt">"jobId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fd5a740d-c1d1-4d90-969b-49be7f1496cf"</span><span class="p">,</span>
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="w">      </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger-2026-11"</span><span class="p">,</span>
+</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="w">      </span><span class="nt">"docType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger"</span><span class="p">,</span>
+</span><span id="__span-20-8"><a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="w">      </span><span class="nt">"route"</span><span class="p">:</span><span class="w"> </span><span class="s2">"parser"</span><span class="p">,</span>
+</span><span id="__span-20-9"><a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="w">      </span><span class="nt">"parser"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger"</span><span class="p">,</span>
+</span><span id="__span-20-10"><a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="w">      </span><span class="nt">"groundedness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yes"</span><span class="p">,</span>
+</span><span id="__span-20-11"><a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="w">      </span><span class="nt">"stub"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+</span><span id="__span-20-12"><a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a><span class="w">      </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-05T06:09:25.685054Z"</span>
+</span><span id="__span-20-13"><a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-20-14"><a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a><span class="w">  </span><span class="p">],</span>
+</span><span id="__span-20-15"><a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a><span class="w">  </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-20-16"><a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a><span class="w">  </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+</span><span id="__span-20-17"><a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a><span class="w">  </span><span class="nt">"offset"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
+</span><span id="__span-20-18"><a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="get-result">GET /results/{resultId}<a class="headerlink" href="#get-result" title="Permanent link">&para;</a></h3>
+<div class="language-http highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="err">GET /results/{resultId}</span>
+</span></code></pre></div>
+<p>Returns one full result: every value with its quote and page.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>In</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resultId</code></td>
+<td>path</td>
+<td>string</td>
+<td>yes</td>
+<td><code>resultId</code> of a succeeded job, or <code>id</code> from <code>GET /results</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong> <a href="#extraction"><code>Extraction</code></a>.</p>
+<p><strong>Errors</strong> <code>401</code> bad token · <code>404</code> <code>{"detail": "result not found"}</code>.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">curl</label><label for="__tabbed_5_2">Response 200</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:3100/results/d207c513-0a9c-4695-9a6e-63797379b605<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"X-Internal-Token: </span><span class="nv">$QAECHI_INTERNAL_TOKEN</span><span class="s2">"</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="p">{</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"d207c513-0a9c-4695-9a6e-63797379b605"</span><span class="p">,</span>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">  </span><span class="nt">"jobId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fd5a740d-c1d1-4d90-969b-49be7f1496cf"</span><span class="p">,</span>
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">  </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger-2026-11"</span><span class="p">,</span>
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="w">  </span><span class="nt">"docType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger"</span><span class="p">,</span>
+</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="w">  </span><span class="nt">"route"</span><span class="p">:</span><span class="w"> </span><span class="s2">"parser"</span><span class="p">,</span>
+</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="w">  </span><span class="nt">"parser"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger"</span><span class="p">,</span>
+</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="w">  </span><span class="nt">"parserVersion"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger-1"</span><span class="p">,</span>
+</span><span id="__span-23-9"><a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a><span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+</span><span id="__span-23-10"><a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a><span class="w">  </span><span class="nt">"lines"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-23-11"><a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-23-12"><a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a><span class="w">      </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Design work"</span><span class="p">,</span>
+</span><span id="__span-23-13"><a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a><span class="w">      </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-23-14"><a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a><span class="w">        </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mi">1200000</span><span class="p">,</span>
+</span><span id="__span-23-15"><a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a><span class="w">        </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+</span><span id="__span-23-16"><a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a><span class="w">        </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-23-17"><a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a><span class="w">          </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger-2026-11"</span><span class="p">,</span>
+</span><span id="__span-23-18"><a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a><span class="w">          </span><span class="nt">"chunkId"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-23-19"><a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a><span class="w">          </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-23-20"><a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a><span class="w">          </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Design work | 1 | 1,200,000"</span>
+</span><span id="__span-23-21"><a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a><span class="w">        </span><span class="p">}</span>
+</span><span id="__span-23-22"><a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-23-23"><a id="__codelineno-23-23" name="__codelineno-23-23" href="#__codelineno-23-23"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-23-24"><a id="__codelineno-23-24" name="__codelineno-23-24" href="#__codelineno-23-24"></a><span class="w">  </span><span class="p">],</span>
+</span><span id="__span-23-25"><a id="__codelineno-23-25" name="__codelineno-23-25" href="#__codelineno-23-25"></a><span class="w">  </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-23-26"><a id="__codelineno-23-26" name="__codelineno-23-26" href="#__codelineno-23-26"></a><span class="w">    </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mi">1225000</span><span class="p">,</span>
+</span><span id="__span-23-27"><a id="__codelineno-23-27" name="__codelineno-23-27" href="#__codelineno-23-27"></a><span class="w">    </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+</span><span id="__span-23-28"><a id="__codelineno-23-28" name="__codelineno-23-28" href="#__codelineno-23-28"></a><span class="w">    </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"documentId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger-2026-11"</span><span class="p">,</span><span class="w"> </span><span class="nt">"chunkId"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Total |  | 1225000"</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-23-29"><a id="__codelineno-23-29" name="__codelineno-23-29" href="#__codelineno-23-29"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-23-30"><a id="__codelineno-23-30" name="__codelineno-23-30" href="#__codelineno-23-30"></a><span class="w">  </span><span class="nt">"groundedness"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yes"</span><span class="p">,</span>
+</span><span id="__span-23-31"><a id="__codelineno-23-31" name="__codelineno-23-31" href="#__codelineno-23-31"></a><span class="w">  </span><span class="nt">"quoteCheck"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"checked"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"notInSource"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-23-32"><a id="__codelineno-23-32" name="__codelineno-23-32" href="#__codelineno-23-32"></a><span class="w">  </span><span class="nt">"stub"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+</span><span id="__span-23-33"><a id="__codelineno-23-33" name="__codelineno-23-33" href="#__codelineno-23-33"></a><span class="w">  </span><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+</span><span id="__span-23-34"><a id="__codelineno-23-34" name="__codelineno-23-34" href="#__codelineno-23-34"></a><span class="w">  </span><span class="nt">"payload"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+</span><span id="__span-23-35"><a id="__codelineno-23-35" name="__codelineno-23-35" href="#__codelineno-23-35"></a><span class="w">  </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-05T06:09:25.685054Z"</span>
+</span><span id="__span-23-36"><a id="__codelineno-23-36" name="__codelineno-23-36" href="#__codelineno-23-36"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="get-parsers">GET /parsers<a class="headerlink" href="#get-parsers" title="Permanent link">&para;</a></h3>
+<div class="language-http highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="err">GET /parsers</span>
+</span></code></pre></div>
+<p>Lists the registered <a href="#parser-plugins">parser plugins</a>. No parameters.</p>
+<p><strong>Returns</strong> a list of <a href="#parserinfo"><code>ParserInfo</code></a>. <strong>Errors</strong> <code>401</code> bad token.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="6:2"><input checked="checked" id="__tabbed_6_1" name="__tabbed_6" type="radio" /><input id="__tabbed_6_2" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="__tabbed_6_1">curl</label><label for="__tabbed_6_2">Response 200</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:3100/parsers<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-Internal-Token: </span><span class="nv">$QAECHI_INTERNAL_TOKEN</span><span class="s2">"</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="p">[</span>
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ledger"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"docTypes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ledger"</span><span class="p">],</span>
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="w">    </span><span class="nt">"extensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">".csv"</span><span class="p">,</span><span class="w"> </span><span class="s2">".xlsx"</span><span class="p">,</span><span class="w"> </span><span class="s2">".xlsm"</span><span class="p">],</span><span class="w"> </span><span class="nt">"sourceKinds"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-26-4"><a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="p">]</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="get-health">GET /health<a class="headerlink" href="#get-health" title="Permanent link">&para;</a></h3>
+<div class="language-http highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="err">GET /health</span>
+</span></code></pre></div>
+<p>Reports what the service can do. Needs no token, so point load balancers and monitoring at it.
+Its keys are snake_case, unlike the rest of the API.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td>Always <code>ok</code> when the service answers</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Installed version</td>
+</tr>
+<tr>
+<td><code>stub_mode</code></td>
+<td><code>true</code> when no source is configured: every job returns <code>stub: true</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>s3</code>, <code>http</code>, <code>local</code> or <code>none</code></td>
+</tr>
+<tr>
+<td><code>llm</code></td>
+<td><code>true</code> when <code>OPENAI_API_KEY</code> is set and the <code>llm</code> extra is installed</td>
+</tr>
+<tr>
+<td><code>store</code></td>
+<td>Job and result store: <code>memory</code>, <code>postgres</code>, <code>mysql</code> or <code>mongodb</code></td>
+</tr>
+<tr>
+<td><code>queue</code></td>
+<td><code>inline</code> or <code>kafka</code></td>
+</tr>
+<tr>
+<td><code>cache</code></td>
+<td>Result cache backend, <code>off</code> when disabled (<a href="../caching-and-rate-limits/">Caching</a>)</td>
+</tr>
+<tr>
+<td><code>llm_rate_limit</code></td>
+<td><code>off</code>, <code>local</code> or <code>redis</code></td>
+</tr>
+<tr>
+<td><code>pipeline_engine</code></td>
+<td><code>langgraph</code> when installed, else <code>sequential</code></td>
+</tr>
+<tr>
+<td><code>retrieve</code>, <code>rewrite</code></td>
+<td><code>QAECHI_RETRIEVE</code> and <code>QAECHI_REWRITE</code></td>
+</tr>
+<tr>
+<td><code>embedding_dim</code></td>
+<td><code>QAECHI_EMBEDDING_DIM</code></td>
+</tr>
+<tr>
+<td><code>parsers</code></td>
+<td>Names of the registered parsers</td>
+</tr>
+<tr>
+<td><code>optional_modules</code></td>
+<td>Which optional packages are importable</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="7:2"><input checked="checked" id="__tabbed_7_1" name="__tabbed_7" type="radio" /><input id="__tabbed_7_2" name="__tabbed_7" type="radio" /><div class="tabbed-labels"><label for="__tabbed_7_1">curl</label><label for="__tabbed_7_2">Response 200</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:3100/health
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="p">{</span>
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.6.1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"stub_mode"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"local"</span><span class="p">,</span>
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="w">  </span><span class="nt">"llm"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"store"</span><span class="p">:</span><span class="w"> </span><span class="s2">"memory"</span><span class="p">,</span><span class="w"> </span><span class="nt">"queue"</span><span class="p">:</span><span class="w"> </span><span class="s2">"inline"</span><span class="p">,</span><span class="w"> </span><span class="nt">"cache"</span><span class="p">:</span><span class="w"> </span><span class="s2">"off"</span><span class="p">,</span>
+</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="w">  </span><span class="nt">"llm_rate_limit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"off"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pipeline_engine"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sequential"</span><span class="p">,</span><span class="w"> </span><span class="nt">"retrieve"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+</span><span id="__span-29-5"><a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="w">  </span><span class="nt">"rewrite"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"embedding_dim"</span><span class="p">:</span><span class="w"> </span><span class="mi">768</span><span class="p">,</span><span class="w"> </span><span class="nt">"parsers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ledger"</span><span class="p">],</span>
+</span><span id="__span-29-6"><a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="w">  </span><span class="nt">"optional_modules"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"httpx"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"pdfplumber"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"langgraph"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-29-7"><a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<hr />
+<h2 id="cli">CLI<a class="headerlink" href="#cli" title="Permanent link">&para;</a></h2>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>qaechi-parser [--version] [-v] {serve,worker,parse,parsers} ...
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Global option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--version</code></td>
+<td>Print the version and exit</td>
+</tr>
+<tr>
+<td><code>-v</code>, <code>--verbose</code></td>
+<td>Log at INFO instead of WARNING</td>
+</tr>
+</tbody>
+</table>
+<p>The CLI exits with <code>2</code> on a usage error or a missing extra. An error while parsing prints a
+traceback and exits with <code>1</code>. <code>python -m qaechi.parser</code> works the same way.</p>
+<h3 id="cli-parse">parse<a class="headerlink" href="#cli-parse" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>qaechi-parser parse FILE --doc-type TYPE [--field SPEC]... [--lines] [--period P] [--source-kind K]
+</span></code></pre></div>
+<p>Runs <a href="#parse"><code>parse()</code></a> on one local file and prints the <a href="#extraction"><code>Extraction</code></a> as JSON.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FILE</code></td>
+<td></td>
+<td>yes</td>
+<td>Local file to parse</td>
+</tr>
+<tr>
+<td><code>--doc-type</code></td>
+<td></td>
+<td>yes</td>
+<td>Document type</td>
+</tr>
+<tr>
+<td><code>--field</code></td>
+<td></td>
+<td>no</td>
+<td><code>name[:kind[:description]]</code>, repeatable. <code>kind</code> defaults to <code>text</code></td>
+</tr>
+<tr>
+<td><code>--lines</code></td>
+<td>off</td>
+<td>no</td>
+<td>Also extract line items and a total</td>
+</tr>
+<tr>
+<td><code>--period</code></td>
+<td></td>
+<td>no</td>
+<td>Accounting period</td>
+</tr>
+<tr>
+<td><code>--source-kind</code></td>
+<td></td>
+<td>no</td>
+<td>Picks between parsers of the same type</td>
+</tr>
+</tbody>
+</table>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>examples/ledger.csv<span class="w"> </span>--doc-type<span class="w"> </span>ledger
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>contract.pdf<span class="w"> </span>--doc-type<span class="w"> </span>contract<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="w">  </span>--field<span class="w"> </span><span class="s2">"party:text:the counterparty name"</span><span class="w"> </span>--field<span class="w"> </span><span class="s2">"fee:integer:monthly fee"</span>
+</span></code></pre></div>
+<h3 id="cli-serve">serve<a class="headerlink" href="#cli-serve" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>qaechi-parser serve [--host HOST] [--port PORT] [--reload]
+</span></code></pre></div>
+<p>Runs the <a href="#http-api">HTTP API</a> with Uvicorn. Needs the <code>server</code> extra.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--host</code></td>
+<td><code>127.0.0.1</code></td>
+<td>Address to bind. Keep it on loopback or a private network</td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td><code>3100</code></td>
+<td>Port</td>
+</tr>
+<tr>
+<td><code>--reload</code></td>
+<td>off</td>
+<td>Restart on code changes (development)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cli-worker">worker<a class="headerlink" href="#cli-worker" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>qaechi-parser worker [--processes N]
+</span></code></pre></div>
+<p>Runs Kafka consumers that execute queued jobs. Needs the <code>kafka</code> extra and
+<code>QAECHI_KAFKA_BOOTSTRAP_SERVERS</code>. See <a href="../queue-mode/">Queue mode</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--processes</code></td>
+<td><code>QAECHI_WORKER_PROCESSES</code> or <code>1</code></td>
+<td>Consumer processes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cli-parsers">parsers<a class="headerlink" href="#cli-parsers" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>qaechi-parser parsers
+</span></code></pre></div>
+<p>Prints one registered parser per line: name, version, document types and extensions,
+separated by tabs.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>ledger  1   ledger  .csv,.xlsx,.xlsm
+</span></code></pre></div>
+<hr />
+<h2 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
+<p>Shared by Python and HTTP. The <strong>Name</strong> column is the JSON key; in Python use the snake_case
+form (<code>documentId</code> → <code>document_id</code>). Python models live in <code>qaechi.parser.schemas</code>.</p>
+<h3 id="extraction">Extraction<a class="headerlink" href="#extraction" title="Permanent link">&para;</a></h3>
+<p>The result of one parse. A proposal: your code decides whether to accept it.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td></td>
+<td>Result ID</td>
+</tr>
+<tr>
+<td><code>jobId</code></td>
+<td>string | null</td>
+<td><code>null</code></td>
+<td>The job it came from. <code>null</code> for <code>parse()</code> and the CLI</td>
+</tr>
+<tr>
+<td><code>documentId</code></td>
+<td>string</td>
+<td></td>
+<td>From the request</td>
+</tr>
+<tr>
+<td><code>docType</code></td>
+<td>string</td>
+<td></td>
+<td>From the request</td>
+</tr>
+<tr>
+<td><code>route</code></td>
+<td><code>parser</code> | <code>llm</code> | <code>stub</code></td>
+<td></td>
+<td>How it was read. <code>stub</code>: nothing was read</td>
+</tr>
+<tr>
+<td><code>parser</code></td>
+<td>string | null</td>
+<td><code>null</code></td>
+<td>Parser name on the <code>parser</code> route</td>
+</tr>
+<tr>
+<td><code>parserVersion</code></td>
+<td>string | null</td>
+<td><code>null</code></td>
+<td><code>{parser}-{version}</code>, or <code>llm-{model}-p{prompt}</code> on the <code>llm</code> route</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td>map of <a href="#fieldvalue"><code>FieldValue</code></a></td>
+<td><code>{}</code></td>
+<td>One entry per requested field, keyed by name</td>
+</tr>
+<tr>
+<td><code>lines</code></td>
+<td><a href="#lineitem"><code>LineItem</code></a>[]</td>
+<td><code>[]</code></td>
+<td>Line items</td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td><a href="#fieldvalue"><code>FieldValue</code></a> | null</td>
+<td><code>null</code></td>
+<td>Total of the line items</td>
+</tr>
+<tr>
+<td><code>groundedness</code></td>
+<td><code>yes</code> | <code>no</code> | <code>unknown</code></td>
+<td><code>unknown</code></td>
+<td>See <a href="#groundedness">Groundedness</a></td>
+</tr>
+<tr>
+<td><code>quoteCheck</code></td>
+<td><a href="#quotecheck"><code>QuoteCheck</code></a></td>
+<td></td>
+<td>Quotes not found in the source</td>
+</tr>
+<tr>
+<td><code>stub</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td><code>true</code> when nothing was read. Never accept stub values</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>string[]</td>
+<td><code>[]</code></td>
+<td>What was skipped or cut, such as pages with no text</td>
+</tr>
+<tr>
+<td><code>payload</code></td>
+<td>object</td>
+<td><code>{}</code></td>
+<td>Extra data from a parser; <code>retrieval</code> details when <code>QAECHI_RETRIEVE</code> is on</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>datetime</td>
+<td></td>
+<td>ISO 8601, UTC</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fieldvalue">FieldValue<a class="headerlink" href="#fieldvalue" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>value</code></td>
+<td>string | integer | number | null</td>
+<td><code>null</code></td>
+<td>The value. <code>null</code> means no evidence was found</td>
+</tr>
+<tr>
+<td><code>confidence</code></td>
+<td>number</td>
+<td><code>0.0</code></td>
+<td>0 to 1. Parsers usually give <code>1.0</code></td>
+</tr>
+<tr>
+<td><code>provenance</code></td>
+<td><a href="#provenance"><code>Provenance</code></a> | null</td>
+<td><code>null</code></td>
+<td>Where it was read</td>
+</tr>
+</tbody>
+</table>
+<h3 id="provenance">Provenance<a class="headerlink" href="#provenance" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>documentId</code></td>
+<td>string</td>
+<td></td>
+<td>The document</td>
+</tr>
+<tr>
+<td><code>chunkId</code></td>
+<td>integer | null</td>
+<td><code>null</code></td>
+<td>Chunk the quote is in (<code>llm</code> route)</td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>integer | null</td>
+<td><code>null</code></td>
+<td>Page number, from 1</td>
+</tr>
+<tr>
+<td><code>quote</code></td>
+<td>string</td>
+<td></td>
+<td>The text the value was read from, cut from the source as is</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lineitem">LineItem<a class="headerlink" href="#lineitem" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>label</code></td>
+<td>string</td>
+<td>Line description</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td><a href="#fieldvalue"><code>FieldValue</code></a></td>
+<td>Amount with its evidence</td>
+</tr>
+</tbody>
+</table>
+<h3 id="quotecheck">QuoteCheck<a class="headerlink" href="#quotecheck" title="Permanent link">&para;</a></h3>
+<p>Filled on the <code>llm</code> route. The service holds the source text, so it checks that each quote the
+model returned is really in it. Matching ignores width forms, typographic quotes and dashes,
+table pipes, bold markers and runs of spaces; digits, signs and order must match exactly.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>checked</code></td>
+<td>integer</td>
+<td><code>0</code></td>
+<td>Quotes checked</td>
+</tr>
+<tr>
+<td><code>notInSource</code></td>
+<td>string[]</td>
+<td><code>[]</code></td>
+<td>Fields whose quote was not found. Each one needs a human</td>
+</tr>
+</tbody>
+</table>
+<h3 id="groundedness">Groundedness<a class="headerlink" href="#groundedness" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>yes</code></td>
+<td>Read by a parser, or a model grader found the values supported</td>
+</tr>
+<tr>
+<td><code>no</code></td>
+<td>The model grader found a value not supported by the text</td>
+</tr>
+<tr>
+<td><code>unknown</code></td>
+<td>Stub, no model configured, nothing to grade, or grading failed</td>
+</tr>
+</tbody>
+</table>
+<p>The grader is also a model, so treat it as a signal. Base hard decisions on <code>stub</code>,
+<code>quoteCheck</code> and your own checks.</p>
+<h3 id="fieldspec">FieldSpec<a class="headerlink" href="#fieldspec" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td></td>
+<td>yes</td>
+<td>Letters, digits and <code>_</code>, starting with a letter or <code>_</code>, up to 64 characters</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>text</code> | <code>integer</code> | <code>number</code> | <code>date</code></td>
+<td><code>text</code></td>
+<td>no</td>
+<td>Value type. <code>integer</code> and <code>number</code> turn <code>1,200</code> into <code>1200</code> and <code>(5000)</code> into <code>-5000</code></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td><code>""</code></td>
+<td>no</td>
+<td>Hint for the model, up to 500 characters</td>
+</tr>
+</tbody>
+</table>
+<h3 id="jobrequest">JobRequest<a class="headerlink" href="#jobrequest" title="Permanent link">&para;</a></h3>
+<p>The body of <a href="#post-jobs"><code>POST /jobs</code></a>; the parameter table there lists every field.</p>
+<h3 id="job">Job<a class="headerlink" href="#job" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jobId</code></td>
+<td>string</td>
+<td></td>
+<td>Job ID</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>queued</code> | <code>running</code> | <code>succeeded</code> | <code>failed</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>documentId</code></td>
+<td>string</td>
+<td></td>
+<td>From the request</td>
+</tr>
+<tr>
+<td><code>docType</code></td>
+<td>string</td>
+<td></td>
+<td>From the request</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>datetime</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>finishedAt</code></td>
+<td>datetime | null</td>
+<td><code>null</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>string | null</td>
+<td><code>null</code></td>
+<td>Message for people. Can change between releases</td>
+</tr>
+<tr>
+<td><code>errorCode</code></td>
+<td>string | null</td>
+<td><code>null</code></td>
+<td>Failure class for programs: see <a href="#error-codes">Error codes</a></td>
+</tr>
+<tr>
+<td><code>resultId</code></td>
+<td>string | null</td>
+<td><code>null</code></td>
+<td>Set when <code>succeeded</code></td>
+</tr>
+<tr>
+<td><code>attempts</code></td>
+<td>integer</td>
+<td><code>0</code></td>
+<td>Deliveries in queue mode; <code>0</code> for in-process jobs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="extractionlist">ExtractionList<a class="headerlink" href="#extractionlist" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>items</code></td>
+<td><code>ExtractionSummary</code>[]</td>
+<td>Newest first. Each has <code>id</code>, <code>jobId</code>, <code>documentId</code>, <code>docType</code>, <code>route</code>, <code>parser</code>, <code>groundedness</code>, <code>stub</code>, <code>createdAt</code></td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>integer</td>
+<td>All matching results</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>integer</td>
+<td>Page size used</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>integer</td>
+<td>Offset used</td>
+</tr>
+</tbody>
+</table>
+<h3 id="parserinfo">ParserInfo<a class="headerlink" href="#parserinfo" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Parser name</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>string</td>
+<td>Parser version</td>
+</tr>
+<tr>
+<td><code>docTypes</code></td>
+<td>string[]</td>
+<td>Document types it reads</td>
+</tr>
+<tr>
+<td><code>extensions</code></td>
+<td>string[]</td>
+<td>File extensions it reads</td>
+</tr>
+<tr>
+<td><code>sourceKinds</code></td>
+<td>string[]</td>
+<td><code>sourceKind</code> values it is limited to. Empty means any</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gate">Gate on the caller side<a class="headerlink" href="#gate" title="Permanent link">&para;</a></h3>
+<p>A simple rule before you store values:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stub</code> is <code>true</code></td>
+<td>Reject</td>
+</tr>
+<tr>
+<td><code>quoteCheck.notInSource</code> is not empty</td>
+<td>Send those fields to a person</td>
+</tr>
+<tr>
+<td>A value you need has <code>provenance: null</code></td>
+<td>Send to a person; do not store it as zero</td>
+</tr>
+<tr>
+<td><code>groundedness</code> is <code>unknown</code> or <code>no</code></td>
+<td>Send to a person</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<h3 id="http-status-codes">HTTP status codes<a class="headerlink" href="#http-status-codes" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Body</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>202</code></td>
+<td><a href="#job"><code>Job</code></a></td>
+<td><code>POST /jobs</code> accepted</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td><code>{"detail": "unauthorized"}</code></td>
+<td><code>X-Internal-Token</code> missing or wrong</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td><code>{"detail": "job not found"}</code> or <code>"result not found"</code></td>
+<td>Unknown ID, or the in-memory store was reset by a restart</td>
+</tr>
+<tr>
+<td><code>422</code></td>
+<td><code>{"detail": [...]}</code></td>
+<td>Body or query does not match the schema</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td><code>{"detail": "QAECHI_INTERNAL_TOKEN is not set. ..."}</code></td>
+<td>The service has no token configured</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td><code>{"detail": "queue unavailable, try again"}</code></td>
+<td>Queue mode and Kafka could not take the job</td>
+</tr>
+</tbody>
+</table>
+<p>A problem with the document itself is not an HTTP error: the job ends <code>failed</code> with an <code>errorCode</code>.</p>
+<h3 id="error-codes">Error codes<a class="headerlink" href="#error-codes" title="Permanent link">&para;</a></h3>
+<p>Set as <code>errorCode</code> on a failed <a href="#job"><code>Job</code></a> and in <a href="../queue-mode/#result-events">result events</a>.</p>
+<table>
+<thead>
+<tr>
+<th><code>errorCode</code></th>
+<th>Meaning</th>
+<th>Retry helps?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source_not_found</code></td>
+<td>The source does not exist</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>source_too_large</code></td>
+<td>Over <code>QAECHI_SOURCE_MAX_MB</code> or the model input limits</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>unsupported_format</code></td>
+<td>No reader or parser for the file, it is encrypted, or a parser rejected the layout</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>invalid_request</code></td>
+<td>The request cannot run as given (path leaves the source folder, nothing to extract)</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>The job ran past <code>QAECHI_JOB_TIMEOUT_SECONDS</code></td>
+<td>Maybe</td>
+</tr>
+<tr>
+<td><code>rate_limited</code></td>
+<td>The model provider kept refusing calls</td>
+<td>Later</td>
+</tr>
+<tr>
+<td><code>upstream_error</code></td>
+<td>A source store or model provider failed</td>
+<td>Maybe</td>
+</tr>
+<tr>
+<td><code>max_attempts</code></td>
+<td>Delivered <code>QAECHI_WORKER_MAX_ATTEMPTS</code> times without finishing</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>Anything else, or a code you do not know</td>
+<td>Maybe</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
+<p>Settings are environment variables. A <code>.env</code> file in the working directory is read when
+<code>python-dotenv</code> is installed. Only <code>QAECHI_INTERNAL_TOKEN</code> is required, and only for the HTTP
+routes; anything else that is missing turns its feature off, and <code>GET /health</code> shows what is on.
+A value that does not parse falls back to the default.</p>
+<h3 id="service">Service<a class="headerlink" href="#service" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_INTERNAL_TOKEN</code></td>
+<td><em>(required for HTTP)</em></td>
+<td>Shared token for <code>X-Internal-Token</code></td>
+</tr>
+<tr>
+<td><code>QAECHI_API_DOCS</code></td>
+<td>off</td>
+<td><code>on</code> serves <code>/docs</code> and <code>/openapi.json</code>. Keep off in production</td>
+</tr>
+<tr>
+<td><code>QAECHI_PLUGINS</code></td>
+<td></td>
+<td>Comma-separated modules with <a href="#parser-plugins">parser plugins</a></td>
+</tr>
+<tr>
+<td><code>QAECHI_MEMORY_MAX_RESULTS</code></td>
+<td><code>1000</code></td>
+<td>Results kept by the in-memory store</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h3>
+<p>The first one set wins: S3, then URL, then folder. With none set, jobs run as stubs.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_SOURCE_S3</code></td>
+<td></td>
+<td><code>s3://bucket/prefix</code>. Needs the <code>s3</code> extra; credentials from the standard AWS chain</td>
+</tr>
+<tr>
+<td><code>QAECHI_S3_ENDPOINT_URL</code></td>
+<td></td>
+<td>For S3-compatible stores (MinIO, R2, Supabase Storage). Unset for AWS</td>
+</tr>
+<tr>
+<td><code>QAECHI_SOURCE_URL</code></td>
+<td></td>
+<td>Reads <code>{url}/{source}</code> over HTTP</td>
+</tr>
+<tr>
+<td><code>QAECHI_SOURCE_TOKEN</code></td>
+<td></td>
+<td>Bearer token for <code>QAECHI_SOURCE_URL</code></td>
+</tr>
+<tr>
+<td><code>QAECHI_SOURCE_DIR</code></td>
+<td></td>
+<td>Reads files under this folder</td>
+</tr>
+<tr>
+<td><code>QAECHI_SOURCE_MAX_MB</code></td>
+<td><code>100</code></td>
+<td>Larger sources fail with <code>source_too_large</code></td>
+</tr>
+<tr>
+<td><code>QAECHI_PDF_PASSWORD</code></td>
+<td></td>
+<td>Password for encrypted PDFs</td>
+</tr>
+<tr>
+<td><code>QAECHI_PDF_ENGINE</code></td>
+<td><code>auto</code></td>
+<td><code>pdfplumber</code>, <code>pymupdf</code>, or <code>auto</code> (pymupdf when installed)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="model">Model<a class="headerlink" href="#model" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OPENAI_API_KEY</code></td>
+<td></td>
+<td>Turns on the <code>llm</code> route and grading (with the <code>llm</code> extra)</td>
+</tr>
+<tr>
+<td><code>QAECHI_LLM_MODEL</code></td>
+<td><code>gpt-4o-mini</code></td>
+<td>Chat model. See <a href="../models/">Choosing an LLM</a></td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_MODEL</code></td>
+<td><code>text-embedding-3-small</code></td>
+<td>Embedding model for retrieval</td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_DIM</code></td>
+<td><code>768</code></td>
+<td>Embedding size. Changing it means re-indexing</td>
+</tr>
+<tr>
+<td><code>QAECHI_LLM_TIMEOUT_SECONDS</code></td>
+<td><code>120</code></td>
+<td>Per model call</td>
+</tr>
+<tr>
+<td><code>QAECHI_LLM_MAX_RETRIES</code></td>
+<td><code>2</code></td>
+<td>Retries per model call</td>
+</tr>
+</tbody>
+</table>
+<h3 id="limits-and-pipeline">Limits and pipeline<a class="headerlink" href="#limits-and-pipeline" title="Permanent link">&para;</a></h3>
+<p>Inputs over a limit fail instead of being cut. Retrieval and rewrite change results, so measure
+before turning them on.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_JOB_TIMEOUT_SECONDS</code></td>
+<td><code>1800</code></td>
+<td>A job stops with <code>timeout</code> after this</td>
+</tr>
+<tr>
+<td><code>QAECHI_LLM_MAX_INPUT_CHARS</code></td>
+<td><code>200000</code></td>
+<td>Text sent to the model in one call</td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBED_MAX_CHUNKS</code></td>
+<td><code>3000</code></td>
+<td>Chunks embedded for one document</td>
+</tr>
+<tr>
+<td><code>QAECHI_RETRIEVE</code></td>
+<td>off</td>
+<td><code>on</code> sends only the relevant chunks of long documents</td>
+</tr>
+<tr>
+<td><code>QAECHI_RETRIEVE_MIN_CHARS</code></td>
+<td><code>12000</code></td>
+<td>Documents shorter than this are sent whole</td>
+</tr>
+<tr>
+<td><code>QAECHI_SEARCH_MIN_SCORE</code></td>
+<td><code>0.30</code></td>
+<td>Lowest similarity kept by retrieval, 0 to 1</td>
+</tr>
+<tr>
+<td><code>QAECHI_REWRITE</code></td>
+<td>off</td>
+<td><code>on</code> extracts once more with the full text when grading says <code>no</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="storage-queue-cache-and-telemetry">Storage, queue, cache and telemetry<a class="headerlink" href="#storage-queue-cache-and-telemetry" title="Permanent link">&para;</a></h3>
+<p>These have their own pages with full tables.</p>
+<table>
+<thead>
+<tr>
+<th>Variables</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_DATABASE_URL</code>, <code>QAECHI_DATABASE_POOL_SIZE</code>, <code>QAECHI_QUEUE</code>, <code>QAECHI_KAFKA_*</code>, <code>QAECHI_WORKER_*</code></td>
+<td><a href="../queue-mode/#settings">Queue mode</a></td>
+</tr>
+<tr>
+<td><code>QAECHI_REDIS_URL</code>, <code>QAECHI_CACHE*</code>, <code>QAECHI_LLM_RPM</code>, <code>QAECHI_LLM_TPM</code>, <code>QAECHI_LLM_MAX_WAIT_SECONDS</code>, <code>QAECHI_LLM_RATE_LIMIT_RETRIES</code></td>
+<td><a href="../caching-and-rate-limits/#settings">Caching and rate limits</a></td>
+</tr>
+<tr>
+<td><code>OTEL_EXPORTER_OTLP_ENDPOINT</code>, <code>OTEL_SERVICE_NAME</code>, <code>QAECHI_OTEL</code></td>
+<td><a href="../observability/">Observability</a></td>
+</tr>
+</tbody>
+</table>
+<p>Every variable with a comment: <a href="https://github.com/qaechi/qaechi-parser/blob/main/.env.example"><code>.env.example</code></a>.</p>
 
 
 
