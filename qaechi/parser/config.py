@@ -228,6 +228,16 @@ def worker_max_attempts() -> int:
     return _int("QAECHI_WORKER_MAX_ATTEMPTS", 3)
 
 
+def health_port() -> int | None:
+    # The worker's optional health port (health.py). Off when unset.
+    port = _int("QAECHI_HEALTH_PORT", 0)
+    return port if 0 < port < 65536 else None
+
+
+def health_host() -> str:
+    return _get("QAECHI_HEALTH_HOST") or "0.0.0.0"
+
+
 # Redis: shared result cache and LLM rate limit across the API and every worker.
 def redis_url() -> str | None:
     # redis://host:6379/0 or rediss:// for TLS. Needs the [redis] extra.
