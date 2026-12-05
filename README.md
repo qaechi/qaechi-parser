@@ -295,7 +295,34 @@ license from Artifex. Install `pymupdf` only if those terms work for you. When b
 engines are installed, `auto` picks pymupdf so existing installs keep their output; set
 `QAECHI_PDF_ENGINE=pdfplumber` to keep AGPL code out of the process.
 
-Docker (no AGPL packages by default; add `--build-arg EXTRAS=...,pymupdf` to opt in): `docker build -t qaechi-parser . && docker run -p 127.0.0.1:3100:3100 --env-file .env qaechi-parser`
+## Container image
+
+```bash
+docker run -p 127.0.0.1:3100:3100 --env-file .env ghcr.io/qaechi/parser:2.6
+```
+
+Built from the PyPI release of the same version with every extra (`all`), for linux/amd64 and
+linux/arm64, running as a non-root user (uid 10001). Tags: `2.6.x`, `2.6` and `2` point to the
+newest build. `2.6.x-r1` never changes; a rebuild on a newer base image gets the next revision
+(`-r2`). There is no `latest`.
+
+The default command is the HTTP API. For the Kafka worker, run
+`docker run --env-file .env --no-healthcheck ghcr.io/qaechi/parser:2.6 qaechi-parser worker`.
+The image has every extra except `pymupdf`, so it contains no AGPL code; to opt in, build it
+yourself with `--build-arg EXTRAS=all,pymupdf`.
+
+Every image is signed with cosign (keyless) and carries build provenance and an SBOM:
+
+```bash
+cosign verify ghcr.io/qaechi/parser:2.6 \
+  --certificate-identity https://github.com/qaechi/qaechi-parser/.github/workflows/image.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+gh attestation verify oci://ghcr.io/qaechi/parser:2.6 --repo qaechi/qaechi-parser
+```
+
+To build from this checkout: `docker build -t qaechi-parser .` (`--build-arg EXTRAS=...` to choose the
+extras). For the whole stack (Kafka, PostgreSQL, parser workers, sink, batch, Grafana) use
+[qaechi-stack](https://github.com/qaechi/qaechi-stack).
 
 ## Roadmap
 

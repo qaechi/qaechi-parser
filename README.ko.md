@@ -123,6 +123,34 @@ NBSP), 따옴표·대시 모양, 로더가 붙인 마크다운(`|`, `**`, `__`, 
 반복되는 양식은 플러그인으로 직접 읽게 할 수 있습니다. 작성법은 [README.md](README.md#write-a-parser-plugin)
 와 [`examples/key_value_parser.py`](examples/key_value_parser.py) 를 보세요.
 
+## 컨테이너 이미지
+
+```bash
+docker run -p 127.0.0.1:3100:3100 --env-file .env ghcr.io/qaechi/parser:2.6
+```
+
+같은 버전의 PyPI 릴리스를 모든 extra(`all`)와 함께 설치해 linux/amd64, linux/arm64용으로 빌드하며,
+non-root 사용자(uid 10001)로 실행됩니다. 태그 `2.6.x`, `2.6`, `2`은 가장 최근 빌드를 가리킵니다.
+`2.6.x-r1`은 바뀌지 않고, 새 베이스 이미지로 다시 빌드하면 다음 리비전(`-r2`)이 붙습니다. `latest`는 없습니다.
+
+기본 명령은 HTTP API입니다. Kafka worker는
+`docker run --env-file .env --no-healthcheck ghcr.io/qaechi/parser:2.6 qaechi-parser worker`로 기동합니다.
+이미지에는 `pymupdf`를 뺀 모든 extra가 들어 있어 AGPL 코드가 없습니다. 필요하면
+`--build-arg EXTRAS=all,pymupdf`로 직접 빌드합니다.
+
+모든 이미지는 cosign(keyless)으로 서명되고 빌드 출처 증명과 SBOM이 함께 올라갑니다.
+
+```bash
+cosign verify ghcr.io/qaechi/parser:2.6 \
+  --certificate-identity https://github.com/qaechi/qaechi-parser/.github/workflows/image.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+gh attestation verify oci://ghcr.io/qaechi/parser:2.6 --repo qaechi/qaechi-parser
+```
+
+이 저장소에서 직접 빌드하려면 `docker build -t qaechi-parser .`을 실행합니다(`--build-arg EXTRAS=...`로
+extra 선택). Kafka, PostgreSQL, parser worker, sink, batch, Grafana까지 한 번에 기동하려면
+[qaechi-stack](https://github.com/qaechi/qaechi-stack)을 사용합니다.
+
 ## 참여하기
 
 이슈와 PR 을 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md) 를 먼저 읽어 주세요. 질문과 아이디어는

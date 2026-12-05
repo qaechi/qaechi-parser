@@ -1,14 +1,43 @@
-FROM python:3.12-slim
-
-WORKDIR /app
-COPY pyproject.toml README.md LICENSE NOTICE ./
-COPY qaechi ./qaechi
-# No AGPL packages by default. Add ",pymupdf" to opt in to the AGPL-3.0 PDF engine.
-ARG EXTRAS=parse,server,otel,kafka,postgres,mysql,mongodb
-RUN pip install --no-cache-dir ".[${EXTRAS}]" && useradd --create-home qaechi
-USER qaechi
-
-EXPOSE 3100
-# 0.0.0.0 is needed inside the container. Publish it on loopback only:
+# syntax=docker/dockerfile:1
+# qaechi-parser image: the HTTP API (the default command) and, with `qaechi-parser worker`, the Kafka worker.
+#
+# Releases are built from the PyPI package of the same version and published as
+# ghcr.io/qaechi/parser by .github/workflows/image.yml:
+#   docker build --build-arg VERSION=1.2.3 -t qaechi-parser .
+# Without VERSION this checkout is installed instead (CI and local development):
+#   docker build -t qaechi-parser .
 #   docker run -p 127.0.0.1:3100:3100 --env-file .env qaechi-parser
-CMD ["uvicorn", "qaechi.parser.api:app", "--host", "0.0.0.0", "--port", "3100"]
+#
+# The base image is pinned by digest and Dependabot proposes new ones. A released version is
+# rebuilt on a newer base as the next revision (for example 1.2.3-r2), see image.yml.
+FROM python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+
+LABEL org.opencontainers.image.source="https://github.com/qaechi/qaechi-parser" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+ARG VERSION=
+# `all` is every extra except pymupdf, so the image has no AGPL code. Add ",pymupdf" in your
+# own build to opt in to the AGPL-3.0 PDF engine (see the license note in the README).
+ARG EXTRAS=all
+# Debian security updates first: the base image can lag behind them by days.
+# Installers are removed at the end: the service never installs anything at runtime, and pip
+# vendors an old copy of setuptools' pkg_resources that scanners report.
+# The checkout is mounted only for this step (read-write, changes are thrown away), so source
+# builds leave nothing of it in the image.
+RUN --mount=type=bind,target=/src,rw \
+    apt-get update && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir --upgrade pip \
+ && if [ -n "$VERSION" ]; then spec="qaechi-parser[${EXTRAS}]==${VERSION}"; else spec="/src[${EXTRAS}]"; fi \
+ && pip install --no-cache-dir "$spec" \
+ && python -m pip uninstall -y setuptools wheel pip \
+ && useradd --create-home --uid 10001 qaechi
+USER qaechi
+WORKDIR /home/qaechi
+EXPOSE 3100
+# For the API. A worker container has no HTTP port: run it with --no-healthcheck, or set
+# `healthcheck: disable: true` in compose.
+HEALTHCHECK --interval=10s --timeout=3s --retries=12 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3100/health')"
+# 0.0.0.0 inside the container only. Publish the port on loopback or an internal network.
+CMD ["qaechi-parser", "serve", "--host", "0.0.0.0", "--port", "3100"]
