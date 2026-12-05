@@ -4056,6 +4056,21 @@ A value that does not parse falls back to the default.</p>
 <td><code>1000</code></td>
 <td>Results kept by the in-memory store</td>
 </tr>
+<tr>
+<td><code>QAECHI_LOG_FORMAT</code></td>
+<td><code>text</code></td>
+<td><code>json</code> for one JSON object per line (<a href="../observability/#logs">Logs</a>)</td>
+</tr>
+<tr>
+<td><code>QAECHI_LOG_LEVEL</code></td>
+<td><code>info</code> for the worker, <code>warning</code> otherwise</td>
+<td><code>debug</code>, <code>info</code>, <code>warning</code> or <code>error</code></td>
+</tr>
+<tr>
+<td><code>QAECHI_HEALTH_PORT</code></td>
+<td></td>
+<td>Health port of <code>qaechi-parser worker</code> (<code>GET /health</code>); see <a href="../queue-mode/#settings">Queue mode</a></td>
+</tr>
 </tbody>
 </table>
 <h3 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h3>

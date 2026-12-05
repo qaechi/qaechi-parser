@@ -1785,6 +1785,16 @@ values with <code>GET /results/{resultId}</code>.</p>
 <td>Deliveries of one job before it is marked failed</td>
 </tr>
 <tr>
+<td><code>QAECHI_HEALTH_PORT</code></td>
+<td></td>
+<td>Health port of the worker: <code>GET /health</code> answers 200 while every consumer process runs and has subscribed, 503 otherwise. For Kubernetes probes and container health checks</td>
+</tr>
+<tr>
+<td><code>QAECHI_HEALTH_HOST</code></td>
+<td><code>0.0.0.0</code></td>
+<td>Address of the health port</td>
+</tr>
+<tr>
 <td><code>QAECHI_KAFKA_CONF_*</code></td>
 <td></td>
 <td>Any librdkafka setting: <code>QAECHI_KAFKA_CONF_SECURITY_PROTOCOL=SASL_SSL</code> becomes <code>security.protocol</code></td>
@@ -1798,6 +1808,8 @@ values with <code>GET /results/{resultId}</code>.</p>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">QAECHI_KAFKA_CONF_SASL_PASSWORD</span><span class="o">=</span>...<span class="w">        </span><span class="c1"># from your secret store</span>
 </span></code></pre></div>
 <h2 id="observability">Observability<a class="headerlink" href="#observability" title="Permanent link">&para;</a></h2>
+<p>Log lines of a job carry <code>job.id</code>, <code>run.id</code> and <code>document.id</code>; with <code>QAECHI_LOG_FORMAT=json</code> they are
+one JSON object per line (see <a href="../observability/#logs">Logs</a>).</p>
 <p>With the <code>otel</code> extra on, the worker adds <code>qaechi_queue_messages_total{outcome}</code> (<code>processed</code>,
 <code>duplicate</code>, <code>dlq</code>, <code>gave_up</code>) to the <a href="../observability/">metrics</a>, and one trace follows a job from
 <code>POST /jobs</code> through Kafka to the worker's pipeline steps.</p>

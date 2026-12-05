@@ -1782,6 +1782,16 @@ PostgreSQL, Grafana 대시보드까지 연결된 상태로 제공합니다.</p>
 <td>한 작업을 실패로 기록하기 전 최대 전달 횟수</td>
 </tr>
 <tr>
+<td><code>QAECHI_HEALTH_PORT</code></td>
+<td></td>
+<td>worker의 health 포트. <code>GET /health</code>는 모든 consumer 프로세스가 실행 중이고 구독을 마쳤으면 200, 아니면 503. Kubernetes probe와 컨테이너 health check용</td>
+</tr>
+<tr>
+<td><code>QAECHI_HEALTH_HOST</code></td>
+<td><code>0.0.0.0</code></td>
+<td>health 포트의 주소</td>
+</tr>
+<tr>
 <td><code>QAECHI_KAFKA_CONF_*</code></td>
 <td></td>
 <td>librdkafka 설정 전부: <code>QAECHI_KAFKA_CONF_SECURITY_PROTOCOL=SASL_SSL</code>은 <code>security.protocol</code>이 됨</td>
@@ -1795,6 +1805,8 @@ PostgreSQL, Grafana 대시보드까지 연결된 상태로 제공합니다.</p>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">QAECHI_KAFKA_CONF_SASL_PASSWORD</span><span class="o">=</span>...<span class="w">        </span><span class="c1"># 비밀 저장소에서</span>
 </span></code></pre></div>
 <h2 id="_8">관측성<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<p>작업의 로그 줄에는 <code>job.id</code>, <code>run.id</code>, <code>document.id</code>가 들어갑니다. <code>QAECHI_LOG_FORMAT=json</code>이면 한 줄에 JSON 객체
+하나로 남습니다(<a href="../observability/#logs">로그</a> 참고).</p>
 <p><code>otel</code> extra를 켜면 worker가 <a href="../observability/">지표</a>에 <code>qaechi_queue_messages_total{outcome}</code>(<code>processed</code>,
 <code>duplicate</code>, <code>dlq</code>, <code>gave_up</code>)을 더하고, trace 하나가 <code>POST /jobs</code>에서 Kafka를 거쳐 worker의 파이프라인
 단계까지 이어집니다.</p>
