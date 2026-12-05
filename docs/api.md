@@ -844,6 +844,9 @@ A value that does not parse falls back to the default.
 | `QAECHI_API_DOCS` | off | `on` serves `/docs` and `/openapi.json`. Keep off in production |
 | `QAECHI_PLUGINS` | | Comma-separated modules with [parser plugins](#parser-plugins) |
 | `QAECHI_MEMORY_MAX_RESULTS` | `1000` | Results kept by the in-memory store |
+| `QAECHI_LOG_FORMAT` | `text` | `json` for one JSON object per line ([Logs](observability.md#logs)) |
+| `QAECHI_LOG_LEVEL` | `info` for the worker, `warning` otherwise | `debug`, `info`, `warning` or `error` |
+| `QAECHI_HEALTH_PORT` | | Health port of `qaechi-parser worker` (`GET /health`); see [Queue mode](queue-mode.md#settings) |
 
 ### Sources
 

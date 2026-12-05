@@ -75,6 +75,28 @@ gantt
   save    :5200, 5240
 ```
 
+## Logs
+
+Logs are plain text by default. Set `QAECHI_LOG_FORMAT=json` for one JSON object per line with
+[ECS](https://www.elastic.co/docs/reference/ecs) field names, ready for Elasticsearch, Loki or any
+log shipper. Every line of a job carries its IDs, and the trace and span IDs when tracing is on, so
+a log line leads to its trace:
+
+```json
+{"@timestamp": "2026-12-05T08:00:01.512Z", "log.level": "info", "log.logger": "qaechi.parser.pipeline",
+ "message": "job 7f3c... finished in 2.1s", "service.name": "qaechi-parser", "service.version": "2.7.0",
+ "process.pid": 12, "trace.id": "4bf92f35...", "span.id": "00f067aa...", "job.id": "7f3c...",
+ "document.id": "inv-001", "run.id": "nightly-2026-12-05"}
+```
+
+| Variable | Default | Description |
+|---|---|---|
+| `QAECHI_LOG_FORMAT` | `text` | `json` for one JSON object per line |
+| `QAECHI_LOG_LEVEL` | `info` for the worker, `warning` for the other commands (`-v`: `info`) | `debug`, `info`, `warning` or `error` |
+
+Logs go to stderr. With JSON logs, the HTTP server's access lines use the same format. Logs never
+contain document text, extracted values or quotes: only IDs, counts, timings and error types.
+
 ## Example queries
 
 ```promql

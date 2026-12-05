@@ -16,7 +16,7 @@ import time
 import uuid
 from typing import Any
 
-from .. import telemetry
+from .. import logs, telemetry
 from ..errors import error_code
 from ..schemas import Extraction, FieldSpec, JobRequest
 from ..store import get_store
@@ -38,6 +38,11 @@ def _cleanup(run: dict[str, Any]) -> None:
 
 
 def run_job(job_id: str, req: JobRequest) -> Extraction | None:
+    with logs.context(job_id=job_id, document_id=req.document_id):
+        return _run_job(job_id, req)
+
+
+def _run_job(job_id: str, req: JobRequest) -> Extraction | None:
     started = time.monotonic()
     store = get_store()
     store.update_job(job_id, "running")

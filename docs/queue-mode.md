@@ -151,6 +151,8 @@ values with `GET /results/{resultId}`.
 | `QAECHI_KAFKA_GROUP_ID` | `qaechi-parser-worker` | Consumer group of the workers |
 | `QAECHI_WORKER_PROCESSES` | `1` | Consumer processes per `worker` command |
 | `QAECHI_WORKER_MAX_ATTEMPTS` | `3` | Deliveries of one job before it is marked failed |
+| `QAECHI_HEALTH_PORT` | | Health port of the worker: `GET /health` answers 200 while every consumer process runs and has subscribed, 503 otherwise. For Kubernetes probes and container health checks |
+| `QAECHI_HEALTH_HOST` | `0.0.0.0` | Address of the health port |
 | `QAECHI_KAFKA_CONF_*` | | Any librdkafka setting: `QAECHI_KAFKA_CONF_SECURITY_PROTOCOL=SASL_SSL` becomes `security.protocol` |
 
 For AWS MSK with SASL/SCRAM, for example:
@@ -163,6 +165,9 @@ QAECHI_KAFKA_CONF_SASL_PASSWORD=...        # from your secret store
 ```
 
 ## Observability
+
+Log lines of a job carry `job.id`, `run.id` and `document.id`; with `QAECHI_LOG_FORMAT=json` they are
+one JSON object per line (see [Logs](observability.md#logs)).
 
 With the `otel` extra on, the worker adds `qaechi_queue_messages_total{outcome}` (`processed`,
 `duplicate`, `dlq`, `gave_up`) to the [metrics](observability.md), and one trace follows a job from

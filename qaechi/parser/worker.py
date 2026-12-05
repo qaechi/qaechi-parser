@@ -19,6 +19,10 @@ The offset is committed only after the job is saved. If the process dies mid-job
 redelivers it to another worker (bounded by QAECHI_WORKER_MAX_ATTEMPTS). Any error outside a
 job (database or Kafka down) stops the process without committing, so the container restarts
 and nothing is lost.
+
+QAECHI_HEALTH_PORT starts a health endpoint (health.py): 200 while every consumer process runs
+and has subscribed, 503 otherwise. Log lines of a job carry job.id, run.id and document.id
+(logs.py).
 """
 
 from __future__ import annotations
@@ -28,10 +32,10 @@ import multiprocessing
 import signal
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
-from . import config, registry, telemetry
+from . import config, health, logs, registry, telemetry
 from .jobqueue import Headers, carrier_from, decode_message, encode_result, headers_from, publish
 from .store import Store, get_store
 
@@ -51,6 +55,11 @@ def handle(value: bytes | None, headers: Headers | None, *, store: Store,
              [*(headers or []), ("qaechi-error", str(exc).encode())])
         return "dlq"
 
+    with logs.context(job_id=msg.job_id, run_id=msg.run_id, document_id=msg.request.document_id):
+        return _handle(msg, headers, store=store, send=send)
+
+
+def _handle(msg: Any, headers: Headers | None, *, store: Store, send: Publish) -> str:
     job_id, req = msg.job_id, msg.request
     carrier = carrier_from(headers)
     if store.get_job(job_id) is None:
@@ -92,8 +101,9 @@ def _send(topic: str, key: str, value: bytes, headers: Headers) -> None:
     publish(topic, key, value, headers)
 
 
-def consume(stop: Callable[[], bool]) -> None:
-    """Consume until stop() is true. Raises on infrastructure errors (caller exits non-zero)."""
+def consume(stop: Callable[[], bool], on_ready: Callable[[], None] | None = None) -> None:
+    """Consume until stop() is true. Raises on infrastructure errors (caller exits non-zero).
+    on_ready() is called once the consumer has subscribed (for the health endpoint)."""
     from confluent_kafka import Consumer, KafkaError
 
     from .jobqueue import client_conf
@@ -114,6 +124,8 @@ def consume(stop: Callable[[], bool]) -> None:
     consumer.subscribe([config.kafka_topic_jobs()])
     log.info("worker consuming %s as group %s", config.kafka_topic_jobs(),
              config.kafka_group_id())
+    if on_ready is not None:
+        on_ready()
     try:
         while not stop():
             msg = consumer.poll(1.0)
@@ -133,9 +145,8 @@ def consume(stop: Callable[[], bool]) -> None:
         consumer.close()
 
 
-def _child(index: int) -> None:
-    logging.basicConfig(level=logging.INFO,
-                        format=f"%(asctime)s %(levelname)s worker-{index} %(name)s %(message)s")
+def _child(index: int, ready: Any = None) -> None:
+    logs.setup(logging.INFO, label=f"worker-{index} ")
     stopping = False
 
     def on_signal(*_: Any) -> None:
@@ -144,23 +155,45 @@ def _child(index: int) -> None:
 
     signal.signal(signal.SIGTERM, on_signal)
     signal.signal(signal.SIGINT, on_signal)
+    def on_ready() -> None:
+        if ready is not None:
+            ready[index] = 1
+
     try:
-        consume(lambda: stopping)
+        consume(lambda: stopping, on_ready)
     except Exception:  # noqa: BLE001 - log and let the supervisor restart us
         logging.getLogger(__name__).exception("worker %d stopped on an error", index)
         sys.exit(1)
 
 
+def health_check(ready: Sequence[int], alive: Callable[[], int]) -> tuple[bool, dict[str, Any]]:
+    """Healthy when every consumer process is alive and has subscribed."""
+    processes, consuming, running = len(ready), sum(1 for r in ready if r), alive()
+    body = {"processes": processes, "alive": running, "consuming": consuming}
+    return running == processes and consuming == processes, body
+
+
+def _start_health(ready: Sequence[int], alive: Callable[[], int]) -> None:
+    port = config.health_port()
+    if port is not None:
+        health.serve(port, lambda: health_check(ready, alive), host=config.health_host())
+
+
 def run(processes: int) -> int:
     """Run `processes` consumers. Returns non-zero if any of them failed."""
-    if processes <= 1:
-        _child(0)
-        return 0
     ctx = multiprocessing.get_context("spawn")
-    procs = [ctx.Process(target=_child, args=(i,), name=f"qaechi-worker-{i}")
+    ready = ctx.Array("b", max(processes, 1), lock=False)
+    if processes <= 1:
+        logs.setup(logging.INFO, label="worker-0 ")
+        _start_health(ready, lambda: 1)
+        _child(0, ready)
+        return 0
+    logs.setup(logging.INFO)
+    procs = [ctx.Process(target=_child, args=(i, ready), name=f"qaechi-worker-{i}")
              for i in range(processes)]
     for p in procs:
         p.start()
+    _start_health(ready, lambda: sum(1 for p in procs if p.is_alive()))
 
     def forward(_signum: int, _frame: Any) -> None:
         # SIGTERM to each child: it finishes its current job, commits and exits.

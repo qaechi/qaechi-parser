@@ -73,6 +73,28 @@ gantt
   save    :5200, 5240
 ```
 
+## 로그 { #logs }
+
+기본은 일반 텍스트입니다. `QAECHI_LOG_FORMAT=json`으로 지정하면 한 줄에 JSON 객체 하나를
+[ECS](https://www.elastic.co/docs/reference/ecs) 필드 이름으로 남기므로 Elasticsearch, Loki 등 로그 수집기에서
+바로 읽습니다. 작업의 모든 줄에 작업 ID가 들어가고, trace가 켜져 있으면 trace ID와 span ID도 들어가서
+로그 한 줄에서 해당 trace로 이어집니다.
+
+```json
+{"@timestamp": "2026-12-05T08:00:01.512Z", "log.level": "info", "log.logger": "qaechi.parser.pipeline",
+ "message": "job 7f3c... finished in 2.1s", "service.name": "qaechi-parser", "service.version": "2.7.0",
+ "process.pid": 12, "trace.id": "4bf92f35...", "span.id": "00f067aa...", "job.id": "7f3c...",
+ "document.id": "inv-001", "run.id": "nightly-2026-12-05"}
+```
+
+| 변수 | 기본값 | 설명 |
+|---|---|---|
+| `QAECHI_LOG_FORMAT` | `text` | `json`이면 한 줄에 JSON 객체 하나 |
+| `QAECHI_LOG_LEVEL` | worker는 `info`, 다른 명령은 `warning`(`-v`면 `info`) | `debug`, `info`, `warning`, `error` |
+
+로그는 stderr로 나갑니다. JSON 로그에서는 HTTP 서버의 접속 로그도 같은 형식으로 남습니다. 로그에는 문서 본문,
+추출 값, 인용문을 남기지 않고 ID, 건수, 시간, 오류 유형만 남깁니다.
+
 ## 쿼리 예시
 
 ```promql

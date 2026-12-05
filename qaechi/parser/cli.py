@@ -36,7 +36,10 @@ def _serve(args: argparse.Namespace) -> int:
               file=sys.stderr)
         return 2
 
-    uvicorn.run("qaechi.parser.api:app", host=args.host, port=args.port, reload=args.reload)
+    from . import logs
+
+    uvicorn.run("qaechi.parser.api:app", host=args.host, port=args.port, reload=args.reload,
+                **logs.uvicorn_options())
     return 0
 
 
@@ -103,8 +106,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("parsers", help="list registered parsers").set_defaults(func=_parsers)
 
     args = parser.parse_args(argv)
-    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
-                        format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    from . import logs
+
+    # QAECHI_LOG_FORMAT=json|text and QAECHI_LOG_LEVEL (logs.py). The worker sets up its own
+    # processes the same way.
+    logs.setup(logging.INFO if args.verbose else logging.WARNING)
     return args.func(args)
 
 

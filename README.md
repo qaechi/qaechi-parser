@@ -269,6 +269,8 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_PLUGINS` | | comma-separated modules to import |
 | `QAECHI_PDF_PASSWORD` | | for encrypted PDFs |
 | `QAECHI_PDF_ENGINE` | `auto` | `pdfplumber`, `pymupdf`, or `auto` (pymupdf when installed, else pdfplumber) |
+| `QAECHI_LOG_FORMAT` / `QAECHI_LOG_LEVEL` | `text` | `json` for one JSON object per line with job, run and trace IDs |
+| `QAECHI_HEALTH_PORT` | | health port of the worker (`GET /health`), for Kubernetes probes |
 
 All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/main/.env.example).
 

@@ -148,6 +148,8 @@ polling 대신 이 이벤트를 구독해 문서가 끝나는 즉시 내 시스�
 | `QAECHI_KAFKA_GROUP_ID` | `qaechi-parser-worker` | worker의 consumer group |
 | `QAECHI_WORKER_PROCESSES` | `1` | `worker` 명령 하나의 consumer 프로세스 수 |
 | `QAECHI_WORKER_MAX_ATTEMPTS` | `3` | 한 작업을 실패로 기록하기 전 최대 전달 횟수 |
+| `QAECHI_HEALTH_PORT` | | worker의 health 포트. `GET /health`는 모든 consumer 프로세스가 실행 중이고 구독을 마쳤으면 200, 아니면 503. Kubernetes probe와 컨테이너 health check용 |
+| `QAECHI_HEALTH_HOST` | `0.0.0.0` | health 포트의 주소 |
 | `QAECHI_KAFKA_CONF_*` | | librdkafka 설정 전부: `QAECHI_KAFKA_CONF_SECURITY_PROTOCOL=SASL_SSL`은 `security.protocol`이 됨 |
 
 예를 들어 AWS MSK(SASL/SCRAM)는 이렇게 설정합니다.
@@ -160,6 +162,9 @@ QAECHI_KAFKA_CONF_SASL_PASSWORD=...        # 비밀 저장소에서
 ```
 
 ## 관측성
+
+작업의 로그 줄에는 `job.id`, `run.id`, `document.id`가 들어갑니다. `QAECHI_LOG_FORMAT=json`이면 한 줄에 JSON 객체
+하나로 남습니다([로그](observability.md#logs) 참고).
 
 `otel` extra를 켜면 worker가 [지표](observability.md)에 `qaechi_queue_messages_total{outcome}`(`processed`,
 `duplicate`, `dlq`, `gave_up`)을 더하고, trace 하나가 `POST /jobs`에서 Kafka를 거쳐 worker의 파이프라인
