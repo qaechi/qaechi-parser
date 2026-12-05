@@ -609,3 +609,19 @@ body, input { -webkit-font-smoothing: antialiased; }
 /* Material indents list items ([dir=ltr] .md-typeset ol li); these lists are grids, so line them up with the text */
 .md-typeset ol.qaechi-modules > li, .md-typeset ol.qaechi-steps > li { margin-left: 0; margin-right: 0; }
 @media screen and (max-width: 59.9375em) { .md-typeset ol.qaechi-modules:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* API reference: HTTP method pills in the route table (docs/api.md). Filled badge, no stripe. */
+.md-typeset .qaechi-verb { display: inline-block; min-width: 3.1em; padding: .1em .45em; border-radius: .3em;
+  font-family: var(--md-code-font-family); font-size: .72em; font-weight: 700; line-height: 1.5; text-align: center;
+  letter-spacing: .02em; color: #0b5a35; background: rgba(23, 160, 90, .14); }
+.md-typeset .qaechi-verb--post { color: #7a5500; background: rgba(255, 216, 77, .45); }
+[data-md-color-scheme="slate"] .md-typeset .qaechi-verb { color: #6fdca5; background: rgba(46, 200, 120, .16); }
+[data-md-color-scheme="slate"] .md-typeset .qaechi-verb--post { color: #ffd84d; background: rgba(255, 216, 77, .16); }
+/* Reference tables (api.md, settings tables): keep the name in the first column on one line,
+   so `source_kind` does not break mid-word. Wide tables scroll sideways on small screens. */
+.md-typeset table:not([class]) td:first-child > code { white-space: nowrap; }
+/* Small screens: tables with four or more columns scroll sideways instead of squeezing the
+   last (description) column into one word per line. */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset table:not([class]):has(th:nth-child(4)) td:last-child { min-width: 13rem; }
+}
