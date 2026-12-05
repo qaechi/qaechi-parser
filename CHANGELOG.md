@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.6.2](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.6.1...qaechi-parser-v2.6.2) (2026-12-05)
+
+
+### Documentation
+
+* restructure the API reference page ([#43](https://github.com/qaechi/qaechi-parser/issues/43)) ([515876c](https://github.com/qaechi/qaechi-parser/commit/515876cb219e1f74dc7cbacc83d979907d58398c))
+
 ## [2.6.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.6.0...qaechi-parser-v2.6.1) (2026-12-04)
 
 

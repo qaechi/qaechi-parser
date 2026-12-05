@@ -6,7 +6,7 @@
 
 from .schemas import Extraction, FieldSpec, FieldValue, JobRequest, LineItem, Provenance
 
-__version__ = "2.6.1"  # x-release-please-version
+__version__ = "2.6.2"  # x-release-please-version
 
 __all__ = [
     "Extraction",
