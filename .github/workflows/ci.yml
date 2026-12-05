@@ -133,6 +133,26 @@ jobs:
           python-version: "3.12"
       - run: pip install "reuse>=6,<7" && reuse lint
 
+  # The Dockerfile that image.yml publishes, built from this checkout: the API starts and is healthy.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Docker image builds and starts
+        run: |
+          set -euo pipefail
+          docker build -t qaechi-parser:ci .
+          docker run --rm qaechi-parser:ci qaechi-parser --version
+          docker run -d --name api -e QAECHI_INTERNAL_TOKEN=ci-smoke qaechi-parser:ci
+          for _ in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' api)
+            [ "$status" = healthy ] && break
+            sleep 2
+          done
+          docker logs api
+          [ "$status" = healthy ] || { echo "::error::container is $status"; exit 1; }
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
