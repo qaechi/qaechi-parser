@@ -157,7 +157,7 @@ sequenceDiagram
 `source`는 서비스의 `QAECHI_SOURCE_DIR` 기준 경로이거나 객체 저장소(`QAECHI_SOURCE_URL` 또는
 `QAECHI_SOURCE_S3`)의 키입니다.
 파일은 서비스가 직접 읽으므로 내용이 아니라 이름만 보냅니다. `/health`를 제외한 모든 호출에
-`X-Internal-Token` 헤더를 보냅니다. 전체 필드는 [HTTP API](../api.md)를 참고하세요.
+`X-Internal-Token` 헤더를 보냅니다. 전체 필드는 [API 레퍼런스](api.md)를 참고하세요.
 
 ### S3에 있는 소스
 

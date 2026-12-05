@@ -897,3 +897,5 @@ These have their own pages with full tables.
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME`, `QAECHI_OTEL` | [Observability](observability.md) |
 
 Every variable with a comment: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/main/.env.example).
+
+[한국어](ko/api.md)

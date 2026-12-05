@@ -192,6 +192,7 @@ nav:
       - ko/index.md
       - LLM 모델 선택: ko/models.md
       - 내 앱에서 사용하기: ko/use-from-your-app.md
+      - API 레퍼런스: ko/api.md
       - 관측성: ko/observability.md
       - 큐 모드: ko/queue-mode.md
       - 캐시와 호출 한도: ko/caching-and-rate-limits.md

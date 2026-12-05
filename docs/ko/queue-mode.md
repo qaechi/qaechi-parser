@@ -41,7 +41,7 @@ HTTP API는 그대로입니다. `POST /jobs`는 여전히 작업 ID와 함께 `2
 [qaechi-stack](https://github.com/qaechi/qaechi-stack/blob/main/README.ko.md)의 **Scale 스택**이 Kafka,
 PostgreSQL, Grafana 대시보드까지 연결된 상태로 제공합니다.
 
-## 데이터베이스 고르기
+## 데이터베이스 고르기 {#choose-a-database}
 
 작업과 결과는 이미 운영 중인 데이터베이스에 둡니다. URL 스킴으로 고르고 맞는 extra를 설치하면 됩니다.
 테이블이나 컬렉션은 처음 시작할 때 만들어집니다.
@@ -100,7 +100,7 @@ PostgreSQL, Grafana 대시보드까지 연결된 상태로 제공합니다.
 배치 실행기는 `jobId` 옆에 `"runId"`(최대 200자)를 넣을 수 있습니다. worker는 이 값을 쓰지 않고 결과
 이벤트에 그대로 돌려주므로, 실행기가 결과를 자기 실행과 맞춰 볼 수 있습니다. worker가 모르는 필드는 무시합니다.
 
-## 결과 이벤트
+## 결과 이벤트 {#result-events}
 
 끝난 작업마다 `qaechi.parse.results`에 `documentId`를 키로 발행합니다.
 
@@ -134,12 +134,12 @@ PostgreSQL, Grafana 대시보드까지 연결된 상태로 제공합니다.
 polling 대신 이 이벤트를 구독해 문서가 끝나는 즉시 내 시스템을 갱신하세요. 값은
 `GET /results/{resultId}`로 가져옵니다.
 
-## 설정
+## 설정 {#settings}
 
 | 변수 | 기본값 | 용도 |
 |---|---|---|
 | `QAECHI_QUEUE` | `inline` | `kafka`이면 `POST /jobs`가 직접 실행하지 않고 발행 |
-| `QAECHI_DATABASE_URL` | | PostgreSQL, MySQL, MongoDB ([고르기](#데이터베이스-고르기)). 큐 모드에서는 API와 worker가 작업을 공유하도록 필수 |
+| `QAECHI_DATABASE_URL` | | PostgreSQL, MySQL, MongoDB ([고르기](#choose-a-database)). 큐 모드에서는 API와 worker가 작업을 공유하도록 필수 |
 | `QAECHI_DATABASE_POOL_SIZE` | `5` | 프로세스당 연결 수 |
 | `QAECHI_KAFKA_BOOTSTRAP_SERVERS` | | 브로커. 예: `kafka:9092` |
 | `QAECHI_KAFKA_TOPIC_JOBS` | `qaechi.parse.jobs` | 작업 요청 |

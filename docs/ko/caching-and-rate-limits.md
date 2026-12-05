@@ -79,7 +79,7 @@ Redis 7 이상과 호환되는 서버면 됩니다: Redis, Valkey, Amazon Elasti
 토큰 수는 호출 전에 추정한 값이므로 한도는 제공사가 허용하는 값보다 조금 낮게 잡으세요. `GET /health`의
 `llm_rate_limit` 항목에 현재 방식이 나옵니다(`off`, `local`, `redis`).
 
-## 설정
+## 설정 {#settings}
 
 | 변수 | 기본값 | 용도 |
 |---|---|---|
