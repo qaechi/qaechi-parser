@@ -40,12 +40,12 @@ Prometheus 호환 백엔드에서 보이는 이름입니다.
 
 | 지표 | 레이블 | 답하는 질문 |
 |---|---|---|
-| `qaechi_jobs_total` | `route`, `doc_type`, `status` | 작업 수, 실패 수, `route`별 비율 |
-| `qaechi_job_duration_seconds` (히스토그램) | `route`, `doc_type`, `status` | 작업 시간 p50, p95 |
-| `qaechi_step_duration_seconds` (히스토그램) | `step`, `route` | 병목 단계: fetch, load, chunk, index, retrieve, extract, grade, save |
-| `qaechi_values_total` | `route`, `doc_type`, `evidence` | 인용이 확인된(`verified`) 값, 확인 안 된(`unverified`) 값, 근거 없음(`missing`, `null`) |
-| `qaechi_quotes_not_in_source_total` | `route`, `doc_type` | 모델이 준 인용 중 원문에 없는 것. 0이어야 정상 |
-| `qaechi_results_total` | `route`, `doc_type`, `groundedness` | 결과의 등급 `yes`, `no`, `unknown` |
+| `qaechi_jobs_total` | `doc_type`, `status` | 작업 수, 실패 수 |
+| `qaechi_job_duration_seconds` (히스토그램) | `doc_type`, `status` | 작업 시간 p50, p95 |
+| `qaechi_step_duration_seconds` (히스토그램) | `step` | 병목이 되는 파이프라인 단계 |
+| `qaechi_values_total` | `doc_type`, `evidence` | 인용이 확인된(`verified`) 값, 확인 안 된(`unverified`) 값, 근거 없음(`missing`, `null`) |
+| `qaechi_quotes_not_in_source_total` | `doc_type` | 모델이 준 인용 중 원문에 없는 것. 0이어야 정상 |
+| `qaechi_results_total` | `doc_type`, `groundedness` | 결과의 등급 `yes`, `no`, `unknown` |
 | `qaechi_queue_messages_total` | `outcome` | [큐 모드](queue-mode.md) worker: `processed`, `duplicate`(재전달 건너뜀), `dlq`, `gave_up` |
 | `qaechi_cache_lookups_total` | `outcome` | [결과 캐시](caching-and-rate-limits.md): `hit`, `miss`, `error` |
 | `qaechi_llm_throttled_total` | `call`, `reason` | [호출 한도](caching-and-rate-limits.md) 때문에(`limit`) 또는 제공사 429 뒤에(`429`) 기다린 모델 호출 |
@@ -56,7 +56,7 @@ Prometheus 호환 백엔드에서 보이는 이름입니다.
 ## Trace
 
 작업 하나가 `qaechi.job` trace 하나이고, 파이프라인 단계마다 하위 span이 붙습니다
-(`qaechi.step.fetch`, `qaechi.step.load`, ... `qaechi.step.save`). 문서 ID, 문서 유형, 경로가 속성으로
+(`qaechi.step.fetch`, `qaechi.step.load`, ... `qaechi.step.save`). 문서 ID와 문서 유형이 속성으로
 들어 있어서 느리거나 실패한 문서를 찾고 어느 단계에서 시간이 걸렸는지 볼 수 있습니다.
 
 ```mermaid
@@ -98,8 +98,8 @@ gantt
 ## 쿼리 예시
 
 ```promql
-# 경로별 분당 작업 수
-sum by (route) (rate(qaechi_jobs_total[5m])) * 60
+# 문서 유형별 분당 작업 수
+sum by (doc_type) (rate(qaechi_jobs_total[5m])) * 60
 
 # 단계별 p95
 histogram_quantile(0.95, sum by (le, step) (rate(qaechi_step_duration_seconds_bucket[5m])))
