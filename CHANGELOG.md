@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.7.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.7.0...qaechi-parser-v2.7.1) (2026-12-05)
+
+
+### Documentation
+
+* drop the per-route analysis from the observability guide ([#49](https://github.com/qaechi/qaechi-parser/issues/49)) ([9589d58](https://github.com/qaechi/qaechi-parser/commit/9589d58261dbf1cd592c812f2135208bea18de17))
+
 ## [2.7.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.6.2...qaechi-parser-v2.7.0) (2026-12-05)
 
 
