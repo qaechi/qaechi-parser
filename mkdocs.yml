@@ -184,7 +184,7 @@ nav:
       - Choosing an LLM: models.md
   - Technical docs:
       - Parsing rules: parsing-rules.md
-      - HTTP API: api.md
+      - API reference: api.md
       - Observability: observability.md
       - Queue mode: queue-mode.md
       - Caching and rate limits: caching-and-rate-limits.md
