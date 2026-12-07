@@ -98,6 +98,12 @@ def pdf_engine() -> str:
     return value if value in ("auto", "pdfplumber", "pymupdf") else "auto"
 
 
+def html_main() -> str:
+    """auto (leave out navigation, banners and page chrome) or off (read the whole page)."""
+    value = (_get("QAECHI_HTML_MAIN") or "auto").lower()
+    return value if value in ("auto", "off") else "auto"
+
+
 # LLM
 def openai_api_key() -> str | None:
     return _get("OPENAI_API_KEY")

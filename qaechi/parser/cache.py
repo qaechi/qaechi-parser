@@ -178,6 +178,8 @@ def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
             extractor.update(embedding=config.embedding_model(), dim=config.embedding_dim(),
                              min_chars=config.retrieve_min_chars(),
                              min_score=config.search_min_score())
+        if path.lower().endswith((".html", ".htm", ".xhtml", ".mhtml", ".mht")):
+            extractor["htmlMain"] = config.html_main()
     material = {
         "v": KEY_VERSION,
         "qaechi": __version__,

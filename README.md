@@ -135,6 +135,7 @@ Every loader returns **pages**, and the page number travels to `provenance.page`
 | **XLSX / XLSM** | sheet | **Every sheet**, hidden sheets too (marked `(hidden)`). Cached values, not formulas. Blank rows dropped and trailing empty cells trimmed; empty cells in the middle stay so columns line up. `1200000.0` prints as `1200000`, a midnight datetime as `2026-01-31`; nothing is rounded. Up to 20,000 rows are read per sheet for parsers; the first 300 non-blank rows go to the LLM, and the sheet header says so. |
 | **CSV** | whole file | Delimiter sniffed (`, ; tab \|`), UTF-8 with or without BOM. Same row rules as XLSX. |
 | **TXT / MD** | whole file | As is. |
+| **HTML / XHTML / MHTML** | heading section | A stored file; the parser never fetches a URL. **`h1` and `h2` start a new page**; text before the first of them is page 1. Encoding from the BOM, `<meta charset>`, the crawler's `.meta.json`, then a guess (EUC-KR pages included). Scripts, styles, embedded frames and hidden elements are dropped. With `QAECHI_HTML_MAIN=auto` navigation, banners, sidebars and page headers and footers are left out (and `notes` says so when that keeps under 5% of the text); `off` reads the whole page. Headings become `#` lines, tables `\| a \| b \|` rows with `colspan`/`rowspan` values copied so columns line up, lists `- item` / `1. item`, definition lists `term: description`, images `[image: alt]`; link URLs are left out. A layout table (`role=presentation`, or cells holding headings, lists or tables) is read as ordinary text. JSON-LD goes to `payload.structuredData`, not into the text. MHTML: the first `text/html` part. |
 
 ### 3. Chunk: how pages are cut
 
@@ -269,6 +270,7 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_PLUGINS` | | comma-separated modules to import |
 | `QAECHI_PDF_PASSWORD` | | for encrypted PDFs |
 | `QAECHI_PDF_ENGINE` | `auto` | `pdfplumber`, `pymupdf`, or `auto` (pymupdf when installed, else pdfplumber) |
+| `QAECHI_HTML_MAIN` | `auto` | `auto` leaves page navigation and chrome out of HTML, `off` reads the whole page |
 | `QAECHI_LOG_FORMAT` / `QAECHI_LOG_LEVEL` | `text` | `json` for one JSON object per line with job, run and trace IDs |
 | `QAECHI_HEALTH_PORT` | | health port of the worker (`GET /health`), for Kubernetes probes |
 
@@ -280,7 +282,8 @@ All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/mai
 |---|---|
 | *(none)* | the library: CSV/TXT, parser plugins, stub mode |
 | `server` | the HTTP service (`qaechi-parser serve`): FastAPI, Uvicorn |
-| `parse` | PDF (pdfplumber), PPTX, XLSX, HTTP sources. Permissive licenses only |
+| `parse` | PDF (pdfplumber), PPTX, XLSX, HTML and MHTML (lxml), HTTP sources. Permissive licenses only |
+| `html` | Better main-content detection for HTML (trafilatura) |
 | `pymupdf` | Optional PDF engine: PyMuPDF and pymupdf4llm. **AGPL-3.0**, see below |
 | `llm` | LLM extraction, grading, LangGraph |
 | `otel` | OpenTelemetry metrics and traces ([Observability](https://qaechi.github.io/qaechi-parser/latest/observability/)) |

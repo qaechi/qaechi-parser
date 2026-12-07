@@ -11,6 +11,7 @@
 | XLSX / XLSM    | openpyxl, **every sheet**         | sheet           | `sheet`   |
 | CSV            | stdlib, delimiter sniffed         | whole file      | `sheet`   |
 | TXT / MD       | stdlib                            | whole file      | `text`    |
+| HTML / MHTML   | lxml (+ trafilatura), see html.py | h1/h2 section   | `html`    |
 
 Rules the loaders follow (the README "Parsing rules" section lists them for users):
 
@@ -34,7 +35,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
@@ -47,7 +48,7 @@ MAX_SHEET_ROWS = 20_000
 # Rows per sheet that go into the text page. The full table stays with the parser.
 MAX_SHEET_TEXT_ROWS = 300
 
-PageKind = Literal["text", "pdf", "slide", "sheet"]
+PageKind = Literal["text", "pdf", "slide", "sheet", "html"]
 
 
 @dataclass
@@ -56,6 +57,11 @@ class Page:
     text: str
     # `sheet` pages are one table and are never split by the chunker.
     kind: PageKind = "text"
+    # Where the page starts inside a document without fixed pages (HTML: `#anchor` or CSS path).
+    locator: str | None = None
+    # Loader findings for the whole document, kept on page 1: `notes` (list of str) and
+    # `structuredData` (JSON-LD blocks as they were).
+    meta: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -347,8 +353,29 @@ def sheet_pages(sheets: list[SheetRows], max_rows: int = MAX_SHEET_TEXT_ROWS) ->
     return pages
 
 
-def load(path: str, password: str | None = None, pdf_engine: str = "auto") -> list[Page]:
+def load_html(path: str, main: str = "auto") -> list[Page]:
+    from .html import parse_html, read_html_file
+
+    doc = parse_html(read_html_file(path), main)
+    pages = [Page(page_no=i, text=text, kind="html", locator=locator)
+             for i, (locator, text) in enumerate(doc.sections, start=1)]
+    if doc.notes:
+        pages[0].meta["notes"] = doc.notes
+    if doc.structured:
+        pages[0].meta["structuredData"] = doc.structured
+    return pages
+
+
+def loader_meta(pages: list[Page]) -> dict[str, Any]:
+    """What the loader found about the whole document (notes, structured data)."""
+    return pages[0].meta if pages else {}
+
+
+def load(path: str, password: str | None = None, pdf_engine: str = "auto",
+         html_main: str = "auto") -> list[Page]:
     lower = path.lower()
+    if lower.endswith((".html", ".htm", ".xhtml", ".mhtml", ".mht")):
+        return load_html(path, html_main)
     if lower.endswith(".pdf"):
         return load_pdf(path, password, pdf_engine)
     if lower.endswith(".pptx"):

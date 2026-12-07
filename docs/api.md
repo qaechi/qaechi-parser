@@ -862,6 +862,7 @@ The first one set wins: S3, then URL, then folder. With none set, jobs run as st
 | `QAECHI_SOURCE_MAX_MB` | `100` | Larger sources fail with `source_too_large` |
 | `QAECHI_PDF_PASSWORD` | | Password for encrypted PDFs |
 | `QAECHI_PDF_ENGINE` | `auto` | `pdfplumber`, `pymupdf`, or `auto` (pymupdf when installed) |
+| `QAECHI_HTML_MAIN` | `auto` | `auto` leaves page navigation and chrome out of HTML (better with the `html` extra), `off` reads the whole page |
 
 ### Model
 
