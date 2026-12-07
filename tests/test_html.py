@@ -222,3 +222,65 @@ def test_extractor_picks_the_deepest_block_with_its_text(monkeypatch):
     doc = htmlmod.parse_html(page)
     assert "메뉴" not in doc.sections[0][1]
     assert "본문 문단 7번" in doc.sections[0][1]
+
+
+# --- locator and sourceUrl (contracts 1.2) ----------------------------------------------
+
+def test_chunks_and_provenance_carry_the_section_locator(tmp_path):
+    from qaechi.parser.pipeline.extract import output_model, to_output
+    from qaechi.parser.schemas import FieldSpec
+
+    pages = load(write(tmp_path, "notice.html", NOTICE))
+    chunks = chunk_pages(pages, "notice", None)
+    assert {c.locator for c in chunks} == {"#notice-title", "#files"}
+    fields = [FieldSpec(name="phone"), FieldSpec(name="form")]
+    data = output_model(fields, lines=False).model_validate({
+        "phone": {"value": "02-123-4567", "quote": "전화: 02-123-4567", "confidence": 0.9},
+        "form": {"value": "신청서.pdf", "quote": "신청서.pdf", "confidence": 0.8},
+    })
+    out = to_output("d", fields, False, data, chunks)
+    assert out.fields["phone"].provenance.locator == "#notice-title"
+    assert out.fields["phone"].provenance.page == 1
+    assert out.fields["form"].provenance.locator == "#files"
+    assert out.fields["form"].provenance.page == 2
+
+
+def test_paged_formats_have_no_locator():
+    from qaechi.parser.pipeline.load import Page
+
+    assert chunk_pages([Page(1, "plain text")], "x", None)[0].locator is None
+
+
+def test_source_url_is_returned_and_reaches_plugins(ledger_csv):
+    from qaechi.parser import parse, registry
+    from qaechi.parser.schemas import FieldValue
+
+    seen = {}
+
+    @registry.register("url_probe", doc_types={"probe"}, extensions=(".csv",))
+    def probe(doc):
+        seen["url"] = doc.source_url
+        return registry.ParseOutput(fields={"rows": FieldValue(value=1, confidence=1)})
+
+    try:
+        url = "https://intranet.example.com/ledger?id=7"
+        result = parse(str(ledger_csv), "probe", source_url=url)
+        assert result.source_url == url and seen["url"] == url
+        body = result.model_dump(mode="json", by_alias=True)
+        assert body["sourceUrl"] == url
+        assert parse(str(ledger_csv), "probe").source_url is None
+    finally:
+        registry.unregister("url_probe")
+
+
+def test_cached_result_takes_the_new_requests_source_url():
+    from datetime import datetime, timezone
+
+    from qaechi.parser import cache
+    from qaechi.parser.schemas import Extraction
+
+    old = Extraction(id="r1", document_id="d", doc_type="t", route="llm",
+                     created_at=datetime.now(timezone.utc), source_url="https://a.example/1")
+    new = cache.reuse(old, result_id="r2", job_id=None, document_id="d2",
+                      created_at=datetime.now(timezone.utc), source_url="https://a.example/2")
+    assert new.source_url == "https://a.example/2"

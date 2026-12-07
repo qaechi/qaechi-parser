@@ -81,7 +81,8 @@ def parse(state: PipelineState) -> dict[str, Any]:
     assert spec is not None and state.get("path")
     doc = registry.ParseInput(path=state["path"], document_id=req.document_id,
                               doc_type=req.doc_type, period=req.period,
-                              source_kind=req.source_kind, fields=tuple(req.fields))
+                              source_kind=req.source_kind, fields=tuple(req.fields),
+                              source_url=req.source_url)
     t0 = time.monotonic()
     out = ex.run_parser(spec, doc)
     log.info("parser %s done in %.1fs, %d fields, %d lines", spec.name,
@@ -162,7 +163,8 @@ def save(state: PipelineState) -> dict[str, Any]:
     if hit is not None:
         return _finish(state, cache.reuse(hit, result_id=str(uuid.uuid4()),
                                           job_id=state.get("job_id"),
-                                          document_id=req.document_id, created_at=now()))
+                                          document_id=req.document_id, created_at=now(),
+                                          source_url=req.source_url))
     out = state["output"]
     spec = state.get("parser")
     route = state["route"]
@@ -206,6 +208,7 @@ def save(state: PipelineState) -> dict[str, Any]:
         notes=notes,
         payload=payload,
         created_at=now(),
+        source_url=req.source_url,
     )
     key = state.get("cache_key")
     active = cache.get_cache() if key else None

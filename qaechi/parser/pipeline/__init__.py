@@ -79,12 +79,12 @@ def _record(req: JobRequest, result: Extraction | None, started: float) -> None:
 
 def parse_file(path: str, doc_type: str, *, fields: list[FieldSpec | dict[str, Any]] | None = None,
                lines: bool = False, period: str | None = None, source_kind: str | None = None,
-               document_id: str | None = None) -> Extraction:
+               document_id: str | None = None, source_url: str | None = None) -> Extraction:
     """Parse a local file in-process. Raises instead of recording a failed job."""
     specs = [f if isinstance(f, FieldSpec) else FieldSpec.model_validate(f) for f in fields or []]
     req = JobRequest(document_id=document_id or str(uuid.uuid4()), source=os.path.basename(path),
                      doc_type=doc_type, fields=specs, lines=lines, period=period,
-                     source_kind=source_kind)
+                     source_kind=source_kind, source_url=source_url)
     if not os.path.isfile(path):
         raise FileNotFoundError(path)
     telemetry.setup()

@@ -223,12 +223,13 @@ def _rebind(fv: FieldValue | None, document_id: str) -> FieldValue | None:
 
 
 def reuse(cached: Extraction, *, result_id: str, job_id: str | None, document_id: str,
-          created_at: Any) -> Extraction:
+          created_at: Any, source_url: str | None = None) -> Extraction:
     """A cached result for a new job: new IDs, the caller's document ID, a note saying so."""
     return cached.model_copy(update={
         "id": result_id,
         "job_id": job_id,
         "document_id": document_id,
+        "source_url": source_url,
         "fields": {k: _rebind(v, document_id) for k, v in cached.fields.items()},
         "lines": [ln.model_copy(update={"amount": _rebind(ln.amount, document_id)})
                   for ln in cached.lines],

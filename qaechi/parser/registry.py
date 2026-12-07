@@ -46,6 +46,8 @@ class ParseInput:
     period: str | None = None
     source_kind: str | None = None
     fields: tuple[FieldSpec, ...] = ()
+    # Where the document was published (JobRequest.sourceUrl). Never fetched.
+    source_url: str | None = None
 
 
 @dataclass

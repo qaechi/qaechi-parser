@@ -35,6 +35,8 @@ class Chunk:
     ord: int
     page_no: int
     content: str
+    # The page's position in the document (HTML section), copied to provenance.locator.
+    locator: str | None = None
 
 
 def looks_like_table(text: str) -> bool:
@@ -100,7 +102,8 @@ def chunk_pages(pages: list[Page], doc_type: str, period: str | None) -> list[Ch
     for page in pages:
         header = context_header(doc_type, period, page.page_no)
         for part in split_page(page):
-            out.append(Chunk(ord=len(out), page_no=page.page_no, content=header + part))
+            out.append(Chunk(ord=len(out), page_no=page.page_no, content=header + part,
+                             locator=page.locator))
     return out
 
 
