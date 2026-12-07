@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.8.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.7.1...qaechi-parser-v2.8.0) (2026-12-07)
+
+
+### Features
+
+* read HTML, XHTML and MHTML files with heading sections and locators ([#51](https://github.com/qaechi/qaechi-parser/issues/51)) ([9aba05b](https://github.com/qaechi/qaechi-parser/commit/9aba05be67ffda59faa3d91eca3177be96640af3))
+
 ## [2.7.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.7.0...qaechi-parser-v2.7.1) (2026-12-05)
 
 
