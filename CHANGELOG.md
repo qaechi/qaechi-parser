@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.10.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.9.0...qaechi-parser-v2.10.0) (2026-12-07)
+
+
+### Features
+
+* read HWPX files with outline headings, merged table cells and page breaks ([#55](https://github.com/qaechi/qaechi-parser/issues/55)) ([ea2b9b1](https://github.com/qaechi/qaechi-parser/commit/ea2b9b1d21651c73afcfbfc5fe261c13fc1cc9d5))
+
 ## [2.9.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.8.0...qaechi-parser-v2.9.0) (2026-12-07)
 
 
