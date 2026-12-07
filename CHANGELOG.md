@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.10.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.10.0...qaechi-parser-v2.10.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **ci:** wait until PyPI serves the release three times in a row before building the image ([#57](https://github.com/qaechi/qaechi-parser/issues/57)) ([74a11bb](https://github.com/qaechi/qaechi-parser/commit/74a11bb2f654c1aba7910fd2b752683b5378cb14))
+
 ## [2.10.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.9.0...qaechi-parser-v2.10.0) (2026-12-07)
 
 
