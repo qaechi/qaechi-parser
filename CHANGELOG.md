@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.9.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.8.0...qaechi-parser-v2.9.0) (2026-12-07)
+
+
+### Features
+
+* return provenance.locator and sourceUrl, and read DOCX files ([#53](https://github.com/qaechi/qaechi-parser/issues/53)) ([1eb8285](https://github.com/qaechi/qaechi-parser/commit/1eb828569681335a76bd212a12a9804acf3a482e))
+
 ## [2.8.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.7.1...qaechi-parser-v2.8.0) (2026-12-07)
 
 
