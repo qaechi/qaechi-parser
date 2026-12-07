@@ -1,0 +1,47 @@
+{#- Page comments via giscus, stored in GitHub Discussions (category "Q&A").
+    Requires the giscus GitHub App installed on qaechi/qaechi-parser.
+    Show on a page by adding `comments: true` to its front matter.
+    data-term is the page path without the version (e.g. "community/faq/"), so
+    /latest/, /1.2/ and /dev/ share one discussion thread per page. -#}
+{#- IDs come from https://giscus.app for this repository; comments stay hidden until both are set. -#}
+{% set giscus = config.extra.giscus or {} %}
+{% if page.meta.comments and giscus.repo_id and giscus.category_id %}
+  <h2 id="__comments">{{ lang.t("meta.comments") }}</h2>
+  <script src="https://giscus.app/client.js"
+          data-repo="qaechi/qaechi-parser"
+          data-repo-id="{{ giscus.repo_id }}"
+          data-category="Q&A"
+          data-category-id="{{ giscus.category_id }}"
+          data-mapping="specific"
+          data-term="{{ page.url or 'home' }}"
+          data-strict="1"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="en"
+          data-loading="lazy"
+          crossorigin="anonymous" async></script>
+  <script>
+    // Follow Material's light/dark toggle, not only the OS setting.
+    var palette = __md_get("__palette");
+    function qaechiGiscusTheme(scheme) {
+      var frame = document.querySelector(".giscus-frame");
+      if (!frame) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: scheme === "slate" ? "dark" : "light" } } },
+        "https://giscus.app");
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll("input[name=__palette]").forEach(function (input) {
+        input.addEventListener("change", function () {
+          qaechiGiscusTheme(document.body.getAttribute("data-md-color-scheme"));
+        });
+      });
+    });
+    window.addEventListener("message", function (e) {
+      if (e.origin === "https://giscus.app" && palette && palette.color)
+        qaechiGiscusTheme(palette.color.scheme);
+    }, { once: true });
+  </script>
+{% endif %}
