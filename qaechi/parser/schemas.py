@@ -35,6 +35,8 @@ class Provenance(Base):
     chunk_id: int | None = None
     page: int | None = None
     quote: str
+    # Position inside a document without fixed pages: HTML `#anchor` or CSS path.
+    locator: str | None = Field(default=None, max_length=500)
 
 
 class FieldValue(Base):
@@ -81,6 +83,8 @@ class Extraction(Base):
     notes: list[str] = Field(default_factory=list)
     payload: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
+    # The request's sourceUrl, returned as is.
+    source_url: str | None = Field(default=None, max_length=2000)
 
 
 class ExtractionSummary(Base):
@@ -115,6 +119,8 @@ class JobRequest(Base):
     source_kind: str | None = Field(default=None, max_length=64)
     # Audit only. qaechi-parser does not authorize users.
     requested_by: str | None = Field(default=None, max_length=200)
+    # Where the source was published, for records and links. Never fetched.
+    source_url: str | None = Field(default=None, max_length=2000)
 
 
 class Job(Base):

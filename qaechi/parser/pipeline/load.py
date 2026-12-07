@@ -12,6 +12,7 @@
 | CSV            | stdlib, delimiter sniffed         | whole file      | `sheet`   |
 | TXT / MD       | stdlib                            | whole file      | `text`    |
 | HTML / MHTML   | lxml (+ trafilatura), see html.py | h1/h2 section   | `html`    |
+| DOCX           | mammoth to HTML, then as HTML     | h1/h2 section   | `html`    |
 
 Rules the loaders follow (the README "Parsing rules" section lists them for users):
 
@@ -366,6 +367,42 @@ def load_html(path: str, main: str = "auto") -> list[Page]:
     return pages
 
 
+def load_docx(path: str) -> list[Page]:
+    """Word to HTML (mammoth), then the HTML rules. Heading styles become h1..h6.
+
+    Headers, footers and comments are not read; a note says so when the file has them.
+    A section's locator is kept only when it is a Word bookmark (`#_Toc...`), since a CSS
+    path into the converted HTML points nowhere in the .docx.
+    """
+    import zipfile
+
+    import mammoth
+
+    from .html import parse_html
+
+    def no_image_data(image: Any) -> dict[str, str]:
+        return {"src": ""}  # keep alt text, drop the base64 payload
+
+    try:
+        with open(path, "rb") as fh:
+            converted = mammoth.convert_to_html(
+                fh, convert_image=mammoth.images.img_element(no_image_data))
+        with zipfile.ZipFile(path) as zf:
+            names = zf.namelist()
+    except (zipfile.BadZipFile, KeyError) as exc:
+        raise UnsupportedFormat(f"not a readable .docx file: {exc}") from None
+    doc = parse_html(converted.value, "off")
+    pages = [Page(page_no=i, text=text, kind="html",
+                  locator=locator if locator and locator.startswith("#") else None)
+             for i, (locator, text) in enumerate(doc.sections, start=1)]
+    skipped = [label for label, prefix in (("headers", "word/header"), ("footers", "word/footer"),
+                                           ("comments", "word/comments"))
+               if any(n.startswith(prefix) for n in names)]
+    if skipped:
+        pages[0].meta["notes"] = [f"docx: {', '.join(skipped)} not read"]
+    return pages
+
+
 def loader_meta(pages: list[Page]) -> dict[str, Any]:
     """What the loader found about the whole document (notes, structured data)."""
     return pages[0].meta if pages else {}
@@ -380,6 +417,8 @@ def load(path: str, password: str | None = None, pdf_engine: str = "auto",
         return load_pdf(path, password, pdf_engine)
     if lower.endswith(".pptx"):
         return load_pptx(path)
+    if lower.endswith(".docx"):
+        return load_docx(path)
     if lower.endswith((".xlsx", ".xlsm")):
         return sheet_pages(load_xlsx_sheets(path))
     if lower.endswith(".csv"):

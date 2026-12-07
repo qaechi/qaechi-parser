@@ -74,7 +74,8 @@ def cite(document_id: str, item: Cited | None, value: Any,
         chunk = find_chunk(item.quote, chunks)
         prov = Provenance(document_id=document_id, quote=item.quote,
                           chunk_id=chunk.ord if chunk else None,
-                          page=chunk.page_no if chunk else item.page)
+                          page=chunk.page_no if chunk else item.page,
+                          locator=chunk.locator if chunk else None)
     return FieldValue(value=value, confidence=item.confidence, provenance=prov)
 
 

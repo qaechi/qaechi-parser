@@ -293,6 +293,7 @@ with `QAECHI_QUEUE=kafka` it goes to a Kafka topic for the workers ([Queue mode]
 | `period` | string | `null` | no | Accounting period, up to 32 characters |
 | `sourceKind` | string | `null` | no | Picks between parsers of the same `docType`, up to 64 characters |
 | `requestedBy` | string | `null` | no | Who asked, for audit logs only. Up to 200 characters |
+| `sourceUrl` | string | `null` | no | Where the source was published, returned in the result for links. Never fetched. Up to 2000 characters |
 
 **Returns** `202` with a [`Job`](#job) in status `queued`.
 
@@ -688,8 +689,9 @@ The result of one parse. A proposal: your code decides whether to accept it.
 | `quoteCheck` | [`QuoteCheck`](#quotecheck) | | Quotes not found in the source |
 | `stub` | boolean | `false` | `true` when nothing was read. Never accept stub values |
 | `notes` | string[] | `[]` | What was skipped or cut, such as pages with no text |
-| `payload` | object | `{}` | Extra data from a parser; `retrieval` details when `QAECHI_RETRIEVE` is on |
+| `payload` | object | `{}` | Extra data from a parser; `retrieval` details when `QAECHI_RETRIEVE` is on; `structuredData` (JSON-LD) from HTML |
 | `createdAt` | datetime | | ISO 8601, UTC |
+| `sourceUrl` | string \| null | `null` | The request's `sourceUrl`, as is |
 
 ### FieldValue
 
@@ -705,8 +707,9 @@ The result of one parse. A proposal: your code decides whether to accept it.
 |---|---|---|---|
 | `documentId` | string | | The document |
 | `chunkId` | integer \| null | `null` | Chunk the quote is in (`llm` route) |
-| `page` | integer \| null | `null` | Page number, from 1 |
+| `page` | integer \| null | `null` | Page number, from 1 (HTML: heading section) |
 | `quote` | string | | The text the value was read from, cut from the source as is |
+| `locator` | string \| null | `null` | Where the section starts in an HTML document: `#anchor` or CSS path |
 
 ### LineItem
 
