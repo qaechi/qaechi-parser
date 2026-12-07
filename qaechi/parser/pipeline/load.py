@@ -13,6 +13,7 @@
 | TXT / MD       | stdlib                            | whole file      | `text`    |
 | HTML / MHTML   | lxml (+ trafilatura), see html.py | h1/h2 section   | `html`    |
 | DOCX           | mammoth to HTML, then as HTML     | h1/h2 section   | `html`    |
+| HWPX           | lxml to HTML (hwpx.py), as HTML   | h1/h2 or break  | `html`    |
 
 Rules the loaders follow (the README "Parsing rules" section lists them for users):
 
@@ -403,6 +404,22 @@ def load_docx(path: str) -> list[Page]:
     return pages
 
 
+def load_hwpx(path: str) -> list[Page]:
+    """HWPX to HTML (hwpx.py), then the HTML rules. Outline levels 1-2, sections and page
+    breaks start a new page. No locator: a CSS path into the converted HTML points nowhere
+    in the .hwpx file."""
+    from .html import parse_html
+    from .hwpx import read_hwpx
+
+    doc = read_hwpx(path)
+    texts = [text for part in doc.parts for _, text in parse_html(part, "off").sections]
+    texts = [t for t in texts if t.strip()] or [""]
+    pages = [Page(page_no=i, text=text, kind="html") for i, text in enumerate(texts, start=1)]
+    if doc.notes:
+        pages[0].meta["notes"] = doc.notes
+    return pages
+
+
 def loader_meta(pages: list[Page]) -> dict[str, Any]:
     """What the loader found about the whole document (notes, structured data)."""
     return pages[0].meta if pages else {}
@@ -419,6 +436,11 @@ def load(path: str, password: str | None = None, pdf_engine: str = "auto",
         return load_pptx(path)
     if lower.endswith(".docx"):
         return load_docx(path)
+    if lower.endswith(".hwpx"):
+        return load_hwpx(path)
+    if lower.endswith(".hwp"):
+        raise UnsupportedFormat("HWP 5.0 binary files are not supported: "
+                                "save the file as HWPX (.hwpx) in Hancom Office")
     if lower.endswith((".xlsx", ".xlsm")):
         return sheet_pages(load_xlsx_sheets(path))
     if lower.endswith(".csv"):
