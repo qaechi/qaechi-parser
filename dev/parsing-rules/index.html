@@ -1512,6 +1512,11 @@ runs in <code>stub</code> mode: every value <code>null</code>, the reason in <co
 <td>whole file</td>
 <td>As is.</td>
 </tr>
+<tr>
+<td><strong>HTML / XHTML / MHTML</strong></td>
+<td>heading section</td>
+<td>A stored file; the parser never fetches a URL. <strong><code>h1</code> and <code>h2</code> start a new page</strong>; text before the first of them is page 1. Encoding from the BOM, <code>&lt;meta charset&gt;</code>, the crawler's <code>.meta.json</code>, then a guess (EUC-KR pages included). Scripts, styles, embedded frames and hidden elements are dropped. With <code>QAECHI_HTML_MAIN=auto</code> navigation, banners, sidebars and page headers and footers are left out (and <code>notes</code> says so when that keeps under 5% of the text); <code>off</code> reads the whole page. Headings become <code>#</code> lines, tables <code>\| a \| b \|</code> rows with <code>colspan</code>/<code>rowspan</code> values copied so columns line up, lists <code>- item</code> / <code>1. item</code>, definition lists <code>term: description</code>, images <code>[image: alt]</code>; link URLs are left out. A layout table (<code>role=presentation</code>, or cells holding headings, lists or tables) is read as ordinary text. JSON-LD goes to <code>payload.structuredData</code>, not into the text. MHTML: the first <code>text/html</code> part.</td>
+</tr>
 </tbody>
 </table>
 <h3 id="3-chunk-how-pages-are-cut">3. Chunk: how pages are cut<a class="headerlink" href="#3-chunk-how-pages-are-cut" title="Permanent link">&para;</a></h3>
