@@ -2945,6 +2945,13 @@ with <code>QAECHI_QUEUE=kafka</code> it goes to a Kafka topic for the workers (<
 <td>no</td>
 <td>Who asked, for audit logs only. Up to 200 characters</td>
 </tr>
+<tr>
+<td><code>sourceUrl</code></td>
+<td>string</td>
+<td><code>null</code></td>
+<td>no</td>
+<td>Where the source was published, returned in the result for links. Never fetched. Up to 2000 characters</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Returns</strong> <code>202</code> with a <a href="#job"><code>Job</code></a> in status <code>queued</code>.</p>
@@ -3557,13 +3564,19 @@ form (<code>documentId</code> → <code>document_id</code>). Python models live 
 <td><code>payload</code></td>
 <td>object</td>
 <td><code>{}</code></td>
-<td>Extra data from a parser; <code>retrieval</code> details when <code>QAECHI_RETRIEVE</code> is on</td>
+<td>Extra data from a parser; <code>retrieval</code> details when <code>QAECHI_RETRIEVE</code> is on; <code>structuredData</code> (JSON-LD) from HTML</td>
 </tr>
 <tr>
 <td><code>createdAt</code></td>
 <td>datetime</td>
 <td></td>
 <td>ISO 8601, UTC</td>
+</tr>
+<tr>
+<td><code>sourceUrl</code></td>
+<td>string | null</td>
+<td><code>null</code></td>
+<td>The request's <code>sourceUrl</code>, as is</td>
 </tr>
 </tbody>
 </table>
@@ -3625,13 +3638,19 @@ form (<code>documentId</code> → <code>document_id</code>). Python models live 
 <td><code>page</code></td>
 <td>integer | null</td>
 <td><code>null</code></td>
-<td>Page number, from 1</td>
+<td>Page number, from 1 (HTML: heading section)</td>
 </tr>
 <tr>
 <td><code>quote</code></td>
 <td>string</td>
 <td></td>
 <td>The text the value was read from, cut from the source as is</td>
+</tr>
+<tr>
+<td><code>locator</code></td>
+<td>string | null</td>
+<td><code>null</code></td>
+<td>Where the section starts in an HTML document: <code>#anchor</code> or CSS path</td>
 </tr>
 </tbody>
 </table>
