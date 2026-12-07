@@ -22,7 +22,7 @@ from . import extract as ex
 from . import index as vector
 from .chunk import chunk_pages
 from .grade import grade
-from .load import empty_pages, load
+from .load import empty_pages, load, loader_meta
 from .prompts import PROMPT_VERSION
 from .retrieve import MAX_REWRITES, can_broaden, narrow, queries
 from .state import PipelineState
@@ -91,7 +91,8 @@ def parse(state: PipelineState) -> dict[str, Any]:
 
 
 def load_pages(state: PipelineState) -> dict[str, Any]:
-    return {"pages": load(state["path"] or "", config.pdf_password(), config.pdf_engine())}
+    return {"pages": load(state["path"] or "", config.pdf_password(), config.pdf_engine(),
+                          config.html_main())}
 
 
 def chunk(state: PipelineState) -> dict[str, Any]:
@@ -182,6 +183,10 @@ def save(state: PipelineState) -> dict[str, Any]:
         # Say which pages had nothing to read, so a scanned page is not a silent gap.
         shown = ", ".join(map(str, empty[:20])) + (" ..." if len(empty) > 20 else "")
         notes.append(f"no text on {len(empty)} page(s): {shown} (scanned? add OCR in front)")
+    found = loader_meta(state.get("pages", [])) if route == "llm" else {}
+    notes.extend(found.get("notes", []))
+    if found.get("structuredData"):
+        payload["structuredData"] = found["structuredData"]
 
     result = Extraction(
         id=str(uuid.uuid4()),
