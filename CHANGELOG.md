@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.11.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.11.0...qaechi-parser-v2.11.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* keep large letter strokes when removing table rules before OCR ([#62](https://github.com/qaechi/qaechi-parser/issues/62)) ([180d1db](https://github.com/qaechi/qaechi-parser/commit/180d1db36cda35a5f47284359a2b4258f9236f60))
+
 ## [2.11.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.10.1...qaechi-parser-v2.11.0) (2026-12-08)
 
 
