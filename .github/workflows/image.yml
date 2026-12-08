@@ -4,6 +4,10 @@
 # Tags: 1.2.3-r1 never moves. 1.2.3, 1.2 and 1 point to the newest build; 1.2 and 1 move only when
 # this is the newest release in that line, so rebuilding an old version never moves them back.
 # There is no `latest`, and no major tag below 1.0 (0.2 yes, 0 no).
+# The OCR variant (Dockerfile VARIANT=ocr: Tesseract, the `ocr` extra, QAECHI_OCR=tesseract) is
+# built alongside with the same tags plus `-ocr`: 1.2.3-r1-ocr, 1.2.3-ocr, 1.2-ocr, 1-ocr. Its
+# revisions count on their own. A manual run can build only one variant, for example the OCR
+# image of a version released before the variant existed.
 #
 # Runs from release.yml after the PyPI upload, or by hand with a released version:
 #   - to publish a version released before this workflow existed;
@@ -25,6 +29,11 @@ on:
       version:
         description: Released version on PyPI, e.g. 1.2.3
         required: true
+      variants:
+        description: Images to build
+        type: choice
+        options: [all, default, ocr]
+        default: all
 
 permissions:
   contents: read
@@ -38,8 +47,17 @@ env:
 
 jobs:
   image:
+    name: image${{ matrix.variant && format(' ({0})', matrix.variant) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # From release.yml (no `variants` input) both are built.
+        variant: ${{ fromJSON(inputs.variants == 'ocr' && '["ocr"]' || inputs.variants == 'default' && '[""]' || '["", "ocr"]') }}
+    env:
+      VARIANT: ${{ matrix.variant }}
+      SUFFIX: ${{ matrix.variant && format('-{0}', matrix.variant) || '' }}
     steps:
       - uses: actions/checkout@v7
       - name: Check the version
@@ -77,11 +95,12 @@ jobs:
         run: |
           # The next free revision: r1 for a new release, r2, r3 ... for rebuilds.
           rev=1
-          while docker manifest inspect "$IMAGE:$VERSION-r$rev" >/dev/null 2>&1; do rev=$((rev + 1)); done
+          while docker manifest inspect "$IMAGE:$VERSION-r$rev$SUFFIX" >/dev/null 2>&1; do rev=$((rev + 1)); done
           python3 - "$rev" >> "$GITHUB_OUTPUT" <<'EOF'
           import json, os, re, sys, urllib.request
 
           image, package, version, rev = os.environ["IMAGE"], os.environ["PACKAGE"], os.environ["VERSION"], sys.argv[1]
+          suffix = os.environ["SUFFIX"]
           with urllib.request.urlopen(f"https://pypi.org/pypi/{package}/json", timeout=30) as r:
               releases = json.load(r)["releases"]
 
@@ -97,8 +116,8 @@ jobs:
           # No major tag below 1.0: there a minor release may break compatibility.
           if me[0] > 0 and max([v for v in final if v[0] == me[0]], default=me) <= me:
               tags.append(str(me[0]))
-          print("tags=" + ",".join(f"{image}:{t}" for t in tags))
-          print(f"revision=r{rev}")
+          print("tags=" + ",".join(f"{image}:{t}{suffix}" for t in tags))
+          print(f"revision=r{rev}{suffix}")
           EOF
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -109,24 +128,28 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
-          build-args: VERSION=${{ env.VERSION }}
-          cache-from: type=gha,scope=amd64
-          cache-to: type=gha,mode=max,scope=amd64
-          outputs: type=docker,dest=${{ runner.temp }}/image-amd64.tar
+          build-args: |
+            VERSION=${{ env.VERSION }}
+            VARIANT=${{ env.VARIANT }}
+          cache-from: type=gha,scope=amd64${{ env.SUFFIX }}
+          cache-to: type=gha,mode=max,scope=amd64${{ env.SUFFIX }}
+          outputs: type=docker,dest=${{ runner.temp }}/image-amd64${{ env.SUFFIX }}.tar
       - name: Build for scanning (arm64)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           platforms: linux/arm64
-          build-args: VERSION=${{ env.VERSION }}
-          cache-from: type=gha,scope=arm64
-          cache-to: type=gha,mode=max,scope=arm64
-          outputs: type=docker,dest=${{ runner.temp }}/image-arm64.tar
+          build-args: |
+            VERSION=${{ env.VERSION }}
+            VARIANT=${{ env.VARIANT }}
+          cache-from: type=gha,scope=arm64${{ env.SUFFIX }}
+          cache-to: type=gha,mode=max,scope=arm64${{ env.SUFFIX }}
+          outputs: type=docker,dest=${{ runner.temp }}/image-arm64${{ env.SUFFIX }}.tar
       # Fails on HIGH/CRITICAL findings that have a fix. Exceptions: .trivyignore.yaml.
       - name: Scan (amd64)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          input: ${{ runner.temp }}/image-amd64.tar
+          input: ${{ runner.temp }}/image-amd64${{ env.SUFFIX }}.tar
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
@@ -135,7 +158,7 @@ jobs:
       - name: Scan (arm64)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          input: ${{ runner.temp }}/image-arm64.tar
+          input: ${{ runner.temp }}/image-arm64${{ env.SUFFIX }}.tar
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
@@ -149,10 +172,12 @@ jobs:
         with:
           context: .
           platforms: linux/amd64,linux/arm64
-          build-args: VERSION=${{ env.VERSION }}
+          build-args: |
+            VERSION=${{ env.VERSION }}
+            VARIANT=${{ env.VARIANT }}
           cache-from: |
-            type=gha,scope=amd64
-            type=gha,scope=arm64
+            type=gha,scope=amd64${{ env.SUFFIX }}
+            type=gha,scope=arm64${{ env.SUFFIX }}
           push: true
           tags: ${{ steps.tags.outputs.tags }}
           sbom: true
@@ -183,7 +208,7 @@ jobs:
           TAGS: ${{ steps.tags.outputs.tags }}
         run: |
           {
-            echo "### $IMAGE $VERSION (${{ steps.tags.outputs.revision }})"
+            echo "### $IMAGE $VERSION$SUFFIX (${{ steps.tags.outputs.revision }})"
             echo
             echo "Digest: \`$DIGEST\`"
             echo

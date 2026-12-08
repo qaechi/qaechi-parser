@@ -19,20 +19,30 @@ ARG VERSION=
 # `all` is every extra except pymupdf, so the image has no AGPL code. Add ",pymupdf" in your
 # own build to opt in to the AGPL-3.0 PDF engine (see the license note in the README).
 ARG EXTRAS=all
+# VARIANT=ocr adds Tesseract with Korean and English data and the `ocr` extra, and turns OCR on
+# (QAECHI_OCR=tesseract; set it to off to keep the image and skip OCR). Published as the -ocr
+# tags. The default image has no OCR: Tesseract adds about 30 MB and more packages to scan.
+ARG VARIANT=
 # Debian security updates first: the base image can lag behind them by days.
 # Installers are removed at the end: the service never installs anything at runtime, and pip
 # vendors an old copy of setuptools' pkg_resources that scanners report.
 # The checkout is mounted only for this step (read-write, changes are thrown away), so source
 # builds leave nothing of it in the image.
 RUN --mount=type=bind,target=/src,rw \
-    apt-get update && apt-get upgrade -y --no-install-recommends \
+    case "$VARIANT" in "") extras="$EXTRAS" ;; ocr) extras="$EXTRAS,ocr" ;; \
+      *) echo "unknown VARIANT=$VARIANT (use ocr or leave it empty)"; exit 1 ;; esac \
+ && apt-get update && apt-get upgrade -y --no-install-recommends \
+ && if [ "$VARIANT" = ocr ]; then apt-get install -y --no-install-recommends \
+      tesseract-ocr tesseract-ocr-kor tesseract-ocr-eng; fi \
  && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir --upgrade pip \
- && if [ -n "$VERSION" ]; then spec="qaechi-parser[${EXTRAS}]==${VERSION}"; else spec="/src[${EXTRAS}]"; fi \
+ && if [ -n "$VERSION" ]; then spec="qaechi-parser[${extras}]==${VERSION}"; else spec="/src[${extras}]"; fi \
  && pip install --no-cache-dir "$spec" \
  && python -m pip uninstall -y setuptools wheel pip \
  && useradd --create-home --uid 10001 qaechi
 USER qaechi
+# Empty (OCR off) in the default image, tesseract in the ocr variant.
+ENV QAECHI_OCR=${VARIANT:+tesseract}
 WORKDIR /home/qaechi
 EXPOSE 3100
 # For the API. A worker container has no HTTP port: run it with --no-healthcheck, or set
