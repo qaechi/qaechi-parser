@@ -37,6 +37,9 @@ class Provenance(Base):
     quote: str
     # Position inside a document without fixed pages: HTML `#anchor` or CSS path.
     locator: str | None = Field(default=None, max_length=500)
+    # The page was read by OCR: the quote matches the OCR text, which may differ from the
+    # paper. Never graded `yes`; send the value for review. contracts 1.3.
+    ocr: bool = False
 
 
 class FieldValue(Base):

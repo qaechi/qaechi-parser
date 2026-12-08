@@ -37,6 +37,8 @@ class Chunk:
     content: str
     # The page's position in the document (HTML section), copied to provenance.locator.
     locator: str | None = None
+    # The page was read by OCR, copied to provenance.ocr.
+    ocr: bool = False
 
 
 def looks_like_table(text: str) -> bool:
@@ -60,11 +62,13 @@ def blocks(text: str) -> list[tuple[bool, str]]:
     return [(table, "\n".join(lines)) for table, lines in out]
 
 
-def context_header(doc_type: str, period: str | None, page_no: int) -> str:
+def context_header(doc_type: str, period: str | None, page_no: int, ocr: bool = False) -> str:
     parts = [f"doc: {doc_type}"]
     if period:
         parts.append(f"period: {period}")
     parts.append(f"p.{page_no}")
+    if ocr:
+        parts.append("ocr")  # tells the model this text was read from a scan
     return f"[{' | '.join(parts)}]\n"
 
 
@@ -100,10 +104,11 @@ def split_page(page: Page, size: int = CHUNK_SIZE) -> list[str]:
 def chunk_pages(pages: list[Page], doc_type: str, period: str | None) -> list[Chunk]:
     out: list[Chunk] = []
     for page in pages:
-        header = context_header(doc_type, period, page.page_no)
+        ocr = page.kind == "ocr"
+        header = context_header(doc_type, period, page.page_no, ocr)
         for part in split_page(page):
             out.append(Chunk(ord=len(out), page_no=page.page_no, content=header + part,
-                             locator=page.locator))
+                             locator=page.locator, ocr=ocr))
     return out
 
 

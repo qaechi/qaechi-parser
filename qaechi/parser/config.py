@@ -104,6 +104,39 @@ def html_main() -> str:
     return value if value in ("auto", "off") else "auto"
 
 
+# OCR for scanned PDF pages and image files. Off unless QAECHI_OCR=tesseract.
+OCR_ENGINES = ("off", "tesseract")
+
+
+def ocr_engine() -> str:
+    """off (scanned pages stay empty, images are refused) or tesseract. A typo means off."""
+    value = (_get("QAECHI_OCR") or "off").lower()
+    return value if value in OCR_ENGINES else "off"
+
+
+def ocr_lang() -> str:
+    """Tesseract languages, `+` joined. Only letters, digits, `_` and `+` are passed on."""
+    value = _get("QAECHI_OCR_LANG") or "kor+eng"
+    ok = all(part and all(c.isalnum() or c == "_" for c in part) for part in value.split("+"))
+    return value if ok else "kor+eng"
+
+
+def ocr_max_pages() -> int:
+    """Pages read by OCR per document. The rest stay empty and a note says which."""
+    return _int("QAECHI_OCR_MAX_PAGES", 50)
+
+
+def ocr_dpi() -> int:
+    """Resolution for rendering a PDF page before OCR. 150 to 600."""
+    value = _int("QAECHI_OCR_DPI", 300)
+    return value if 150 <= value <= 600 else 300
+
+
+def ocr_page_timeout_seconds() -> int:
+    """Time limit for one page in the OCR engine. A page over it stays empty with a note."""
+    return _int("QAECHI_OCR_PAGE_TIMEOUT_SECONDS", 60)
+
+
 # LLM
 def openai_api_key() -> str | None:
     return _get("OPENAI_API_KEY")

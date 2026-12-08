@@ -23,6 +23,7 @@ from . import index as vector
 from .chunk import chunk_pages
 from .grade import grade
 from .load import empty_pages, load, loader_meta
+from .ocr import OcrSettings, number_notes
 from .prompts import PROMPT_VERSION
 from .retrieve import MAX_REWRITES, can_broaden, narrow, queries
 from .state import PipelineState
@@ -93,7 +94,7 @@ def parse(state: PipelineState) -> dict[str, Any]:
 
 def load_pages(state: PipelineState) -> dict[str, Any]:
     return {"pages": load(state["path"] or "", config.pdf_password(), config.pdf_engine(),
-                          config.html_main())}
+                          config.html_main(), OcrSettings.from_config())}
 
 
 def chunk(state: PipelineState) -> dict[str, Any]:
@@ -184,11 +185,25 @@ def save(state: PipelineState) -> dict[str, Any]:
     if route == "llm" and empty:
         # Say which pages had nothing to read, so a scanned page is not a silent gap.
         shown = ", ".join(map(str, empty[:20])) + (" ..." if len(empty) > 20 else "")
-        notes.append(f"no text on {len(empty)} page(s): {shown} (scanned? add OCR in front)")
+        hint = ("OCR found no text or did not reach them" if config.ocr_engine() != "off"
+                else "scanned? add OCR in front")
+        notes.append(f"no text on {len(empty)} page(s): {shown} ({hint})")
     found = loader_meta(state.get("pages", [])) if route == "llm" else {}
     notes.extend(found.get("notes", []))
     if found.get("structuredData"):
         payload["structuredData"] = found["structuredData"]
+    if found.get("ocr"):
+        payload["ocr"] = found["ocr"]
+
+    groundedness = state.get("verdict", "unknown")
+    read_by_ocr = [(name, fv) for name, fv in _cited(out) if fv.provenance and fv.provenance.ocr]
+    for name, fv in read_by_ocr:
+        notes.extend(number_notes(name, fv.provenance.quote if fv.provenance else None))
+    if read_by_ocr and groundedness == "yes":
+        # The grader saw the OCR text, not the paper: its 'yes' cannot vouch for these values.
+        groundedness = "unknown"
+        notes.append(f"groundedness: 'yes' lowered to 'unknown' because {len(read_by_ocr)} "
+                     "value(s) were read by OCR")
 
     result = Extraction(
         id=str(uuid.uuid4()),
@@ -201,7 +216,7 @@ def save(state: PipelineState) -> dict[str, Any]:
         fields=out.fields,
         lines=out.lines,
         total=out.total,
-        groundedness=state.get("verdict", "unknown"),
+        groundedness=groundedness,
         quote_check=check_quotes(out.fields, out.lines, out.total, state.get("context", []))
         if route == "llm" else QuoteCheck(),
         stub=route == "stub",
@@ -215,6 +230,15 @@ def save(state: PipelineState) -> dict[str, Any]:
     if active is not None and key:
         cache.store(active, key, result)
     return _finish(state, result)
+
+
+def _cited(out: Any) -> list[tuple[str, Any]]:
+    """(name, FieldValue) for every value, named as in quote_check and notes."""
+    cited = [(f"fields.{k}", v) for k, v in out.fields.items()]
+    cited += [(f"lines[{i}].amount", ln.amount) for i, ln in enumerate(out.lines)]
+    if out.total is not None:
+        cited.append(("total", out.total))
+    return cited
 
 
 def _finish(state: PipelineState, result: Extraction) -> dict[str, Any]:

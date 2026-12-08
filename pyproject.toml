@@ -49,6 +49,16 @@ parse = [
 html = [
   "trafilatura>=2.4,<3",
 ]
+# OCR for scanned PDF pages and image files (QAECHI_OCR=tesseract). pytesseract is Apache-2.0,
+# numpy BSD-3, Pillow MIT-CMU, pypdfium2 BSD-3/Apache-2.0 (pdfplumber brings the last two already).
+# Tesseract itself is a separate program: apt install tesseract-ocr tesseract-ocr-kor.
+# Not in `all`: the default image has no OCR (Tesseract adds about 30 MB and more to scan).
+ocr = [
+  "numpy>=1.26,<3",
+  "pillow>=10.3",
+  "pypdfium2>=4.30,<6",
+  "pytesseract>=0.3.13,<1",
+]
 # Opt-in PDF engine. PyMuPDF and pymupdf4llm are AGPL-3.0 (or an Artifex commercial
 # license), so they are kept out of `parse` and `all`. See NOTICE.
 pymupdf = [
@@ -91,7 +101,9 @@ redis = [
 ]
 all = ["qaechi-parser[parse,html,llm,server,otel,kafka,postgres,mysql,mongodb,redis,s3]"]
 dev = [
-  "qaechi-parser[server,otel,kafka,postgres,mysql,mongodb,redis,s3]",
+  # `ocr` draws the OCR fixtures and runs the preprocessing tests; the Tesseract tests skip
+  # when the program is not installed.
+  "qaechi-parser[server,otel,kafka,postgres,mysql,mongodb,redis,s3,ocr]",
   # A real S3 API on localhost (moto's server), for the S3 source tests.
   "moto[s3,server]>=5,<6",
   # In-memory Redis with Lua scripting, for the rate-limit and cache tests.

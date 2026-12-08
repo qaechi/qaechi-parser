@@ -9,7 +9,8 @@ Off unless QAECHI_CACHE=on. The key is a SHA-256 over
   - the file content (not its name or document ID, so a re-upload still hits)
   - docType, the requested fields, `lines`, `period` and `sourceKind`
   - the extractor that would run: the parser and its version, or the model, prompt version
-    and the retrieval settings
+    and the retrieval settings, and for a PDF or image with QAECHI_OCR on, the OCR engine,
+    its version, languages, DPI and page limit
   - the qaechi-parser version, so an upgrade never serves results from older code
 
 Where entries live, first match wins:
@@ -180,6 +181,11 @@ def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
                              min_score=config.search_min_score())
         if path.lower().endswith((".html", ".htm", ".xhtml", ".mhtml", ".mht")):
             extractor["htmlMain"] = config.html_main()
+        from .pipeline.ocr import OcrSettings, is_image
+
+        ocr = OcrSettings.from_config()
+        if ocr is not None and (is_image(path) or path.lower().endswith(".pdf")):
+            extractor["ocr"] = ocr.cache_key()
     material = {
         "v": KEY_VERSION,
         "qaechi": __version__,

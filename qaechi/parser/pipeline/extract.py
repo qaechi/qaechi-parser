@@ -72,10 +72,12 @@ def cite(document_id: str, item: Cited | None, value: Any,
     prov = None
     if item.quote:
         chunk = find_chunk(item.quote, chunks)
+        page = chunk.page_no if chunk else item.page
+        # A quote not found is still marked when the page it claims was read by OCR.
+        ocr = chunk.ocr if chunk else any(c.ocr and c.page_no == page for c in chunks)
         prov = Provenance(document_id=document_id, quote=item.quote,
-                          chunk_id=chunk.ord if chunk else None,
-                          page=chunk.page_no if chunk else item.page,
-                          locator=chunk.locator if chunk else None)
+                          chunk_id=chunk.ord if chunk else None, page=page,
+                          locator=chunk.locator if chunk else None, ocr=ocr)
     return FieldValue(value=value, confidence=item.confidence, provenance=prov)
 
 

@@ -21,13 +21,14 @@ import uuid
 from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query
 
 from . import __version__, cache, config, jobqueue, ratelimit, registry, sources, store, telemetry
-from .pipeline import graph, run_job
+from .pipeline import graph, ocr, run_job
 from .schemas import Extraction, ExtractionList, ExtractionSummary, Job, JobRequest, ParserInfo
 
 log = logging.getLogger(__name__)
 
 OPTIONAL_MODULES = ("httpx", "pdfplumber", "pymupdf", "pymupdf4llm", "openpyxl", "pptx",
-                    "langchain_openai", "langgraph", "confluent_kafka", "psycopg", "redis")
+                    "langchain_openai", "langgraph", "confluent_kafka", "psycopg", "redis",
+                    "pytesseract", "pypdfium2")
 MAX_LIMIT = 200
 
 
@@ -113,6 +114,8 @@ def health() -> dict[str, object]:
         "retrieve": config.retrieve_enabled(),
         "rewrite": config.rewrite_enabled(),
         "embedding_dim": config.embedding_dim(),
+        # "off", or the engine and its version ("tesseract 5.5.0", "tesseract unavailable").
+        "ocr": "off" if config.ocr_engine() == "off" else ocr.engine_label(),
         "parsers": [p.name for p in registry.parsers()],
         "optional_modules": {m: importlib.util.find_spec(m) is not None
                              for m in OPTIONAL_MODULES},
