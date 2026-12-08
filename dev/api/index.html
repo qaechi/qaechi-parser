@@ -3652,6 +3652,12 @@ form (<code>documentId</code> → <code>document_id</code>). Python models live 
 <td><code>null</code></td>
 <td>Where the section starts in an HTML document: <code>#anchor</code> or CSS path</td>
 </tr>
+<tr>
+<td><code>ocr</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>The page was read by OCR (<code>QAECHI_OCR</code>). The quote is in the OCR text, which can differ from the paper: review the value</td>
+</tr>
 </tbody>
 </table>
 <h3 id="lineitem">LineItem<a class="headerlink" href="#lineitem" title="Permanent link">&para;</a></h3>
@@ -3715,7 +3721,7 @@ table pipes, bold markers and runs of spaces; digits, signs and order must match
 <tbody>
 <tr>
 <td><code>yes</code></td>
-<td>Read by a parser, or a model grader found the values supported</td>
+<td>Read by a parser, or a model grader found the values supported. Never when a value has <code>provenance.ocr</code> (then <code>unknown</code>, with a note)</td>
 </tr>
 <tr>
 <td><code>no</code></td>
@@ -3934,6 +3940,10 @@ table pipes, bold markers and runs of spaces; digits, signs and order must match
 <td><code>groundedness</code> is <code>unknown</code> or <code>no</code></td>
 <td>Send to a person</td>
 </tr>
+<tr>
+<td>A value has <code>provenance.ocr: true</code></td>
+<td>Send to a person: OCR misreads digits even with high confidence</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -4147,6 +4157,31 @@ A value that does not parse falls back to the default.</p>
 <td><code>QAECHI_HTML_MAIN</code></td>
 <td><code>auto</code></td>
 <td><code>auto</code> leaves page navigation and chrome out of HTML (better with the <code>html</code> extra), <code>off</code> reads the whole page</td>
+</tr>
+<tr>
+<td><code>QAECHI_OCR</code></td>
+<td><code>off</code></td>
+<td><code>tesseract</code> reads PDF pages without a text layer and <code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.tif</code>, <code>.tiff</code> files. Needs the <code>ocr</code> extra and the Tesseract program</td>
+</tr>
+<tr>
+<td><code>QAECHI_OCR_LANG</code></td>
+<td><code>kor+eng</code></td>
+<td>Tesseract languages joined by <code>+</code>; each needs its language data installed</td>
+</tr>
+<tr>
+<td><code>QAECHI_OCR_DPI</code></td>
+<td><code>300</code></td>
+<td>Resolution a PDF page is rendered at before OCR, 150 to 600</td>
+</tr>
+<tr>
+<td><code>QAECHI_OCR_MAX_PAGES</code></td>
+<td><code>50</code></td>
+<td>Pages read by OCR per document; the rest stay empty and a note lists them</td>
+</tr>
+<tr>
+<td><code>QAECHI_OCR_PAGE_TIMEOUT_SECONDS</code></td>
+<td><code>60</code></td>
+<td>Time limit per page; a page over it stays empty with a note</td>
 </tr>
 </tbody>
 </table>

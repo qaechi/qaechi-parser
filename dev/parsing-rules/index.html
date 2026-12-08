@@ -1490,7 +1490,12 @@ runs in <code>stub</code> mode: every value <code>null</code>, the reason in <co
 <tr>
 <td><strong>PDF</strong></td>
 <td>PDF page</td>
-<td>Text layer via pdfplumber (or pymupdf4llm, see <a href="#install-options">Install options</a>), ruled tables kept as markdown rows in reading order. A page with no text is kept empty and reported in <code>notes</code> as <code>no text on N page(s)</code> (likely scanned; put OCR in front). Encrypted files fail unless <code>QAECHI_PDF_PASSWORD</code> opens them.</td>
+<td>Text layer via pdfplumber (or pymupdf4llm, see <a href="#install-options">Install options</a>), ruled tables kept as markdown rows in reading order. A page with no text is kept empty and reported in <code>notes</code> as <code>no text on N page(s)</code> (likely scanned); with <code>QAECHI_OCR=tesseract</code> <strong>only those pages</strong> are rendered at 300 dpi and read by OCR (see the image row). Encrypted files fail unless <code>QAECHI_PDF_PASSWORD</code> opens them.</td>
+</tr>
+<tr>
+<td><strong>PNG / JPEG / TIFF</strong></td>
+<td>image, TIFF frame</td>
+<td>Only with <code>QAECHI_OCR=tesseract</code> (the <code>ocr</code> extra and the Tesseract program), otherwise refused. Grayscale, deskew (up to 5°), <strong>table rules erased</strong> before Tesseract <code>--psm 4</code>; text comes out line by line. Every value from such a page has <code>provenance.ocr: true</code>, the result is never graded <code>yes</code>, and <code>notes</code> points at numbers that look misread (<code>1.284.330</code>, a <code>원</code> read as a digit). <strong>Numbers are never corrected.</strong> Limits: <code>QAECHI_OCR_MAX_PAGES</code> pages, 7,000 px a side, 60 M pixels an image, <code>QAECHI_OCR_PAGE_TIMEOUT_SECONDS</code> a page; each leaves a note.</td>
 </tr>
 <tr>
 <td><strong>PPTX</strong></td>
@@ -1555,8 +1560,8 @@ runs in <code>stub</code> mode: every value <code>null</code>, the reason in <co
 <td>A table keeps the sentence that introduces it.</td>
 </tr>
 <tr>
-<td>Each chunk starts with <code>[doc: &lt;type&gt; \| period: &lt;p&gt; \| p.&lt;n&gt;]</code>.</td>
-<td>The model can cite the page.</td>
+<td>Each chunk starts with <code>[doc: &lt;type&gt; \| period: &lt;p&gt; \| p.&lt;n&gt;]</code>, plus <code>\| ocr</code> on a page read by OCR.</td>
+<td>The model can cite the page and knows the text was read from a scan.</td>
 </tr>
 <tr>
 <td>Chunk text is verbatim.</td>
