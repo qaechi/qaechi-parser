@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.11.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.10.1...qaechi-parser-v2.11.0) (2026-12-08)
+
+
+### Features
+
+* read scanned PDF pages and image files with Tesseract OCR (QAECHI_OCR) ([#59](https://github.com/qaechi/qaechi-parser/issues/59)) ([f754ca9](https://github.com/qaechi/qaechi-parser/commit/f754ca909ba37f07c0be7c86bc896b19925c9d0b))
+
 ## [2.10.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.10.0...qaechi-parser-v2.10.1) (2026-12-07)
 
 
