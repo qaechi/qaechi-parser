@@ -14,6 +14,8 @@
 | HTML / MHTML   | lxml (+ trafilatura), see html.py | h1/h2 section   | `html`    |
 | DOCX           | mammoth to HTML, then as HTML     | h1/h2 section   | `html`    |
 | HWPX           | lxml to HTML (hwpx.py), as HTML   | h1/h2 or break  | `html`    |
+| PDF (scanned)  | pypdfium2 + Tesseract, see ocr.py | PDF page        | `ocr`     |
+| PNG/JPEG/TIFF  | Tesseract, see ocr.py             | image (frame)   | `ocr`     |
 
 Rules the loaders follow (the README "Parsing rules" section lists them for users):
 
@@ -28,8 +30,9 @@ Rules the loaders follow (the README "Parsing rules" section lists them for user
   pdfplumber (MIT, the `parse` extra) and pymupdf4llm (AGPL-3.0, the opt-in `pymupdf`
   extra). `auto` uses pymupdf4llm when it is installed, so an existing install keeps
   its output; set QAECHI_PDF_ENGINE=pdfplumber to stay on permissive licenses.
-
-Scanned PDFs are not supported. Add OCR in front and treat its output as the source text.
+- OCR (QAECHI_OCR=tesseract, the `ocr` extra): only the PDF pages with no text layer are
+  read by OCR, and image files are accepted. Off by default, so a scanned page stays empty
+  and an image file is refused.
 """
 
 from __future__ import annotations
@@ -39,9 +42,12 @@ import datetime as dt
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from ..errors import UnsupportedFormat
+
+if TYPE_CHECKING:
+    from .ocr import OcrSettings
 
 # PDF libraries are not thread-safe and jobs run in a thread pool.
 PDF_LOCK = threading.RLock()
@@ -50,7 +56,7 @@ MAX_SHEET_ROWS = 20_000
 # Rows per sheet that go into the text page. The full table stays with the parser.
 MAX_SHEET_TEXT_ROWS = 300
 
-PageKind = Literal["text", "pdf", "slide", "sheet", "html"]
+PageKind = Literal["text", "pdf", "slide", "sheet", "html", "ocr"]
 
 
 @dataclass
@@ -61,8 +67,8 @@ class Page:
     kind: PageKind = "text"
     # Where the page starts inside a document without fixed pages (HTML: `#anchor` or CSS path).
     locator: str | None = None
-    # Loader findings for the whole document, kept on page 1: `notes` (list of str) and
-    # `structuredData` (JSON-LD blocks as they were).
+    # Loader findings for the whole document, kept on page 1: `notes` (list of str),
+    # `structuredData` (JSON-LD blocks as they were) and `ocr` (what OCR read, ocr.py).
     meta: dict[str, Any] = field(default_factory=dict)
 
 
@@ -426,12 +432,28 @@ def loader_meta(pages: list[Page]) -> dict[str, Any]:
 
 
 def load(path: str, password: str | None = None, pdf_engine: str = "auto",
-         html_main: str = "auto") -> list[Page]:
+         html_main: str = "auto", ocr: OcrSettings | None = None) -> list[Page]:
+    """Pages of a file. With `ocr` (OcrSettings.from_config()), scanned PDF pages and image
+    files are read by OCR; without it they stay empty or are refused, as before."""
+    from .ocr import is_image
+
     lower = path.lower()
     if lower.endswith((".html", ".htm", ".xhtml", ".mhtml", ".mht")):
         return load_html(path, html_main)
     if lower.endswith(".pdf"):
-        return load_pdf(path, password, pdf_engine)
+        pages = load_pdf(path, password, pdf_engine)
+        if ocr is not None and empty_pages(pages):
+            from .ocr import ocr_pdf_pages
+
+            ocr_pdf_pages(path, pages, ocr, password)
+        return pages
+    if is_image(path):
+        if ocr is None:
+            raise UnsupportedFormat(f"{Path(path).suffix} images need OCR: set "
+                                    "QAECHI_OCR=tesseract (the `ocr` extra and Tesseract)")
+        from .ocr import load_image
+
+        return load_image(path, ocr)
     if lower.endswith(".pptx"):
         return load_pptx(path)
     if lower.endswith(".docx"):

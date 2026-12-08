@@ -710,6 +710,7 @@ The result of one parse. A proposal: your code decides whether to accept it.
 | `page` | integer \| null | `null` | Page number, from 1 (HTML: heading section) |
 | `quote` | string | | The text the value was read from, cut from the source as is |
 | `locator` | string \| null | `null` | Where the section starts in an HTML document: `#anchor` or CSS path |
+| `ocr` | boolean | `false` | The page was read by OCR (`QAECHI_OCR`). The quote is in the OCR text, which can differ from the paper: review the value |
 
 ### LineItem
 
@@ -733,7 +734,7 @@ table pipes, bold markers and runs of spaces; digits, signs and order must match
 
 | Value | When |
 |---|---|
-| `yes` | Read by a parser, or a model grader found the values supported |
+| `yes` | Read by a parser, or a model grader found the values supported. Never when a value has `provenance.ocr` (then `unknown`, with a note) |
 | `no` | The model grader found a value not supported by the text |
 | `unknown` | Stub, no model configured, nothing to grade, or grading failed |
 
@@ -796,6 +797,7 @@ A simple rule before you store values:
 | `quoteCheck.notInSource` is not empty | Send those fields to a person |
 | A value you need has `provenance: null` | Send to a person; do not store it as zero |
 | `groundedness` is `unknown` or `no` | Send to a person |
+| A value has `provenance.ocr: true` | Send to a person: OCR misreads digits even with high confidence |
 
 ---
 
@@ -866,6 +868,11 @@ The first one set wins: S3, then URL, then folder. With none set, jobs run as st
 | `QAECHI_PDF_PASSWORD` | | Password for encrypted PDFs |
 | `QAECHI_PDF_ENGINE` | `auto` | `pdfplumber`, `pymupdf`, or `auto` (pymupdf when installed) |
 | `QAECHI_HTML_MAIN` | `auto` | `auto` leaves page navigation and chrome out of HTML (better with the `html` extra), `off` reads the whole page |
+| `QAECHI_OCR` | `off` | `tesseract` reads PDF pages without a text layer and `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff` files. Needs the `ocr` extra and the Tesseract program |
+| `QAECHI_OCR_LANG` | `kor+eng` | Tesseract languages joined by `+`; each needs its language data installed |
+| `QAECHI_OCR_DPI` | `300` | Resolution a PDF page is rendered at before OCR, 150 to 600 |
+| `QAECHI_OCR_MAX_PAGES` | `50` | Pages read by OCR per document; the rest stay empty and a note lists them |
+| `QAECHI_OCR_PAGE_TIMEOUT_SECONDS` | `60` | Time limit per page; a page over it stays empty with a note |
 
 ### Model
 

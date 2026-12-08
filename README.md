@@ -130,7 +130,8 @@ Every loader returns **pages**, and the page number travels to `provenance.page`
 
 | Format | Page = | Rules |
 |---|---|---|
-| **PDF** | PDF page | Text layer via pdfplumber (or pymupdf4llm, see [Install options](#install-options)), ruled tables kept as markdown rows in reading order. A page with no text is kept empty and reported in `notes` as `no text on N page(s)` (likely scanned; put OCR in front). Encrypted files fail unless `QAECHI_PDF_PASSWORD` opens them. |
+| **PDF** | PDF page | Text layer via pdfplumber (or pymupdf4llm, see [Install options](#install-options)), ruled tables kept as markdown rows in reading order. A page with no text is kept empty and reported in `notes` as `no text on N page(s)` (likely scanned); with `QAECHI_OCR=tesseract` **only those pages** are rendered at 300 dpi and read by OCR (see the image row). Encrypted files fail unless `QAECHI_PDF_PASSWORD` opens them. |
+| **PNG / JPEG / TIFF** | image, TIFF frame | Only with `QAECHI_OCR=tesseract` (the `ocr` extra and the Tesseract program), otherwise refused. Grayscale, deskew (up to 5°), **table rules erased** before Tesseract `--psm 4`; text comes out line by line. Every value from such a page has `provenance.ocr: true`, the result is never graded `yes`, and `notes` points at numbers that look misread (`1.284.330`, a `원` read as a digit). **Numbers are never corrected.** Limits: `QAECHI_OCR_MAX_PAGES` pages, 7,000 px a side, 60 M pixels an image, `QAECHI_OCR_PAGE_TIMEOUT_SECONDS` a page; each leaves a note. |
 | **PPTX** | slide | Title first as `# title`. Shapes in **reading order** (top-to-bottom, then left-to-right), **including shapes inside groups**. Tables become `\| a \| b \|` rows. **Charts** become a `series \| category...` table with their values. Speaker notes follow a `[notes]` marker. |
 | **XLSX / XLSM** | sheet | **Every sheet**, hidden sheets too (marked `(hidden)`). Cached values, not formulas. Blank rows dropped and trailing empty cells trimmed; empty cells in the middle stay so columns line up. `1200000.0` prints as `1200000`, a midnight datetime as `2026-01-31`; nothing is rounded. Up to 20,000 rows are read per sheet for parsers; the first 300 non-blank rows go to the LLM, and the sheet header says so. |
 | **CSV** | whole file | Delimiter sniffed (`, ; tab \|`), UTF-8 with or without BOM. Same row rules as XLSX. |
@@ -147,7 +148,7 @@ Every loader returns **pages**, and the page number travels to `provenance.page`
 | Other pages are cut into **table blocks** (lines with 2+ `\|`) and **prose blocks**. | A PDF page often holds both. |
 | Table blocks are never split. Prose blocks over 1,000 chars are split (100-char overlap). | Retrieval gets small prose chunks without breaking tables. |
 | Small neighbouring blocks are packed together up to 1,000 chars. | A table keeps the sentence that introduces it. |
-| Each chunk starts with `[doc: <type> \| period: <p> \| p.<n>]`. | The model can cite the page. |
+| Each chunk starts with `[doc: <type> \| period: <p> \| p.<n>]`, plus `\| ocr` on a page read by OCR. | The model can cite the page and knows the text was read from a scan. |
 | Chunk text is verbatim. | Quotes are checked against it. |
 
 ### 4. Evidence: when a quote counts
@@ -273,6 +274,9 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_PDF_PASSWORD` | | for encrypted PDFs |
 | `QAECHI_PDF_ENGINE` | `auto` | `pdfplumber`, `pymupdf`, or `auto` (pymupdf when installed, else pdfplumber) |
 | `QAECHI_HTML_MAIN` | `auto` | `auto` leaves page navigation and chrome out of HTML, `off` reads the whole page |
+| `QAECHI_OCR` | `off` | `tesseract` reads scanned PDF pages and image files (`ocr` extra and Tesseract) |
+| `QAECHI_OCR_LANG` / `QAECHI_OCR_DPI` | `kor+eng` / `300` | Tesseract languages, PDF render resolution (150 to 600) |
+| `QAECHI_OCR_MAX_PAGES` / `QAECHI_OCR_PAGE_TIMEOUT_SECONDS` | `50` / `60` | pages read by OCR per document, seconds per page |
 | `QAECHI_LOG_FORMAT` / `QAECHI_LOG_LEVEL` | `text` | `json` for one JSON object per line with job, run and trace IDs |
 | `QAECHI_HEALTH_PORT` | | health port of the worker (`GET /health`), for Kubernetes probes |
 
@@ -286,6 +290,7 @@ All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/mai
 | `server` | the HTTP service (`qaechi-parser serve`): FastAPI, Uvicorn |
 | `parse` | PDF (pdfplumber), PPTX, XLSX, DOCX (mammoth), HWPX, HTML and MHTML (lxml), HTTP sources. Permissive licenses only |
 | `html` | Better main-content detection for HTML (trafilatura) |
+| `ocr` | OCR for scanned PDF pages and images: pytesseract, numpy, Pillow, pypdfium2. Needs the Tesseract program (`apt install tesseract-ocr tesseract-ocr-kor`). Not in `all` |
 | `pymupdf` | Optional PDF engine: PyMuPDF and pymupdf4llm. **AGPL-3.0**, see below |
 | `llm` | LLM extraction, grading, LangGraph |
 | `otel` | OpenTelemetry metrics and traces ([Observability](https://qaechi.github.io/qaechi-parser/latest/observability/)) |
@@ -293,7 +298,7 @@ All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/mai
 | `postgres`, `mysql`, `mongodb` | Job and result store shared by the API and workers: PostgreSQL (incl. Supabase, Neon), MySQL or MariaDB, MongoDB (incl. Atlas). Install the one you run |
 | `s3` | Sources from AWS S3 or an S3-compatible store (boto3): `QAECHI_SOURCE_S3` |
 | `redis` | Result cache and LLM rate limit shared by every process ([Caching and rate limits](https://qaechi.github.io/qaechi-parser/latest/caching-and-rate-limits/)) |
-| `all` | all of the above except `pymupdf` |
+| `all` | all of the above except `pymupdf` and `ocr` |
 
 **License note.** qaechi-parser is Apache-2.0. The extras install permissive packages
 (MIT, BSD, ISC, Apache-2.0) with two exceptions: `postgres` brings psycopg (LGPL-3.0), and
@@ -335,7 +340,7 @@ extras). For the whole stack (Kafka, PostgreSQL, parser workers, sink, batch, Gr
 
 - [ ] Postgres / pgvector store
 - [ ] More model providers
-- [ ] OCR front end for scanned PDFs
+- [x] OCR for scanned PDF pages and images (Tesseract)
 - [ ] Evaluation harness with golden sets
 
 Ideas and votes are welcome in [Discussions](https://github.com/qaechi/qaechi-parser/discussions).
