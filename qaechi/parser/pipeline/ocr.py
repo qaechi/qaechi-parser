@@ -236,12 +236,70 @@ def _grow(mask: np.ndarray) -> np.ndarray:
     return out
 
 
+def _column_width(mask: np.ndarray, rows: np.ndarray, cap: int) -> np.ndarray:
+    """For the given rows, the length of the vertical run of True each pixel is in (0 where
+    False), counted at most `cap` pixels up and down. Only these rows and their neighbours are
+    read, so a page with a few rules costs little."""
+    import numpy as np
+
+    h = mask.shape[0]
+    here = mask[rows]
+    width = here.astype(np.int32)
+    for step in (-1, 1):
+        alive = here.copy()
+        for k in range(1, cap + 1):
+            at = rows + step * k
+            inside = (at >= 0) & (at < h)
+            alive &= mask[np.clip(at, 0, h - 1)] & inside[:, None]
+            if not alive.any():
+                break
+            width += alive
+    return width
+
+
+def _mostly(part: np.ndarray, whole: np.ndarray, length: int) -> np.ndarray:
+    """Pixels of `whole` where, in the `length` pixels around them along the row, at least
+    half of `whole` is also `part`."""
+    import numpy as np
+
+    def window_sum(m: np.ndarray) -> np.ndarray:
+        h, w = m.shape
+        acc = np.zeros((h, w + 1), np.int32)
+        np.cumsum(m, axis=1, dtype=np.int32, out=acc[:, 1:])
+        x = np.arange(w)
+        half = length // 2
+        return acc[:, np.minimum(x + half + 1, w)] - acc[:, np.maximum(x - half, 0)]
+
+    return whole & (2 * window_sum(part) >= window_sum(whole))
+
+
 def rule_mask(dark: np.ndarray) -> np.ndarray:
-    """Table rules: dark runs longer than about 1/28 of the page's short side (60 px at
-    200 dpi on A4), which no letter is."""
+    """Table rules: thin dark runs longer than about 1/28 of the page's short side (60 px at
+    200 dpi on A4).
+
+    A large letter's stroke (the stem of a heading's 1 or l, the side of a 0) can be that
+    long too, but it is thick, and erasing it turns 1,284,330 into ^,284.330. So a long run
+    counts only where it is thin: among the long runs themselves (so where rules cross, each
+    keeps its own thickness) and, for at least half its length, in all the ink (so the outer
+    edge of a thick stroke is not a thin line; ink touching a rule here and there is
+    allowed).
+    """
+    import numpy as np
+
     length = max(40, min(dark.shape) // 28)
-    rules = _long_runs(dark, length) | _long_runs(dark.T, length).T
-    return _grow(rules)
+    thick = max(3, length // 10)
+
+    def thin_runs(d: np.ndarray) -> np.ndarray:  # horizontal rules in d (C-contiguous)
+        long = _long_runs(d, length)
+        rows = np.flatnonzero(long.any(axis=1))
+        out = np.zeros_like(d)
+        if rows.size:
+            cand = long[rows] & (_column_width(long, rows, thick) <= thick)
+            clear = cand & (_column_width(d, rows, thick) <= thick)
+            out[rows] = _long_runs(_mostly(clear, cand, length), length)
+        return out
+
+    return _grow(thin_runs(dark) | thin_runs(np.ascontiguousarray(dark.T)).T)
 
 
 def preprocess(img: Image.Image) -> tuple[Image.Image, float]:
