@@ -122,6 +122,19 @@ NBSP), 따옴표·대시 모양, 로더가 붙인 마크다운(`|`, `**`, `__`, 
 지표마다 규칙 하나를 떼어 보도록 만든 코퍼스이며, 특정 실제 문서 집합에 대한 주장은 아닙니다.
 `python benchmarks/run.py` 로 재현할 수 있습니다.
 
+### OCR 품질 기준선
+
+저장소에 넣어 둔 합성 스캔 9쪽(공고문, 괘선 표가 있는 거래명세서, 카드 사용내역을 각각 깨끗한 원본,
+스캔, 팩스로 만든 것)을 `QAECHI_OCR=tesseract`로 `load`에 넣어 읽습니다. Tesseract 5.5 기준 글자
+오류율 4.5%, 원문 그대로 찾은 줄 51%, 정확히 읽은 숫자 89%입니다. CI는 OCR 결과가
+[benchmarks/ocr/baseline.json](benchmarks/ocr/baseline.json)보다 뚜렷이 나빠지면 실패합니다.
+표본은 실제 스캔보다 깨끗하므로 회귀를 잡는 용도이고, 실제 문서를 얼마나 잘 읽는지 보여 주지는 않습니다.
+
+```bash
+pip install -e ".[ocr]"            # Tesseract와 한국어 데이터도 필요
+python benchmarks/ocr_baseline.py  # 품질이 좋아졌으면 --update로 기준선을 새로 씁니다
+```
+
 ## 파서 플러그인
 
 반복되는 양식은 플러그인으로 직접 읽게 할 수 있습니다. 작성법은 [README.md](README.md#write-a-parser-plugin)

@@ -205,6 +205,20 @@ pip install -e ".[parse,dev]" langchain-text-splitters matplotlib
 python benchmarks/run.py   # writes benchmarks/results.json and docs/assets/benchmark*.png
 ```
 
+### OCR quality baseline
+
+Nine synthetic scanned pages kept in the repository (a notice, an invoice with a ruled table
+and a card ledger, each clean, scanned and faxed) are read through `load` with
+`QAECHI_OCR=tesseract`. With Tesseract 5.5 they score a character error rate of 4.5%, 51% of
+lines found verbatim and 89% of numbers read exactly. CI fails when OCR reads clearly worse
+than [benchmarks/ocr/baseline.json](benchmarks/ocr/baseline.json). The pages are cleaner than
+real scans: they catch regressions, they do not say how well your documents read.
+
+```bash
+pip install -e ".[ocr]"            # and Tesseract with Korean data
+python benchmarks/ocr_baseline.py  # --update writes a new baseline after an improvement
+```
+
 ## Write a parser plugin
 
 A plugin reads one fixed layout and never calls an LLM.
