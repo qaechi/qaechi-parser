@@ -142,6 +142,10 @@ non-root 사용자(uid 10001)로 실행됩니다. 태그 `2.6.x`, `2.6`, `2`은 
 이미지에는 `pymupdf`를 뺀 모든 extra가 들어 있어 AGPL 코드가 없습니다. 필요하면
 `--build-arg EXTRAS=all,pymupdf`로 직접 빌드합니다.
 
+스캔 PDF와 이미지를 읽으려면 **`-ocr` 태그**(`ghcr.io/qaechi/parser:2.11-ocr`, 2.11.0부터)를 씁니다.
+같은 이미지에 Tesseract(한국어, 영어 데이터)와 `ocr` extra를 더했고 `QAECHI_OCR=tesseract`가 미리
+설정되어 있습니다. 기본 태그에는 OCR이 없습니다. 직접 빌드할 때는 `--build-arg VARIANT=ocr`.
+
 모든 이미지는 cosign(keyless)으로 서명되고 빌드 출처 증명과 SBOM이 함께 올라갑니다.
 
 ```bash

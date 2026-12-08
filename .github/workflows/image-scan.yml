@@ -1,4 +1,4 @@
-# Every day: scan the newest published ghcr.io/qaechi/parser image again, so vulnerabilities
+# Every day: scan the newest published ghcr.io/qaechi/parser image (and its -ocr variant) again, so vulnerabilities
 # published after the release are found. Results go to code scanning. A fixable HIGH or CRITICAL
 # finding opens an issue (label `security`); fix it by running image.yml for the same version,
 # which publishes the next revision on a newer base, or with a new release if the fix is in a
@@ -28,16 +28,18 @@ jobs:
       fail-fast: false
       matrix:
         arch: [amd64, arm64]
+        suffix: ["", "-ocr"]
     steps:
       - uses: actions/checkout@v7
       - name: Newest image
         id: img
         run: |
           version=$(curl -fsS "https://pypi.org/pypi/$PACKAGE/json" | jq -r .info.version)
-          if docker manifest inspect "$IMAGE:$version" >/dev/null 2>&1; then
-            echo "ref=$IMAGE:$version" >> "$GITHUB_OUTPUT"
+          ref="$IMAGE:$version${{ matrix.suffix }}"
+          if docker manifest inspect "$ref" >/dev/null 2>&1; then
+            echo "ref=$ref" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::$IMAGE:$version is not published yet; nothing to scan."
+            echo "::notice::$ref is not published yet; nothing to scan."
           fi
       - name: Scan for code scanning
         if: steps.img.outputs.ref
@@ -55,7 +57,7 @@ jobs:
         if: steps.img.outputs.ref
         with:
           sarif_file: trivy.sarif
-          category: image-${{ matrix.arch }}
+          category: image-${{ matrix.arch }}${{ matrix.suffix }}
       - name: Gate
         id: gate
         if: steps.img.outputs.ref

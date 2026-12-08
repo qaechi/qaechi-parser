@@ -174,6 +174,28 @@ jobs:
           done
           docker logs api
           [ "$status" = healthy ] || { echo "::error::container is $status"; exit 1; }
+      # The -ocr variant: Tesseract with Korean data is there, OCR is on, and a drawn page is read.
+      - name: OCR variant builds and reads a page
+        run: |
+          set -euo pipefail
+          docker build --build-arg VARIANT=ocr -t qaechi-parser:ci-ocr .
+          docker run --rm qaechi-parser:ci-ocr tesseract --list-langs | tee /tmp/langs.txt
+          grep -qx kor /tmp/langs.txt
+          docker run --rm qaechi-parser:ci-ocr python -c '
+          import os, tempfile
+          from PIL import Image, ImageDraw, ImageFont
+          from qaechi.parser.pipeline.load import load
+          from qaechi.parser.pipeline.ocr import OcrSettings
+          assert os.environ["QAECHI_OCR"] == "tesseract"
+          img = Image.new("L", (1600, 500), 255)
+          ImageDraw.Draw(img).text((100, 180), "Total due 1,284,330", font=ImageFont.load_default(72), fill=0)
+          path = os.path.join(tempfile.mkdtemp(), "scan.png")
+          img.save(path)
+          [page] = load(path, ocr=OcrSettings.from_config())
+          print(page.kind, repr(page.text), page.meta["ocr"])
+          assert page.kind == "ocr" and "1,284,330" in page.text
+          '
+          docker run --rm qaechi-parser:ci 'python' -c 'import os; assert not os.environ.get("QAECHI_OCR")'
 
   build:
     runs-on: ubuntu-latest

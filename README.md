@@ -323,6 +323,11 @@ The default command is the HTTP API. For the Kafka worker, run
 The image has every extra except `pymupdf`, so it contains no AGPL code; to opt in, build it
 yourself with `--build-arg EXTRAS=all,pymupdf`.
 
+For scanned PDFs and images use the **`-ocr` tags** (`ghcr.io/qaechi/parser:2.11-ocr`, from 2.11.0):
+the same image plus Tesseract with Korean and English data and the `ocr` extra, with
+`QAECHI_OCR=tesseract` already set. The default tags have no OCR. Build it yourself with
+`--build-arg VARIANT=ocr`.
+
 Every image is signed with cosign (keyless) and carries build provenance and an SBOM:
 
 ```bash
