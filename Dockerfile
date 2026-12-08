@@ -21,7 +21,8 @@ ARG VERSION=
 ARG EXTRAS=all
 # VARIANT=ocr adds Tesseract with Korean and English data and the `ocr` extra, and turns OCR on
 # (QAECHI_OCR=tesseract; set it to off to keep the image and skip OCR). Published as the -ocr
-# tags. The default image has no OCR: Tesseract adds about 30 MB and more packages to scan.
+# tags. The default image has no OCR: Tesseract, its libraries and the language data add about
+# 90 MB (uncompressed) and more packages to scan.
 ARG VARIANT=
 # Debian security updates first: the base image can lag behind them by days.
 # Installers are removed at the end: the service never installs anything at runtime, and pip
