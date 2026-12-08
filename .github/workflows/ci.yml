@@ -143,6 +143,9 @@ jobs:
           set -o pipefail
           pytest tests/test_ocr.py -rs | tee /tmp/ocr.txt
           ! grep -q "skipped" /tmp/ocr.txt
+      # 9 synthetic scanned pages kept in the repository; fails when OCR reads clearly worse.
+      - name: OCR quality baseline
+        run: python benchmarks/ocr_baseline.py
 
   # Every file has a license and copyright notice (https://reuse.software).
   reuse:

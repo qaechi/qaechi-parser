@@ -1,0 +1,55 @@
+{
+ "engine": "5.5.0",
+ "mean": {
+  "cer": 0.0446,
+  "lines": 0.5149,
+  "numbers": 0.8921
+ },
+ "pages": {
+  "notice-clean": {
+   "cer": 0.0069,
+   "lines": 0.8,
+   "numbers": 0.952
+  },
+  "notice-scan": {
+   "cer": 0.0104,
+   "lines": 0.7,
+   "numbers": 1.0
+  },
+  "notice-fax": {
+   "cer": 0.0969,
+   "lines": 0.3,
+   "numbers": 0.905
+  },
+  "invoice-clean": {
+   "cer": 0.0307,
+   "lines": 0.667,
+   "numbers": 0.96
+  },
+  "invoice-scan": {
+   "cer": 0.0766,
+   "lines": 0.417,
+   "numbers": 0.84
+  },
+  "invoice-fax": {
+   "cer": 0.0383,
+   "lines": 0.417,
+   "numbers": 0.8
+  },
+  "ledger-clean": {
+   "cer": 0.0543,
+   "lines": 0.444,
+   "numbers": 0.929
+  },
+  "ledger-scan": {
+   "cer": 0.0489,
+   "lines": 0.556,
+   "numbers": 0.929
+  },
+  "ledger-fax": {
+   "cer": 0.038,
+   "lines": 0.333,
+   "numbers": 0.714
+  }
+ }
+}
