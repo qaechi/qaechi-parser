@@ -188,6 +188,28 @@ def test_table_rules_are_removed_and_letters_stay():
     assert arr[350:450, 600].min() == 255  # the column rule is gone
     assert arr[300, 300:500].min() == 255  # the border is gone
     assert arr[405:425, 205:220].max() < 128  # the letter stays
+    assert arr[295:306, 95:106].min() == 255  # the corner, where border rules cross, is gone
+    assert arr[495:506, 595:606].min() == 255  # and where row and column rules cross
+
+
+def test_large_letter_strokes_are_not_taken_for_rules():
+    # A heading digit 1 on a small image: its stem is longer than a rule's minimum length,
+    # but thick, and its flag and foot are short. Erasing it read 1,284,330 as ^,284.330.
+    img = _blank(1600, 500)
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((200, 150, 210, 260), fill=0)  # stem, 11 px wide, 111 px tall
+    draw.rectangle((180, 150, 200, 160), fill=0)  # flag
+    draw.rectangle((180, 250, 230, 260), fill=0)  # foot
+    draw.rectangle((300, 150, 500, 165), fill=0)  # the bar of a large T, 16 px thick
+    draw.ellipse((600, 120, 690, 260), outline=0, width=14)  # a large 0: its sides are long
+    draw.line((100, 400, 1500, 400), fill=0, width=2)  # an underline rule
+    ring = np.asarray(img)[120:261, 600:691] < 128
+    cleaned, _ = ocr.preprocess(img)
+    arr = np.asarray(cleaned)
+    assert (arr[120:261, 600:691] < 128).sum() == ring.sum()  # the 0 keeps all its ink
+    assert arr[150:261, 200:211].max() < 128  # the stem stays
+    assert arr[150:166, 300:501].max() < 128  # the bar stays
+    assert arr[399:402, 100:1500].min() == 255  # the rule is gone
 
 
 def test_transparent_png_reads_as_white_paper():
