@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.11.2](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.11.1...qaechi-parser-v2.11.2) (2026-12-08)
+
+
+### Documentation
+
+* correct the OCR image size in the Dockerfile comment ([#64](https://github.com/qaechi/qaechi-parser/issues/64)) ([775ab8d](https://github.com/qaechi/qaechi-parser/commit/775ab8d1fd17c4abf3f2c8e7d48d3d4f9518fc51))
+
 ## [2.11.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.11.0...qaechi-parser-v2.11.1) (2026-12-08)
 
 
