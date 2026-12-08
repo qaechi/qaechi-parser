@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 140 340 220" role="img" aria-label="qaechi">
+  <!-- docs/assets/brand/qaechi-avatar.svg without the background, for the ink header -->
+  <rect x="110" y="152" width="280" height="36" rx="18" fill="#4A5562"/>
+  <rect x="88" y="212" width="324" height="76" rx="14" fill="#FFD84D" transform="rotate(-2 250 250)"/>
+  <rect x="110" y="232" width="230" height="36" rx="18" fill="#101418"/>
+  <rect x="110" y="312" width="180" height="36" rx="18" fill="#4A5562"/>
+</svg>
