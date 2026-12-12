@@ -1162,6 +1162,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#cli-doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        doctor
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2069,6 +2080,17 @@
     <span class="md-ellipsis">
       
         parsers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli-doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        doctor
       
     </span>
   </a>
@@ -3520,6 +3542,39 @@ traceback and exits with <code>1</code>. <code>python -m qaechi.parser</code> wo
 separated by tabs.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>ledger  1   ledger  .csv,.xlsx,.xlsm
 </span></code></pre></div>
+<h3 id="cli-doctor">doctor<a class="headerlink" href="#cli-doctor" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>qaechi-parser doctor
+</span></code></pre></div>
+<p>Checks the setup and prints one line per part, with what to do under any line that is not
+<code>ok</code>. Exit code 2 when a line is <code>fail</code>. No check sends a prompt or makes a billed call: the
+<code>openai</code> provider lists the server's models, the <code>ollama</code> provider reads the model's details.</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LLM</code></td>
+<td>Provider, model, and that the server answers. Ollama: the model is downloaded, its context and whether it can reason. OpenAI-compatible: the key is accepted and the model is listed</td>
+</tr>
+<tr>
+<td><code>Retrieval</code></td>
+<td>Whether <code>QAECHI_RETRIEVE</code> can work with the provider</td>
+</tr>
+<tr>
+<td><code>Source</code></td>
+<td>Where the service reads documents from</td>
+</tr>
+<tr>
+<td><code>Cache</code>, <code>Rate</code></td>
+<td>The result cache and the rate limit backends</td>
+</tr>
+</tbody>
+</table>
+<p>The service and the worker log the <code>LLM</code> line once when they start. A failure does not stop them.</p>
 <hr />
 <h2 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
 <p>Shared by Python and HTTP. The <strong>Name</strong> column is the JSON key; in Python use the snake_case
