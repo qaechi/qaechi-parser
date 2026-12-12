@@ -399,30 +399,13 @@ def test_number_notes(quote, expected):
 
 # --- whole pipeline -------------------------------------------------------------------
 
-class FakeStructured:
-    def __init__(self, model, data):
-        self.model, self.data = model, data
-
-    def invoke(self, messages):
-        return self.model.model_validate(self.data)
-
-
-class FakeChat:
-    def __init__(self, data):
-        self.data = data
-        self.prompts: list[str] = []
-
-    def with_structured_output(self, model, method):
-        if model.__name__ == "Verdict":
-            return FakeStructured(model, {"binary_score": "yes"})
-        return FakeStructured(model, self.data)
-
-
 def _llm(monkeypatch, data):
+    from test_pipeline import FakeProvider
+
     from qaechi.parser import llm
 
     monkeypatch.setattr(config, "llm_available", lambda: True)
-    monkeypatch.setattr(llm, "chat_model", lambda: FakeChat(data))
+    monkeypatch.setattr(llm, "provider", lambda: FakeProvider(data))
 
 
 def test_ocr_values_are_marked_noted_and_never_graded_yes(tmp_path, fake_engine, monkeypatch):

@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+"""OpenAI and any server with the OpenAI Chat Completions API and tool calling.
+
+`OPENAI_BASE_URL` points it at another server (Gemini, vLLM, LM Studio, Ollama's `/v1`).
+Structured output goes through function calling, which those servers support more widely
+than JSON schema response formats.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+from collections.abc import Sequence
+from typing import Any, TypeVar
+
+from pydantic import BaseModel
+
+from .. import config
+
+T = TypeVar("T", bound=BaseModel)
+
+
+def chat_model() -> Any:
+    from langchain_openai import ChatOpenAI
+
+    return ChatOpenAI(
+        model=config.llm_model(),
+        temperature=0,
+        timeout=config.llm_timeout_seconds(),
+        max_retries=config.llm_max_retries(),
+    )
+
+
+class OpenAIProvider:
+    name = "openai"
+
+    def model(self) -> str:
+        return config.llm_model()
+
+    def available(self) -> bool:
+        return (config.openai_api_key() is not None
+                and importlib.util.find_spec("langchain_openai") is not None)
+
+    def structured(self, schema: type[T], messages: Sequence[dict[str, str]]) -> T:
+        runnable = chat_model().with_structured_output(schema, method="function_calling")
+        return runnable.invoke(list(messages))
+
+
+PROVIDER = OpenAIProvider()

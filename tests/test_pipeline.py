@@ -117,24 +117,23 @@ def test_stub_without_llm(tmp_path):
     assert "no LLM configured" in result.notes[0]
 
 
-class FakeStructured:
-    def __init__(self, model, data):
-        self.model, self.data = model, data
-
-    def invoke(self, messages):
-        return self.model.model_validate(self.data)
-
-
-class FakeChat:
+class FakeProvider:
     """Answers extraction with fixed data and grading with 'yes'."""
+
+    name = "fake"
 
     def __init__(self, data):
         self.data = data
 
-    def with_structured_output(self, model, method):
-        if model.__name__ == "Verdict":
-            return FakeStructured(model, {"binary_score": "yes"})
-        return FakeStructured(model, self.data)
+    def model(self):
+        return "fake-model"
+
+    def available(self):
+        return True
+
+    def structured(self, schema, messages):
+        data = {"binary_score": "yes"} if schema.__name__ == "Verdict" else self.data
+        return schema.model_validate(data)
 
 
 def test_llm_route_end_to_end(monkeypatch, tmp_path):
@@ -143,7 +142,7 @@ def test_llm_route_end_to_end(monkeypatch, tmp_path):
     path = tmp_path / "contract.txt"
     path.write_text("Party: Acme Corp\nMonthly fee: 1,000", encoding="utf-8")
     monkeypatch.setattr(config, "llm_available", lambda: True)
-    monkeypatch.setattr(llm, "chat_model", lambda: FakeChat({
+    monkeypatch.setattr(llm, "provider", lambda: FakeProvider({
         "party": {"value": "Acme Corp", "quote": "Party: Acme Corp", "confidence": 0.9},
         "fee": {"value": 1000, "quote": "Monthly fee: 1,500", "confidence": 0.8},
     }))

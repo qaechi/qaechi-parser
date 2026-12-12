@@ -161,7 +161,14 @@ def test_other_errors_are_not_retried(clock):
     assert calls == [1] and clock.slept == []
 
 
-def test_invoke_chat_goes_through_the_limiter(monkeypatch):
+def test_structured_goes_through_the_limiter(monkeypatch):
+    from pydantic import BaseModel
+
+    from qaechi.parser.providers import openai
+
+    class Answer(BaseModel):
+        n: int
+
     seen = {}
 
     def fake_call(fn, *, kind, model, chars):
@@ -170,14 +177,23 @@ def test_invoke_chat_goes_through_the_limiter(monkeypatch):
 
     class Runnable:
         def invoke(self, messages):
-            return len(messages)
+            seen["messages"] = messages
+            return Answer(n=len(messages))
+
+    class Chat:
+        def with_structured_output(self, schema, method):
+            seen["method"] = method
+            return Runnable()
 
     monkeypatch.setattr(ratelimit, "call", fake_call)
+    monkeypatch.setattr(openai, "chat_model", lambda: Chat())
     monkeypatch.setenv("QAECHI_LLM_MODEL", "some-model")
-    out = llm.invoke_chat(Runnable(), [{"role": "system", "content": "abc"},
-                                       {"role": "user", "content": "defgh"}])
-    assert out == 2
-    assert seen == {"kind": "chat", "model": "some-model", "chars": 8}
+    out = llm.structured(Answer, "abc", "defgh")
+    assert out == Answer(n=2)
+    assert seen == {"kind": "chat", "model": "some-model", "chars": 8,
+                    "method": "function_calling",
+                    "messages": [{"role": "system", "content": "abc"},
+                                 {"role": "user", "content": "defgh"}]}
 
 
 def test_estimate_grows_with_input():

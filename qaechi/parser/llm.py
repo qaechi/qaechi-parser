@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""LLM and embedding clients, with timeouts and input limits on every call.
+"""LLM and embedding calls, with timeouts and input limits on every call.
+
+The pipeline calls `structured` and never a provider client, so a new provider
+(`providers/`) needs no pipeline change.
 
 Inputs over the limit fail instead of being cut. A truncated document silently
 loses its last items, which looks like a normal result.
@@ -13,9 +16,14 @@ Every call goes through `ratelimit`: the RPM/TPM limit when one is set, and back
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, TypeVar
 
-from . import config, ratelimit
+from pydantic import BaseModel
+
+from . import config, providers, ratelimit
+from .providers import Provider
+
+T = TypeVar("T", bound=BaseModel)
 
 
 class InputTooLarge(RuntimeError):
@@ -37,15 +45,16 @@ def check_embed_count(count: int) -> None:
             f"{count:,} chunks to embed, over the {limit:,} limit (QAECHI_EMBED_MAX_CHUNKS).")
 
 
-def chat_model() -> Any:
-    from langchain_openai import ChatOpenAI
+def provider() -> Provider:
+    return providers.get()
 
-    return ChatOpenAI(
-        model=config.llm_model(),
-        temperature=0,
-        timeout=config.llm_timeout_seconds(),
-        max_retries=config.llm_max_retries(),
-    )
+
+def structured(schema: type[T], system: str, user: str) -> T:
+    """One chat call answering with `schema`, under the rate limit, sized by the message text."""
+    p = provider()
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    return ratelimit.call(lambda: p.structured(schema, messages), kind="chat",
+                          model=p.model(), chars=len(system) + len(user))
 
 
 def embeddings_model() -> Any:
@@ -58,13 +67,6 @@ def embeddings_model() -> Any:
         timeout=config.llm_timeout_seconds(),
         max_retries=config.llm_max_retries(),
     )
-
-
-def invoke_chat(runnable: Any, messages: Sequence[dict[str, str]]) -> Any:
-    """`runnable.invoke(messages)` under the rate limit, sized by the message text."""
-    chars = sum(len(m.get("content") or "") for m in messages)
-    return ratelimit.call(lambda: runnable.invoke(list(messages)), kind="chat",
-                          model=config.llm_model(), chars=chars)
 
 
 def embed_documents(texts: Sequence[str]) -> list[list[float]]:
