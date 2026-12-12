@@ -11,7 +11,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Taeyong Kang" }]
 requires-python = ">=3.11"
-keywords = ["rag", "document-parsing", "extraction", "llm", "provenance", "fastapi", "langgraph"]
+keywords = ["rag", "document-parsing", "extraction", "llm", "provenance", "fastapi", "langgraph", "document-extraction", "information-extraction", "structured-extraction", "citations", "pdf", "ocr"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Framework :: FastAPI",
