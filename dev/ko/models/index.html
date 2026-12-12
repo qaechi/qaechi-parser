@@ -1612,8 +1612,29 @@ Gemini API 무료 등급을 쓰세요. 유료 모델로 바꾸는 건 <em>내 �
 무료 모델이 값을 놓치는 경우에만 하면 됩니다.</p>
 </div>
 <h2 id="_1">모델 설정 방법<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p>qaechi-parser는 <strong>도구(function) 호출을 지원하는 OpenAI Chat Completions API 형식</strong>의 서버라면
-어디든 연결할 수 있습니다. 환경 변수 3개로 서버와 모델을 정합니다.</p>
+<p><code>QAECHI_LLM_PROVIDER</code>로 모델에 연결하는 방식을 고릅니다.</p>
+<table>
+<thead>
+<tr>
+<th>공급자</th>
+<th>연결 대상</th>
+<th>이럴 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>openai</code> (기본값)</td>
+<td><strong>도구(function) 호출을 지원하는 OpenAI Chat Completions API 형식</strong>의 서버: OpenAI, Gemini, vLLM, LM Studio</td>
+<td>클라우드 모델, Ollama가 아닌 로컬 서버</td>
+</tr>
+<tr>
+<td><code>ollama</code></td>
+<td>Ollama 자체 API</td>
+<td>Ollama로 로컬 모델을 쓸 때. 문서마다 컨텍스트 크기를 맞추므로 긴 문서가 말없이 잘리지 않습니다</td>
+</tr>
+</tbody>
+</table>
+<p><code>openai</code>에서는 환경 변수 3개로 서버와 모델을 정합니다.</p>
 <table>
 <thead>
 <tr>
@@ -1645,7 +1666,7 @@ Gemini API 무료 등급을 쓰세요. 유료 모델로 바꾸는 건 <em>내 �
 제공사의 분당 요청 수와 토큰 수 한도를 지키려면 <a href="../caching-and-rate-limits/">캐시와 호출 한도</a>를 보세요.</p>
 <p>qaechi-parser가 모델에 요구하는 것:</p>
 <ul>
-<li><strong>도구 호출.</strong> 추출과 등급 판정에 function calling 기반 구조화 출력을 쓰므로 모델이 도구 호출을 지원해야 합니다.</li>
+<li><strong>도구 호출.</strong> 추출과 등급 판정에 function calling 기반 구조화 출력을 쓰므로 모델이 도구 호출을 지원해야 합니다. <code>ollama</code> 공급자는 대신 JSON 스키마로 요청하므로 필요하지 않습니다.</li>
 <li><strong><code>temperature=0</code>.</strong> 같은 문서에서 같은 결과가 나오도록 고정합니다. 이 값을 거부하는 서비스가 있으면 모델 ID와 함께 이슈를 남겨 주세요.</li>
 <li><strong>충분히 긴 컨텍스트.</strong> 검색 기능을 끄면 문서 전체를 한 번의 요청으로 보냅니다.</li>
 </ul>
@@ -1653,7 +1674,9 @@ Gemini API 무료 등급을 쓰세요. 유료 모델로 바꾸는 건 <em>내 �
 <p class="admonition-title">검색 기능과 임베딩</p>
 <p><code>QAECHI_RETRIEVE</code>(기본값 꺼짐)는 임베딩 API도 필요하며, 같은 <code>OPENAI_BASE_URL</code>을 씁니다.
 OpenAI 임베딩으로만 동작을 확인했습니다. 다른 서버를 쓸 때는 꺼 두세요. 이때
-qaechi-parser는 모든 청크를 그대로 보내며, 대부분의 문서에서는 이것으로 충분합니다.</p>
+qaechi-parser는 모든 청크를 그대로 보내며, 대부분의 문서에서는 이것으로 충분합니다.
+<code>ollama</code> 공급자에서는 이 값을 켜도 검색 기능이 꺼진 상태로 동작합니다. 문서가 클라우드
+임베딩 API로 나가지 않게 하기 위해서입니다.</p>
 </div>
 <h2 id="_2">설정 예시<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">로컬 (Ollama), 무료</label><label for="__tabbed_1_2">Gemini API 무료 등급</label><label for="__tabbed_1_3">OpenAI (유료)</label></div>
@@ -1661,15 +1684,53 @@ qaechi-parser는 모든 청크를 그대로 보내며, 대부분의 문서에서
 <div class="tabbed-block">
 <p>문서가 내 컴퓨터 밖으로 나가지 않습니다. 모델을 올릴 만큼 메모리가 있는 GPU나
 Apple Silicon이 필요합니다.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>qwen3.8:27b<span class="w">           </span><span class="c1"># 18GB, 도구 호출 + 이미지 입력, 256K 컨텍스트</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_BASE_URL</span><span class="o">=</span>http://localhost:11434/v1
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span>ollama<span class="w">      </span><span class="c1"># 비어 있지 않은 아무 값</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>qwen3.8:27b
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>contract.pdf<span class="w"> </span>--doc-type<span class="w"> </span>contract
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>qwen3.8:27b<span class="w">           </span><span class="c1"># 18GB, 256K 컨텍스트</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_PROVIDER</span><span class="o">=</span>ollama<span class="w"> </span><span class="c1"># 키가 필요 없고, 기본 모델은 qwen3.8:27b</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>contract.pdf<span class="w"> </span>--doc-type<span class="w"> </span>contract
 </span></code></pre></div>
-<p>Ollama에서 <strong>tools</strong> 태그가 붙은 모델이면 같은 방식으로 쓸 수 있습니다.
-<a href="https://ollama.com/search?c=tools">도구 호출 지원 모델 목록</a>을 참고하세요.
-vLLM과 LM Studio도 같은 <code>/v1</code> API를 제공합니다.</p>
+<table>
+<thead>
+<tr>
+<th>설정</th>
+<th>기본값</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_LLM_MODEL</code></td>
+<td><code>qwen3.8:27b</code></td>
+<td>받아 둔 모델. 12~16GB는 <code>gemma4:12b</code>, CPU만 있으면 <code>gemma4:e4b</code></td>
+</tr>
+<tr>
+<td><code>QAECHI_OLLAMA_URL</code></td>
+<td><code>http://localhost:11434</code></td>
+<td>Ollama 주소. Docker Desktop 안에서는 <code>http://host.docker.internal:11434</code></td>
+</tr>
+<tr>
+<td><code>QAECHI_OLLAMA_MAX_CTX</code></td>
+<td>모델 최대치</td>
+<td>요청할 수 있는 최대 컨텍스트(토큰). GPU 메모리가 모자라면 낮춥니다</td>
+</tr>
+<tr>
+<td><code>QAECHI_OLLAMA_KEEP_ALIVE</code></td>
+<td><code>10m</code></td>
+<td>호출 뒤 모델을 메모리에 두는 시간. 배치 실행에서는 길게 둡니다</td>
+</tr>
+<tr>
+<td><code>QAECHI_LLM_THINK</code></td>
+<td><code>off</code></td>
+<td>답하기 전에 추론하는 모델에서 <code>on</code> 또는 <code>low</code>, <code>high</code> 같은 단계. 느려집니다</td>
+</tr>
+</tbody>
+</table>
+<p>요청마다 문서에 맞는 컨텍스트를 Ollama에 요청합니다. 그래도 컨텍스트를 끝까지 채웠다면
+문서 일부가 버려진 것이므로 컨텍스트를 두 배로 늘려 다시 보냅니다. 상한에 닿으면 일부만 읽은
+결과를 돌려주지 않고 <code>source_too_large</code>로 실패합니다. 요청한 형식에 맞지 않는 답은 한 번 더
+시도한 뒤 <code>upstream_error</code>로 실패합니다.</p>
+<p>vLLM, LM Studio, 그리고 Ollama의 <code>/v1</code> 주소는 기본 <code>openai</code> 공급자와 <code>OPENAI_BASE_URL</code>로
+연결합니다. <code>/v1</code>에서는 Ollama가 기본 컨텍스트를 그대로 써서 긴 문서의 앞쪽이 버려질 수
+있으므로, Ollama는 <code>QAECHI_LLM_PROVIDER=ollama</code>를 권장합니다.</p>
 </div>
 <div class="tabbed-block">
 <p>카드 등록이 필요 없습니다. <a href="https://aistudio.google.com/">Google AI Studio</a>에서 키를 만드세요.</p>

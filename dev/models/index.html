@@ -1612,8 +1612,29 @@ Gemini API free tier when they are not. Move to a paid model only when an evalua
 <em>your</em> documents shows the free one missing values.</p>
 </div>
 <h2 id="how-the-model-is-set">How the model is set<a class="headerlink" href="#how-the-model-is-set" title="Permanent link">&para;</a></h2>
-<p>qaechi-parser talks to any server that speaks the <strong>OpenAI Chat Completions API with tool
-(function) calling</strong>. Three environment variables choose the server and the model:</p>
+<p><code>QAECHI_LLM_PROVIDER</code> picks how qaechi-parser talks to the model:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Talks to</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>openai</code> (default)</td>
+<td>Any server with the <strong>OpenAI Chat Completions API and tool (function) calling</strong>: OpenAI, Gemini, vLLM, LM Studio</td>
+<td>Cloud models, and local servers other than Ollama</td>
+</tr>
+<tr>
+<td><code>ollama</code></td>
+<td>Ollama's own API</td>
+<td>Local models through Ollama. It sizes the context to each document, so a long document is never cut without notice</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>openai</code>, three environment variables choose the server and the model:</p>
 <table>
 <thead>
 <tr>
@@ -1645,7 +1666,7 @@ Gemini API free tier when they are not. Move to a paid model only when an evalua
 your provider's requests and tokens per minute, see <a href="../caching-and-rate-limits/">Caching and rate limits</a>.</p>
 <p>What qaechi-parser asks of the model:</p>
 <ul>
-<li><strong>Tool calling.</strong> Extraction and grading use structured output through function calling, so the model must support tools.</li>
+<li><strong>Tool calling.</strong> Extraction and grading use structured output through function calling, so the model must support tools. The <code>ollama</code> provider asks for a JSON schema instead and does not need it.</li>
 <li><strong><code>temperature=0</code>.</strong> Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID.</li>
 <li><strong>A long enough context.</strong> Without retrieval, the whole document goes in one request.</li>
 </ul>
@@ -1653,22 +1674,63 @@ your provider's requests and tokens per minute, see <a href="../caching-and-rate
 <p class="admonition-title">Retrieval and embeddings</p>
 <p><code>QAECHI_RETRIEVE</code> (off by default) also needs an embeddings endpoint, and it uses the same
 <code>OPENAI_BASE_URL</code>. It is tested with OpenAI embeddings only. With any other server, keep
-retrieval off; qaechi-parser then sends every chunk, which is fine for most documents.</p>
+retrieval off; qaechi-parser then sends every chunk, which is fine for most documents.
+With the <code>ollama</code> provider retrieval stays off even when it is turned on, so the
+documents are not sent to a cloud embeddings API.</p>
 </div>
 <h2 id="recipes">Recipes<a class="headerlink" href="#recipes" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Local (Ollama), free</label><label for="__tabbed_1_2">Gemini API free tier</label><label for="__tabbed_1_3">OpenAI (paid)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>Nothing leaves your machine. Needs a GPU or Apple Silicon with enough memory for the model.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>qwen3.8:27b<span class="w">           </span><span class="c1"># 18 GB download, tools + vision, 256K context</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_BASE_URL</span><span class="o">=</span>http://localhost:11434/v1
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span>ollama<span class="w">      </span><span class="c1"># any non-empty value</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>qwen3.8:27b
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>contract.pdf<span class="w"> </span>--doc-type<span class="w"> </span>contract
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>qwen3.8:27b<span class="w">           </span><span class="c1"># 18 GB download, 256K context</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_PROVIDER</span><span class="o">=</span>ollama<span class="w"> </span><span class="c1"># no key needed; qwen3.8:27b is the default model</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>contract.pdf<span class="w"> </span>--doc-type<span class="w"> </span>contract
 </span></code></pre></div>
-<p>Any Ollama model tagged <strong>tools</strong> works the same way; see the
-<a href="https://ollama.com/search?c=tools">tool-capable models</a>. vLLM and LM Studio expose the
-same <code>/v1</code> API.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_LLM_MODEL</code></td>
+<td><code>qwen3.8:27b</code></td>
+<td>Any model you pulled. <code>gemma4:12b</code> for 12 to 16 GB, <code>gemma4:e4b</code> on CPU only</td>
+</tr>
+<tr>
+<td><code>QAECHI_OLLAMA_URL</code></td>
+<td><code>http://localhost:11434</code></td>
+<td>Where Ollama runs. From Docker Desktop: <code>http://host.docker.internal:11434</code></td>
+</tr>
+<tr>
+<td><code>QAECHI_OLLAMA_MAX_CTX</code></td>
+<td>the model's maximum</td>
+<td>Largest context to ask for, in tokens. Lower it when GPU memory runs out</td>
+</tr>
+<tr>
+<td><code>QAECHI_OLLAMA_KEEP_ALIVE</code></td>
+<td><code>10m</code></td>
+<td>How long the model stays loaded after a call. Longer for batch runs</td>
+</tr>
+<tr>
+<td><code>QAECHI_LLM_THINK</code></td>
+<td><code>off</code></td>
+<td><code>on</code>, or a level such as <code>low</code> or <code>high</code>, for models that can reason first. Slower</td>
+</tr>
+</tbody>
+</table>
+<p>Each request asks Ollama for a context that fits the document. If Ollama still fills the
+whole context, which means it dropped part of the document, the request is sent again with
+twice the context; at the cap it fails with <code>source_too_large</code> instead of returning a
+partial result. An answer that does not match the requested format is tried once more,
+then fails with <code>upstream_error</code>.</p>
+<p>vLLM and LM Studio, and Ollama's own <code>/v1</code> address, work through the default <code>openai</code>
+provider with <code>OPENAI_BASE_URL</code>. Through <code>/v1</code> Ollama keeps its default context, so long
+documents can lose their first pages; prefer <code>QAECHI_LLM_PROVIDER=ollama</code>.</p>
 </div>
 <div class="tabbed-block">
 <p>No card needed. Create a key in <a href="https://aistudio.google.com/">Google AI Studio</a>.</p>
