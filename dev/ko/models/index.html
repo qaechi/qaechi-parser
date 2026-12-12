@@ -1805,6 +1805,11 @@ Apple Silicon이 필요합니다.</p>
 <td>호출 뒤 모델을 메모리에 두는 시간. 배치 실행에서는 길게 둡니다</td>
 </tr>
 <tr>
+<td><code>QAECHI_OLLAMA_CONCURRENCY</code></td>
+<td><code>1</code></td>
+<td>프로세스마다 동시에 보내는 호출 수. 나머지는 기다립니다. <a href="../caching-and-rate-limits/#ollama">Ollama 한도</a> 참고</td>
+</tr>
+<tr>
 <td><code>QAECHI_LLM_THINK</code></td>
 <td><code>off</code></td>
 <td>답하기 전에 추론하는 모델에서 <code>on</code> 또는 <code>low</code>, <code>high</code> 같은 단계. 느려집니다</td>
@@ -2013,6 +2018,8 @@ Apple Silicon이 필요합니다.</p>
 <li>실제 문서 20~50개를 골라 기대하는 값을 적어 둡니다.</li>
 <li>후보 모델 두 개로 돌립니다(예: 로컬 모델과 <code>gemini-3.8-flash</code>).</li>
 <li>필드별로 비교합니다: 맞은 값의 수, <code>null</code>로 나온 값의 수, <code>quoteCheck.notInSource</code>에 들어간 인용의 수.</li>
+<li>시간과 토큰 수도 비교합니다. <a href="../observability/">관측성</a>을 켜면 <code>qaechi_llm_call_duration_seconds</code>와
+   <code>qaechi_llm_tokens_total</code>이 공급자와 모델별로 보여 줍니다.</li>
 <li>기준을 만족하는 가장 저렴한 모델을 골라 고정합니다.</li>
 </ol>
 <p><a href="../../models/">영문 페이지</a></p>

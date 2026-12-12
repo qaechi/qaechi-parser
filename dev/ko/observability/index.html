@@ -1632,6 +1632,16 @@ HTTP 서비스 모두 같은 방식으로 동작합니다.</p>
 <td><code>call</code>, <code>reason</code></td>
 <td>그 호출이 기다린 시간</td>
 </tr>
+<tr>
+<td><code>qaechi_llm_tokens_total</code></td>
+<td><code>call</code>, <code>provider</code>, <code>model</code>, <code>type</code></td>
+<td>모델 서버가 센 토큰. <code>type</code>은 <code>input</code> 또는 <code>output</code>이며 실패한 호출도 셉니다</td>
+</tr>
+<tr>
+<td><code>qaechi_llm_call_duration_seconds</code> (histogram)</td>
+<td><code>call</code>, <code>provider</code>, <code>model</code></td>
+<td>성공한 모델 호출 하나에 걸린 시간. 한도 대기는 빼고 잽니다</td>
+</tr>
 </tbody>
 </table>
 <p>차별점은 품질 지표입니다. 모델이나 프롬프트를 바꾸면 근거가 확인된 값의 비율이 떨어지는지 바로 보입니다.</p>

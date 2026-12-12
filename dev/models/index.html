@@ -1805,6 +1805,11 @@ runs on a CPU:</p>
 <td>How long the model stays loaded after a call. Longer for batch runs</td>
 </tr>
 <tr>
+<td><code>QAECHI_OLLAMA_CONCURRENCY</code></td>
+<td><code>1</code></td>
+<td>Calls each process sends at a time; the rest wait. See <a href="../caching-and-rate-limits/#ollama">Ollama limits</a></td>
+</tr>
+<tr>
 <td><code>QAECHI_LLM_THINK</code></td>
 <td><code>off</code></td>
 <td><code>on</code>, or a level such as <code>low</code> or <code>high</code>, for models that can reason first. Slower</td>
@@ -2016,6 +2021,8 @@ the source, and an unproven value comes back as <code>null</code>. A weaker mode
 <li>Run them through two candidates (for example a local model and <code>gemini-3.8-flash</code>).</li>
 <li>Compare per field: how many values match, how many come back <code>null</code>, and how many quotes
    land in <code>quoteCheck.notInSource</code>.</li>
+<li>Compare time and size too. With <a href="../observability/">telemetry</a> on, <code>qaechi_llm_call_duration_seconds</code>
+   and <code>qaechi_llm_tokens_total</code> show both per provider and model.</li>
 <li>Pick the cheapest model that meets your bar, and pin it.</li>
 </ol>
 <p><a href="../ko/models/">한국어</a></p>

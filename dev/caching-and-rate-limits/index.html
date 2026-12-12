@@ -1075,6 +1075,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Rate limit for model calls">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ollama" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ollama
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1489,6 +1506,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Rate limit for model calls">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ollama" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ollama
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1562,6 +1596,9 @@ for TLS.</p>
 <li><code>docType</code>, the requested <code>fields</code>, <code>lines</code>, <code>period</code> and <code>sourceKind</code>,</li>
 <li>the extraction settings: model (<code>QAECHI_LLM_MODEL</code>), prompt version, retrieval settings and
   plugin versions,</li>
+<li>where the model runs: the provider and server address when they are not the default OpenAI API
+  (without user, password or query), and <code>QAECHI_LLM_THINK</code> for Ollama. The same model name on
+  another server can be another build of the model,</li>
 <li>the qaechi-parser version, so an upgrade never serves a result made by older code.</li>
 </ul>
 <p>Change any of these and the key changes, so a stale entry is never served.</p>
@@ -1604,7 +1641,8 @@ counts as a miss and the job runs normally.</p>
 <p><code>GET /health</code> shows the active backend in <code>cache</code> (<code>off</code>, <code>redis</code>, <code>postgres</code>, <code>mysql</code>,
 <code>mongodb</code> or <code>memory</code>).</p>
 <h2 id="rate-limit-for-model-calls">Rate limit for model calls<a class="headerlink" href="#rate-limit-for-model-calls" title="Permanent link">&para;</a></h2>
-<p>Set <code>QAECHI_LLM_RPM</code>, <code>QAECHI_LLM_TPM</code> or both. Each model gets two token buckets that refill evenly
+<p>Set <code>QAECHI_LLM_RPM</code>, <code>QAECHI_LLM_TPM</code> or both. Each provider and model pair (<code>openai:gpt-4o-mini</code>)
+gets two token buckets that refill evenly
 over a minute: one call takes one request, and its estimated size (from the input length) in
 tokens. A call that does not fit waits until it does.</p>
 <ul>
@@ -1621,6 +1659,12 @@ tokens. A call that does not fit waits until it does.</p>
 </ul>
 <p>Set the limits a little below what your provider grants: the token count is an estimate made
 before the call. <code>GET /health</code> shows the limiter in <code>llm_rate_limit</code> (<code>off</code>, <code>local</code> or <code>redis</code>).</p>
+<h3 id="ollama">Ollama<a class="headerlink" href="#ollama" title="Permanent link">&para;</a></h3>
+<p>Ollama runs on your own hardware and has no quota, so its calls skip the RPM/TPM buckets. Each
+process sends at most <code>QAECHI_OLLAMA_CONCURRENCY</code> calls at a time (default <code>1</code>) and the others
+wait, up to <code>QAECHI_LLM_MAX_WAIT_SECONDS</code>. Two large requests at once on one GPU run out of memory
+instead of finishing sooner. Raise it only after <code>OLLAMA_NUM_PARALLEL</code> is raised on the server and
+the memory holds.</p>
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1671,6 +1715,11 @@ before the call. <code>GET /health</code> shows the limiter in <code>llm_rate_li
 <td><code>4</code></td>
 <td>Retries after a 429 answer</td>
 </tr>
+<tr>
+<td><code>QAECHI_OLLAMA_CONCURRENCY</code></td>
+<td><code>1</code></td>
+<td>Ollama calls at a time, per process</td>
+</tr>
 </tbody>
 </table>
 <h2 id="metrics">Metrics<a class="headerlink" href="#metrics" title="Permanent link">&para;</a></h2>
@@ -1692,12 +1741,22 @@ before the call. <code>GET /health</code> shows the limiter in <code>llm_rate_li
 <tr>
 <td><code>qaechi_llm_throttled_total</code></td>
 <td><code>call</code>, <code>reason</code></td>
-<td>Model calls that had to wait. <code>call</code> is <code>chat</code> or <code>embed</code>; <code>reason</code> is <code>limit</code> (the configured RPM/TPM) or <code>429</code> (the provider)</td>
+<td>Model calls that had to wait. <code>call</code> is <code>chat</code> or <code>embed</code>; <code>reason</code> is <code>limit</code> (the configured RPM/TPM), <code>429</code> (the provider) or <code>concurrency</code> (another Ollama call was running)</td>
 </tr>
 <tr>
 <td><code>qaechi_llm_throttle_wait_seconds</code> (histogram)</td>
 <td><code>call</code>, <code>reason</code></td>
 <td>How long they waited</td>
+</tr>
+<tr>
+<td><code>qaechi_llm_tokens_total</code></td>
+<td><code>call</code>, <code>provider</code>, <code>model</code>, <code>type</code></td>
+<td>Tokens the model server counted, <code>type</code> <code>input</code> or <code>output</code>. Calls that failed count too</td>
+</tr>
+<tr>
+<td><code>qaechi_llm_call_duration_seconds</code> (histogram)</td>
+<td><code>call</code>, <code>provider</code>, <code>model</code></td>
+<td>Time of each model call that succeeded, not counting waits for a limit</td>
 </tr>
 </tbody>
 </table>

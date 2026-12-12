@@ -1633,6 +1633,16 @@ same in the library (<code>qp.parse(...)</code>) and in the HTTP service.</p>
 <td><code>call</code>, <code>reason</code></td>
 <td>How long those calls waited</td>
 </tr>
+<tr>
+<td><code>qaechi_llm_tokens_total</code></td>
+<td><code>call</code>, <code>provider</code>, <code>model</code>, <code>type</code></td>
+<td>Tokens the model server counted, <code>type</code> <code>input</code> or <code>output</code>. Calls that failed count too</td>
+</tr>
+<tr>
+<td><code>qaechi_llm_call_duration_seconds</code> (histogram)</td>
+<td><code>call</code>, <code>provider</code>, <code>model</code></td>
+<td>Time of each model call that succeeded, not counting waits for a limit</td>
+</tr>
 </tbody>
 </table>
 <p>The quality metrics are what set this apart: change a model or a prompt and you see at once whether
