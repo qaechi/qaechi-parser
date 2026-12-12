@@ -65,4 +65,6 @@ index = MemoryIndex()
 
 
 def available() -> bool:
-    return config.llm_available()
+    # Embeddings go to the OpenAI-compatible endpoint only. With a local chat model, sending
+    # every chunk there would take the documents out of the network, so retrieval stays off.
+    return config.llm_provider() == "openai" and config.llm_available()

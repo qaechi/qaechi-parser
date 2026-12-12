@@ -106,6 +106,10 @@ def index(state: PipelineState) -> dict[str, Any]:
     # Indexing only helps narrowing. Its failure must not fail extraction.
     if not config.retrieve_enabled():
         return {}
+    if not vector.available():
+        log.warning("QAECHI_RETRIEVE is on, but embeddings need the openai provider; "
+                    "sending every chunk instead")
+        return {}
     try:
         stored = vector.index.store(state["req"].document_id, state["chunks"])
         log.info("indexed %d chunks", stored)

@@ -141,8 +141,39 @@ def openai_api_key() -> str | None:
     return _get("OPENAI_API_KEY")
 
 
+LLM_PROVIDERS = ("openai", "ollama")
+_DEFAULT_MODELS = {"openai": "gpt-4o-mini", "ollama": "qwen3.8:27b"}
+
+
+def llm_provider() -> str:
+    """`openai` (any OpenAI-compatible server) or `ollama` (Ollama's own API)."""
+    return (_get("QAECHI_LLM_PROVIDER") or "openai").lower()
+
+
 def llm_model() -> str:
-    return _get("QAECHI_LLM_MODEL") or "gpt-4o-mini"
+    return _get("QAECHI_LLM_MODEL") or _DEFAULT_MODELS.get(llm_provider(), "gpt-4o-mini")
+
+
+def llm_think() -> str:
+    """Reasoning for models that support it: off (default), on, or a level such as low or high."""
+    return (_get("QAECHI_LLM_THINK") or "off").lower()
+
+
+def ollama_url() -> str:
+    return (_get("QAECHI_OLLAMA_URL") or "http://localhost:11434").rstrip("/")
+
+
+def ollama_max_ctx() -> int:
+    """Upper bound on the context Ollama is asked for. 0 means the model's own maximum.
+
+    A large context takes GPU memory up front, so a small machine sets this to stay in memory.
+    """
+    return _int("QAECHI_OLLAMA_MAX_CTX", 0, minimum=0)
+
+
+def ollama_keep_alive() -> str:
+    """How long Ollama keeps the model loaded after a call. Longer saves reloads in batches."""
+    return _get("QAECHI_OLLAMA_KEEP_ALIVE") or "10m"
 
 
 def embedding_model() -> str:
@@ -171,9 +202,12 @@ def embed_max_chunks() -> int:
 
 
 def llm_available() -> bool:
-    from .providers import get
+    from .providers import UnknownProvider, get
 
-    return get().available()
+    try:
+        return get().available()
+    except UnknownProvider:
+        return False
 
 
 # Pipeline
