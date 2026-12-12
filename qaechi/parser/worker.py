@@ -35,7 +35,7 @@ import time
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from . import config, health, logs, registry, telemetry
+from . import config, doctor, health, logs, registry, telemetry
 from .jobqueue import Headers, carrier_from, decode_message, encode_result, headers_from, publish
 from .store import Store, get_store
 
@@ -185,10 +185,12 @@ def run(processes: int) -> int:
     ready = ctx.Array("b", max(processes, 1), lock=False)
     if processes <= 1:
         logs.setup(logging.INFO, label="worker-0 ")
+        doctor.log_at_start()
         _start_health(ready, lambda: 1)
         _child(0, ready)
         return 0
     logs.setup(logging.INFO)
+    doctor.log_at_start()
     procs = [ctx.Process(target=_child, args=(i, ready), name=f"qaechi-worker-{i}")
              for i in range(processes)]
     for p in procs:

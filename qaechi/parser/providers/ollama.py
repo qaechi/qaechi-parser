@@ -26,6 +26,7 @@ from typing import Any, TypeVar
 from pydantic import BaseModel, ValidationError
 
 from .. import config
+from .check import Check
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -41,6 +42,10 @@ SCHEMA_ATTEMPTS = 2
 class OllamaError(RuntimeError):
     error_code = "upstream_error"
 
+    def __init__(self, message: str, reason: str = "error") -> None:
+        super().__init__(message)
+        self.reason = reason  # unreachable, no_model or error, for `doctor`
+
 
 class ContextTooSmall(RuntimeError):
     error_code = "source_too_large"
@@ -55,28 +60,28 @@ class ModelInfo:
 _info: dict[tuple[str, str], ModelInfo] = {}
 
 
-def _client() -> Any:
+def _client(timeout: float | None = None) -> Any:
     import httpx
 
-    timeout = config.llm_timeout_seconds()
+    timeout = timeout or config.llm_timeout_seconds()
     return httpx.Client(base_url=config.ollama_url(),
                         timeout=httpx.Timeout(timeout, connect=min(10, timeout)))
 
 
-def _post(path: str, body: dict[str, Any]) -> dict[str, Any]:
+def _post(path: str, body: dict[str, Any], timeout: float | None = None) -> dict[str, Any]:
     import httpx
 
     url = config.ollama_url()
     try:
-        with _client() as client:
+        with _client(timeout) as client:
             resp = client.post(path, json=body)
     except httpx.ConnectError as exc:
         raise OllamaError(f"cannot reach Ollama at {url}. Start it with `ollama serve`, "
-                          "or set QAECHI_OLLAMA_URL to where it runs.") from exc
+                          "or set QAECHI_OLLAMA_URL to where it runs.", "unreachable") from exc
     if resp.status_code == 404:
         model = body.get("model", "")
         raise OllamaError(f"Ollama at {url} has no model '{model}'. "
-                          f"Download it with `ollama pull {model}`.")
+                          f"Download it with `ollama pull {model}`.", "no_model")
     if resp.status_code >= 400:
         try:
             detail = resp.json().get("error") or resp.text
@@ -86,11 +91,11 @@ def _post(path: str, body: dict[str, Any]) -> dict[str, Any]:
     return resp.json()
 
 
-def model_info(model: str) -> ModelInfo:
+def model_info(model: str, timeout: float | None = None) -> ModelInfo:
     """Context length and capabilities from `/api/show`, kept per server and model."""
     key = (config.ollama_url(), model)
     if key not in _info:
-        data = _post("/api/show", {"model": model})
+        data = _post("/api/show", {"model": model}, timeout)
         lengths = [v for k, v in (data.get("model_info") or {}).items()
                    if k.endswith(".context_length") and isinstance(v, int)]
         _info[key] = ModelInfo(context_length=max(lengths, default=MIN_CTX),
@@ -193,6 +198,33 @@ class OllamaProvider:
                 error = exc
         raise OllamaError(f"{model} did not answer in the requested format after "
                           f"{SCHEMA_ATTEMPTS} tries") from error
+
+    def check(self, timeout: float) -> Check:
+        model = self.model()
+        head = f"ollama  {model}"
+        if not self.available():
+            return Check("LLM", "fail", head, 'pip install "qaechi-parser[parse]" (needs httpx)')
+        try:
+            info = model_info(model, timeout)
+        except OllamaError as exc:
+            url = config.ollama_url()
+            if exc.reason == "unreachable":
+                return Check("LLM", "fail", f"{head}  cannot reach {url}",
+                             "start Ollama with `ollama serve`, or set QAECHI_OLLAMA_URL")
+            if exc.reason == "no_model":
+                return Check("LLM", "fail", f"{head}  not downloaded on {url}",
+                             f"ollama pull {model}")
+            return Check("LLM", "fail", f"{head}  {exc}")
+        limit = max_context(info)
+        context = f"{limit // 1024}K context"
+        if limit < info.context_length:
+            context += f" (model {info.context_length // 1024}K, QAECHI_OLLAMA_MAX_CTX)"
+        think = config.llm_think()
+        if think not in ("off", "false", "0", "no") and "thinking" not in info.capabilities:
+            return Check("LLM", "warn", f"{head}  {context}",
+                         f"{model} cannot reason first, so QAECHI_LLM_THINK={think} is ignored")
+        thinking = f"thinking {think}" if "thinking" in info.capabilities else "no thinking"
+        return Check("LLM", "ok", f"{head}  {context}, {thinking}")
 
 
 PROVIDER = OllamaProvider()

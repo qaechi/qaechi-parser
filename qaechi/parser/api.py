@@ -20,7 +20,18 @@ import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query
 
-from . import __version__, cache, config, jobqueue, ratelimit, registry, sources, store, telemetry
+from . import (
+    __version__,
+    cache,
+    config,
+    doctor,
+    jobqueue,
+    ratelimit,
+    registry,
+    sources,
+    store,
+    telemetry,
+)
 from .pipeline import graph, ocr, run_job
 from .schemas import Extraction, ExtractionList, ExtractionSummary, Job, JobRequest, ParserInfo
 
@@ -140,6 +151,7 @@ def create_app() -> FastAPI:
         # Workers are other processes: they cannot see this process's memory.
         log.warning("QAECHI_QUEUE=kafka with the in-memory store: set QAECHI_DATABASE_URL so "
                     "workers and this API share job status")
+    doctor.log_at_start()
     return app
 
 

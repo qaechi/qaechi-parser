@@ -20,6 +20,7 @@ from typing import Protocol, TypeVar
 from pydantic import BaseModel
 
 from .. import config
+from .check import Check
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -42,6 +43,9 @@ class Provider(Protocol):
 
     def structured(self, schema: type[T], messages: Sequence[dict[str, str]]) -> T:
         """One call that answers with `schema`. No rate limit here; `llm` adds it."""
+
+    def check(self, timeout: float) -> Check:
+        """The `LLM` line of `doctor`. Never makes a call that is billed."""
 
 
 def get() -> Provider:

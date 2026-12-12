@@ -18,6 +18,7 @@ from typing import Any, TypeVar
 from pydantic import BaseModel
 
 from .. import config
+from .check import Check
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -46,6 +47,43 @@ class OpenAIProvider:
     def structured(self, schema: type[T], messages: Sequence[dict[str, str]]) -> T:
         runnable = chat_model().with_structured_output(schema, method="function_calling")
         return runnable.invoke(list(messages))
+
+    def check(self, timeout: float) -> Check:
+        """Lists the server's models (free) to test the address and the key. Sends no prompt."""
+        model = self.model()
+        url = config.openai_base_url()
+        head = f"openai  {model}"
+        key = config.openai_api_key()
+        if key is None:
+            return Check("LLM", "off", "no OPENAI_API_KEY, so documents without a parser come "
+                         "back empty (stub mode)", "set OPENAI_API_KEY, or run a free local "
+                         "model with QAECHI_LLM_PROVIDER=ollama")
+        if importlib.util.find_spec("langchain_openai") is None:
+            return Check("LLM", "fail", f"{head}  the llm extra is not installed",
+                         'pip install "qaechi-parser[llm]"')
+        import httpx
+
+        try:
+            resp = httpx.get(f"{url}/models", headers={"Authorization": f"Bearer {key}"},
+                             timeout=timeout)
+        except httpx.HTTPError as exc:
+            return Check("LLM", "fail", f"{head}  cannot reach {url}: {type(exc).__name__}",
+                         "check OPENAI_BASE_URL and the network")
+        if resp.status_code in (401, 403):
+            return Check("LLM", "fail", f"{head}  {url} refused the key ({resp.status_code})",
+                         "check OPENAI_API_KEY")
+        if resp.status_code != 200:
+            return Check("LLM", "warn", f"{head}  {url} does not list models "
+                         f"({resp.status_code}); the model was not checked")
+        try:
+            ids = {str(m.get("id", "")) for m in resp.json().get("data", [])}
+        except (ValueError, AttributeError):
+            ids = set()
+        # Gemini lists `models/<id>`.
+        if ids and not any(i == model or i.endswith(f"/{model}") for i in ids):
+            return Check("LLM", "fail", f"{head}  not offered by {url}",
+                         "check QAECHI_LLM_MODEL against the provider's model IDs")
+        return Check("LLM", "ok", f"{head}  {url}")
 
 
 PROVIDER = OpenAIProvider()
