@@ -8,6 +8,7 @@
   qaechi-parser worker [--processes N]      run Kafka workers (queue mode)
   qaechi-parser parse FILE --doc-type T     parse one file and print JSON
   qaechi-parser parsers                     list registered parsers
+  qaechi-parser doctor                      check the model, sources, cache and rate limit
 """
 
 from __future__ import annotations
@@ -76,6 +77,14 @@ def _parsers(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _doctor(_args: argparse.Namespace) -> int:
+    from . import doctor
+
+    checks = doctor.run()
+    print(doctor.render(checks))
+    return doctor.exit_code(checks)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="qaechi-parser", description="Evidence-first extraction.")
     parser.add_argument("--version", action="version", version=f"qaechi-parser {__version__}")
@@ -104,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
     parse.set_defaults(func=_parse)
 
     sub.add_parser("parsers", help="list registered parsers").set_defaults(func=_parsers)
+    sub.add_parser("doctor", help="check the setup; exit code 2 if something fails"
+                   ).set_defaults(func=_doctor)
 
     args = parser.parse_args(argv)
     from . import logs

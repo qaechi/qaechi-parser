@@ -15,6 +15,17 @@ description: qaechi-parser를 OpenAI, Gemini, 로컬 모델에 연결하는 방�
 
 ## 모델 설정 방법
 
+아래 설정을 바꾼 뒤에는 `qaechi-parser doctor`를 실행합니다. 프롬프트를 보내지 않고 서버, 키, 모델을
+확인해 고칠 점을 알려 주며, 실패한 항목이 있으면 종료 코드 2로 끝납니다.
+
+```text
+LLM        ok    ollama  qwen3.8:27b  256K context, thinking off
+Retrieval  off
+Source     ok    local
+Cache      off
+Rate       off
+```
+
 `QAECHI_LLM_PROVIDER`로 모델에 연결하는 방식을 고릅니다.
 
 | 공급자 | 연결 대상 | 이럴 때 |
@@ -57,6 +68,7 @@ qaechi-parser가 모델에 요구하는 것:
     ```bash
     ollama pull qwen3.8:27b           # 18GB, 256K 컨텍스트
     export QAECHI_LLM_PROVIDER=ollama # 키가 필요 없고, 기본 모델은 qwen3.8:27b
+    qaechi-parser doctor              # 첫 문서 전에 서버, 모델, 컨텍스트 확인
     qaechi-parser parse contract.pdf --doc-type contract
     ```
 

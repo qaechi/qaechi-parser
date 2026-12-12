@@ -1,0 +1,116 @@
+# SPDX-FileCopyrightText: 2026 Taeyong Kang and qaechi-parser contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+"""`qaechi-parser doctor`: what is set up, and what to do about what is not.
+
+    LLM        ok    ollama  qwen3.8:27b  256K context, thinking off
+    Retrieval  off
+    Source     ok    local
+    Cache      off
+    Rate       off
+
+Exit code 2 when a line fails. No check sends a prompt or makes a billed call.
+The service and the worker log the LLM line once at start; a failure does not stop them,
+because a stub result is still a valid answer.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+
+from . import cache, config, ratelimit, sources
+from .providers import UnknownProvider, get
+from .providers.check import Check
+
+log = logging.getLogger(__name__)
+
+TIMEOUT_SECONDS = 5.0
+_LOCAL_OLLAMA = "http://localhost:11434"
+
+
+def llm(timeout: float = TIMEOUT_SECONDS) -> Check:
+    try:
+        provider = get()
+    except UnknownProvider as exc:
+        return Check("LLM", "fail", str(exc), "QAECHI_LLM_PROVIDER=openai or ollama")
+    result = provider.check(timeout)
+    if result.state == "off" and provider.name == "openai" and _local_ollama(timeout):
+        return Check("LLM", "off", result.summary,
+                     f"Ollama answers at {_LOCAL_OLLAMA}: set QAECHI_LLM_PROVIDER=ollama to "
+                     "extract for free, with nothing leaving this machine")
+    return result
+
+
+def _local_ollama(timeout: float) -> bool:
+    try:
+        import httpx
+
+        return httpx.get(f"{_LOCAL_OLLAMA}/api/version", timeout=min(timeout, 2.0)).status_code == 200
+    except Exception:  # noqa: BLE001 - only a hint
+        return False
+
+
+def retrieval() -> Check:
+    if not config.retrieve_enabled():
+        return Check("Retrieval", "off", "")
+    if config.llm_provider() != "openai":
+        return Check("Retrieval", "warn", "QAECHI_RETRIEVE is on, but embeddings need the openai "
+                     "provider; every chunk is sent instead",
+                     "turn QAECHI_RETRIEVE off to silence this")
+    return Check("Retrieval", "ok", f"{config.embedding_model()}, "
+                 f"{config.embedding_dim()} dimensions (not measured)")
+
+
+def source() -> Check:
+    backend = sources.backend()
+    if backend is None:
+        return Check("Source", "off", "none set; the parse command still reads local files",
+                     "QAECHI_SOURCE_DIR, QAECHI_SOURCE_URL or QAECHI_SOURCE_S3 for the service")
+    return Check("Source", "ok", backend)
+
+
+def run(timeout: float = TIMEOUT_SECONDS) -> list[Check]:
+    return [llm(timeout), retrieval(), source(),
+            _backend("Cache", cache.backend_name(), "QAECHI_CACHE and QAECHI_REDIS_URL"),
+            _backend("Rate", ratelimit.backend_name(), "QAECHI_LLM_RPM, QAECHI_LLM_TPM and "
+                     "QAECHI_REDIS_URL")]
+
+
+def _backend(name: str, backend: str, settings: str) -> Check:
+    if backend == "off":
+        return Check(name, "off", "")
+    if backend == "error":
+        return Check(name, "fail", "the backend could not be set up", f"check {settings}")
+    return Check(name, "ok", backend)
+
+
+def render(checks: list[Check]) -> str:
+    lines = []
+    for c in checks:
+        lines.append(f"{c.name:<10} {c.state:<5} {c.summary}".rstrip())
+        if c.hint:
+            lines.append(f"{'':<16} {c.hint}")
+    return "\n".join(lines)
+
+
+def exit_code(checks: list[Check]) -> int:
+    return 2 if any(c.state == "fail" for c in checks) else 0
+
+
+def log_at_start() -> None:
+    """Log the LLM line once, on a background thread so a slow server does not delay start."""
+    if config.llm_provider() == "openai" and config.openai_api_key() is None:
+        return  # stub mode by choice; /health already says llm: false
+
+    def work() -> None:
+        try:
+            c = llm()
+        except Exception:  # noqa: BLE001 - a check must never stop the service
+            log.warning("model check failed", exc_info=True)
+            return
+        text = f"model check: {c.state} {c.summary}" + (f" ({c.hint})" if c.hint else "")
+        (log.info if c.state == "ok" else log.warning)(text)
+
+    threading.Thread(target=work, name="qaechi-doctor", daemon=True).start()

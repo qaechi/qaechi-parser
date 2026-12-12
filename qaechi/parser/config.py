@@ -141,6 +141,11 @@ def openai_api_key() -> str | None:
     return _get("OPENAI_API_KEY")
 
 
+def openai_base_url() -> str:
+    # The OpenAI SDK reads the same variable; this copy is for `doctor`.
+    return (_get("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+
+
 LLM_PROVIDERS = ("openai", "ollama")
 _DEFAULT_MODELS = {"openai": "gpt-4o-mini", "ollama": "qwen3.8:27b"}
 

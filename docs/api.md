@@ -662,6 +662,25 @@ separated by tabs.
 ledger	1	ledger	.csv,.xlsx,.xlsm
 ```
 
+### doctor {#cli-doctor}
+
+```text
+qaechi-parser doctor
+```
+
+Checks the setup and prints one line per part, with what to do under any line that is not
+`ok`. Exit code 2 when a line is `fail`. No check sends a prompt or makes a billed call: the
+`openai` provider lists the server's models, the `ollama` provider reads the model's details.
+
+| Line | Checks |
+|---|---|
+| `LLM` | Provider, model, and that the server answers. Ollama: the model is downloaded, its context and whether it can reason. OpenAI-compatible: the key is accepted and the model is listed |
+| `Retrieval` | Whether `QAECHI_RETRIEVE` can work with the provider |
+| `Source` | Where the service reads documents from |
+| `Cache`, `Rate` | The result cache and the rate limit backends |
+
+The service and the worker log the `LLM` line once when they start. A failure does not stop them.
+
 ---
 
 ## Types

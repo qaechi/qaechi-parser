@@ -15,6 +15,17 @@ come back `null`.
 
 ## How the model is set
 
+Run `qaechi-parser doctor` after any change below. It checks the server, the key and the model
+without sending a prompt, says what to fix, and exits with code 2 when something fails:
+
+```text
+LLM        ok    ollama  qwen3.8:27b  256K context, thinking off
+Retrieval  off
+Source     ok    local
+Cache      off
+Rate       off
+```
+
 `QAECHI_LLM_PROVIDER` picks how qaechi-parser talks to the model:
 
 | Provider | Talks to | Use it for |
@@ -56,6 +67,7 @@ What qaechi-parser asks of the model:
     ```bash
     ollama pull qwen3.8:27b           # 18 GB download, 256K context
     export QAECHI_LLM_PROVIDER=ollama # no key needed; qwen3.8:27b is the default model
+    qaechi-parser doctor              # server, model and context, before the first document
     qaechi-parser parse contract.pdf --doc-type contract
     ```
 

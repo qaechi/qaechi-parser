@@ -55,7 +55,7 @@ def server(monkeypatch):
     ollama.reset_for_tests()
 
     def install(fake):
-        monkeypatch.setattr(ollama, "_client", lambda: httpx.Client(
+        monkeypatch.setattr(ollama, "_client", lambda *_: httpx.Client(
             base_url="http://ollama.test", transport=httpx.MockTransport(fake.handler)))
         return fake
 
@@ -153,7 +153,7 @@ def test_server_down_names_the_address(monkeypatch):
     def refuse(request):
         raise httpx.ConnectError("refused", request=request)
 
-    monkeypatch.setattr(ollama, "_client", lambda: httpx.Client(
+    monkeypatch.setattr(ollama, "_client", lambda *_: httpx.Client(
         base_url=config.ollama_url(), transport=httpx.MockTransport(refuse)))
     with pytest.raises(ollama.OllamaError, match="http://127.0.0.1:9. Start it"):
         llm.structured(Answer, "s", "u")
