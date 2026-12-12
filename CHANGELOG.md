@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.11.3](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.11.2...qaechi-parser-v2.11.3) (2026-12-08)
+
+
+### Documentation
+
+* add Korean getting started and parsing rules pages ([#67](https://github.com/qaechi/qaechi-parser/issues/67)) ([19ef231](https://github.com/qaechi/qaechi-parser/commit/19ef2314b482d7564e6c8f9d8cd4960cecf68549))
+
 ## [2.11.2](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.11.1...qaechi-parser-v2.11.2) (2026-12-08)
 
 
