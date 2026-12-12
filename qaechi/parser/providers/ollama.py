@@ -26,6 +26,7 @@ from typing import Any, TypeVar
 from pydantic import BaseModel, ValidationError
 
 from .. import config
+from . import report_usage
 from .check import Check
 
 T = TypeVar("T", bound=BaseModel)
@@ -187,6 +188,7 @@ class OllamaProvider:
         while attempts < SCHEMA_ATTEMPTS:
             body["options"] = {"temperature": 0, "num_ctx": num_ctx}
             answer = _post("/api/chat", body)
+            report_usage(answer.get("prompt_eval_count") or 0, answer.get("eval_count") or 0)
             if _cut(answer, num_ctx, cached):
                 if num_ctx >= limit:
                     raise _too_large(chars, limit)

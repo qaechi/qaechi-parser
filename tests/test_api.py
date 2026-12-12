@@ -29,6 +29,9 @@ def test_health_needs_no_token():
     assert body["status"] == "ok"
     assert body["stub_mode"] is True
     assert body["embedding_dim"] == 768
+    assert (body["llm_provider"], body["llm_model"], body["embedding_provider"]) == (
+        "openai", "gpt-4o-mini", "openai")
+    assert "11434" not in str(body) and "api.openai.com" not in str(body)
     assert "ledger" in body["parsers"]
 
 

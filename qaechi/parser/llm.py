@@ -15,15 +15,17 @@ Every call goes through `ratelimit`: the RPM/TPM limit when one is set, and back
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import time
+from collections.abc import Callable, Sequence
 from typing import TypeVar
 
 from pydantic import BaseModel
 
-from . import config, providers, ratelimit
+from . import config, providers, ratelimit, telemetry
 from .providers import Provider, embeddings
 
 T = TypeVar("T", bound=BaseModel)
+R = TypeVar("R")
 
 
 class InputTooLarge(RuntimeError):
@@ -53,12 +55,30 @@ def structured(schema: type[T], system: str, user: str) -> T:
     """One chat call answering with `schema`, under the rate limit, sized by the message text."""
     p = provider()
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-    return ratelimit.call(lambda: p.structured(schema, messages), kind="chat",
-                          model=p.model(), chars=len(system) + len(user))
+    run = _measured(lambda: p.structured(schema, messages), "chat", p.name, p.model())
+    return ratelimit.call(run, kind="chat", model=p.model(), chars=len(system) + len(user),
+                          provider=p.name)
 
 
 def embed(texts: Sequence[str]) -> list[list[float]]:
     """Retrieval vectors from the embeddings provider, under the rate limit."""
     embedder = embeddings.get()
-    return ratelimit.call(lambda: embedder.embed(texts), kind="embed",
-                          model=embedder.model(), chars=sum(len(t) for t in texts))
+    run = _measured(lambda: embedder.embed(texts), "embed", embedder.name, embedder.model())
+    return ratelimit.call(run, kind="embed", model=embedder.model(),
+                          chars=sum(len(t) for t in texts), provider=embedder.name)
+
+
+def _measured(fn: Callable[[], R], call: str, provider: str, model: str) -> Callable[[], R]:
+    """Time the call itself (not the waits around it) and count the tokens the server reported."""
+    def run() -> R:
+        started = time.monotonic()
+        seconds = None
+        with providers.counting() as used:
+            try:
+                out = fn()
+                seconds = time.monotonic() - started
+                return out
+            finally:
+                telemetry.record_llm_call(call, provider, model, seconds, used[0], used[1])
+
+    return run

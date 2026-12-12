@@ -133,7 +133,7 @@ def test_429_pauses_the_shared_limiter(monkeypatch, clock):
 
     assert ratelimit.call(fn, kind="chat", model="m", chars=1) == "ok"
     # Every caller of this limiter was held until the backoff ended.
-    assert lim._paused["m"] == pytest.approx(started + 3)
+    assert lim._paused["openai:m"] == pytest.approx(started + 3)
 
 
 def test_429_retries_run_out(monkeypatch, clock):
@@ -171,26 +171,33 @@ def test_structured_goes_through_the_limiter(monkeypatch):
 
     seen = {}
 
-    def fake_call(fn, *, kind, model, chars):
-        seen.update(kind=kind, model=model, chars=chars)
+    def fake_call(fn, *, kind, model, chars, provider):
+        seen.update(kind=kind, model=model, chars=chars, provider=provider)
         return fn()
+
+    class Raw:
+        usage_metadata = {"input_tokens": 120, "output_tokens": 30}
 
     class Runnable:
         def invoke(self, messages):
             seen["messages"] = messages
-            return Answer(n=len(messages))
+            return {"raw": Raw(), "parsed": Answer(n=len(messages)), "parsing_error": None}
 
     class Chat:
-        def with_structured_output(self, schema, method):
+        def with_structured_output(self, schema, method, include_raw):
             seen["method"] = method
             return Runnable()
+
+    calls = []
+    monkeypatch.setattr(llm.telemetry, "record_llm_call", lambda *a: calls.append(a))
 
     monkeypatch.setattr(ratelimit, "call", fake_call)
     monkeypatch.setattr(openai, "chat_model", lambda: Chat())
     monkeypatch.setenv("QAECHI_LLM_MODEL", "some-model")
     out = llm.structured(Answer, "abc", "defgh")
     assert out == Answer(n=2)
-    assert seen == {"kind": "chat", "model": "some-model", "chars": 8,
+    assert calls[0][:3] == ("chat", "openai", "some-model") and calls[0][4:] == (120, 30)
+    assert seen == {"kind": "chat", "model": "some-model", "chars": 8, "provider": "openai",
                     "method": "function_calling",
                     "messages": [{"role": "system", "content": "abc"},
                                  {"role": "user", "content": "defgh"}]}

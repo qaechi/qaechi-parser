@@ -35,6 +35,9 @@ Turn it on with `QAECHI_CACHE=on`. Before extracting, qaechi-parser computes a k
 - `docType`, the requested `fields`, `lines`, `period` and `sourceKind`,
 - the extraction settings: model (`QAECHI_LLM_MODEL`), prompt version, retrieval settings and
   plugin versions,
+- where the model runs: the provider and server address when they are not the default OpenAI API
+  (without user, password or query), and `QAECHI_LLM_THINK` for Ollama. The same model name on
+  another server can be another build of the model,
 - the qaechi-parser version, so an upgrade never serves a result made by older code.
 
 Change any of these and the key changes, so a stale entry is never served.
@@ -66,7 +69,8 @@ counts as a miss and the job runs normally.
 
 ## Rate limit for model calls
 
-Set `QAECHI_LLM_RPM`, `QAECHI_LLM_TPM` or both. Each model gets two token buckets that refill evenly
+Set `QAECHI_LLM_RPM`, `QAECHI_LLM_TPM` or both. Each provider and model pair (`openai:gpt-4o-mini`)
+gets two token buckets that refill evenly
 over a minute: one call takes one request, and its estimated size (from the input length) in
 tokens. A call that does not fit waits until it does.
 
@@ -84,6 +88,14 @@ tokens. A call that does not fit waits until it does.
 Set the limits a little below what your provider grants: the token count is an estimate made
 before the call. `GET /health` shows the limiter in `llm_rate_limit` (`off`, `local` or `redis`).
 
+### Ollama
+
+Ollama runs on your own hardware and has no quota, so its calls skip the RPM/TPM buckets. Each
+process sends at most `QAECHI_OLLAMA_CONCURRENCY` calls at a time (default `1`) and the others
+wait, up to `QAECHI_LLM_MAX_WAIT_SECONDS`. Two large requests at once on one GPU run out of memory
+instead of finishing sooner. Raise it only after `OLLAMA_NUM_PARALLEL` is raised on the server and
+the memory holds.
+
 ## Settings
 
 | Variable | Default | Purpose |
@@ -96,6 +108,7 @@ before the call. `GET /health` shows the limiter in `llm_rate_limit` (`off`, `lo
 | `QAECHI_LLM_TPM` | `0` (off) | Model tokens per minute, per model |
 | `QAECHI_LLM_MAX_WAIT_SECONDS` | `300` | Longest a call waits for the limit before the job fails |
 | `QAECHI_LLM_RATE_LIMIT_RETRIES` | `4` | Retries after a 429 answer |
+| `QAECHI_OLLAMA_CONCURRENCY` | `1` | Ollama calls at a time, per process |
 
 ## Metrics
 
@@ -104,8 +117,10 @@ With [telemetry](observability.md) on:
 | Metric | Labels | Answers |
 |---|---|---|
 | `qaechi_cache_lookups_total` | `outcome` | `hit`, `miss`, `error`: how often results are reused |
-| `qaechi_llm_throttled_total` | `call`, `reason` | Model calls that had to wait. `call` is `chat` or `embed`; `reason` is `limit` (the configured RPM/TPM) or `429` (the provider) |
+| `qaechi_llm_throttled_total` | `call`, `reason` | Model calls that had to wait. `call` is `chat` or `embed`; `reason` is `limit` (the configured RPM/TPM), `429` (the provider) or `concurrency` (another Ollama call was running) |
 | `qaechi_llm_throttle_wait_seconds` (histogram) | `call`, `reason` | How long they waited |
+| `qaechi_llm_tokens_total` | `call`, `provider`, `model`, `type` | Tokens the model server counted, `type` `input` or `output`. Calls that failed count too |
+| `qaechi_llm_call_duration_seconds` (histogram) | `call`, `provider`, `model` | Time of each model call that succeeded, not counting waits for a limit |
 
 A steady rise in `reason="429"` means the configured limits are higher than what the provider
 grants.

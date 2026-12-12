@@ -157,3 +157,14 @@ def test_server_down_names_the_address(monkeypatch):
         base_url=config.ollama_url(), transport=httpx.MockTransport(refuse)))
     with pytest.raises(ollama.OllamaError, match="http://127.0.0.1:9. Start it"):
         llm.structured(Answer, "s", "u")
+
+
+def test_tokens_are_summed_over_retries_and_the_call_is_timed(server, monkeypatch):
+    calls = []
+    monkeypatch.setattr(llm.telemetry, "record_llm_call", lambda *a: calls.append(a))
+    server(FakeOllama([reply('{"party": "wrong"}', prompt=8_000, out=192),
+                       reply('{"party": "Acme"}', prompt=9_000, out=20)]))
+    llm.structured(Answer, "s", "x" * 1_000)
+    ((call, provider, model, seconds, tokens_in, tokens_out),) = calls
+    assert (call, provider, model) == ("chat", "ollama", "qwen3.8:27b")
+    assert (tokens_in, tokens_out) == (17_000, 212) and seconds >= 0

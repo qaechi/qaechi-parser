@@ -176,6 +176,38 @@ def ollama_max_ctx() -> int:
     return _int("QAECHI_OLLAMA_MAX_CTX", 0, minimum=0)
 
 
+def ollama_concurrency() -> int:
+    """Calls one process sends to Ollama at a time. One GPU runs out of memory before it gets faster."""
+    return max(1, _int("QAECHI_OLLAMA_CONCURRENCY", 1))
+
+
+def public_endpoint(url: str | None) -> str | None:
+    """scheme://host[:port]/path of a server address, without user, password or query."""
+    if not url:
+        return None
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    if parts.port:
+        host += f":{parts.port}"
+    return f"{parts.scheme}://{host}{parts.path.rstrip('/')}"
+
+
+def llm_endpoint() -> str | None:
+    """The chat server, or None for the default OpenAI API."""
+    if llm_provider() == "ollama":
+        return public_endpoint(ollama_url())
+    return public_endpoint(_get("OPENAI_BASE_URL"))
+
+
+def embedding_endpoint() -> str | None:
+    """The embeddings server, or None for the default OpenAI API."""
+    if embedding_provider() == "ollama":
+        return public_endpoint(embedding_base_url() or ollama_url())
+    return public_endpoint(embedding_base_url() or _get("OPENAI_BASE_URL"))
+
+
 def ollama_keep_alive() -> str:
     """How long Ollama keeps the model loaded after a call. Longer saves reloads in batches."""
     return _get("QAECHI_OLLAMA_KEEP_ALIVE") or "10m"

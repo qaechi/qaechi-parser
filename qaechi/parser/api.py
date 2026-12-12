@@ -117,6 +117,9 @@ def health() -> dict[str, object]:
         "stub_mode": sources.backend() is None,
         "source": sources.backend() or "none",
         "llm": config.llm_available(),
+        # Names only. Server addresses stay out: /health needs no token.
+        "llm_provider": config.llm_provider(),
+        "llm_model": config.llm_model(),
         "store": store.backend_name(),
         "queue": config.queue_mode(),
         "cache": cache.backend_name(),
@@ -124,6 +127,7 @@ def health() -> dict[str, object]:
         "pipeline_engine": graph.engine(),
         "retrieve": config.retrieve_enabled(),
         "rewrite": config.rewrite_enabled(),
+        "embedding_provider": config.embedding_provider(),
         "embedding_dim": config.embedding_dim(),
         # "off", or the engine and its version ("tesseract 5.5.0", "tesseract unavailable").
         "ocr": "off" if config.ocr_engine() == "off" else ocr.engine_label(),

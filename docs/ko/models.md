@@ -99,6 +99,7 @@ qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, match
     | `QAECHI_OLLAMA_URL` | `http://localhost:11434` | Ollama 주소. Docker Desktop 안에서는 `http://host.docker.internal:11434` |
     | `QAECHI_OLLAMA_MAX_CTX` | 모델 최대치 | 요청할 수 있는 최대 컨텍스트(토큰). GPU 메모리가 모자라면 낮춥니다 |
     | `QAECHI_OLLAMA_KEEP_ALIVE` | `10m` | 호출 뒤 모델을 메모리에 두는 시간. 배치 실행에서는 길게 둡니다 |
+    | `QAECHI_OLLAMA_CONCURRENCY` | `1` | 프로세스마다 동시에 보내는 호출 수. 나머지는 기다립니다. [Ollama 한도](caching-and-rate-limits.md#ollama) 참고 |
     | `QAECHI_LLM_THINK` | `off` | 답하기 전에 추론하는 모델에서 `on` 또는 `low`, `high` 같은 단계. 느려집니다 |
 
     요청마다 문서에 맞는 컨텍스트를 Ollama에 요청합니다. 그래도 컨텍스트를 끝까지 채웠다면
@@ -196,6 +197,8 @@ qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, match
 1. 실제 문서 20~50개를 골라 기대하는 값을 적어 둡니다.
 2. 후보 모델 두 개로 돌립니다(예: 로컬 모델과 `gemini-3.8-flash`).
 3. 필드별로 비교합니다: 맞은 값의 수, `null`로 나온 값의 수, `quoteCheck.notInSource`에 들어간 인용의 수.
-4. 기준을 만족하는 가장 저렴한 모델을 골라 고정합니다.
+4. 시간과 토큰 수도 비교합니다. [관측성](observability.md)을 켜면 `qaechi_llm_call_duration_seconds`와
+   `qaechi_llm_tokens_total`이 공급자와 모델별로 보여 줍니다.
+5. 기준을 만족하는 가장 저렴한 모델을 골라 고정합니다.
 
 [영문 페이지](../models.md)
