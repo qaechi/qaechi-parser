@@ -3,6 +3,16 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.12.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.11.3...qaechi-parser-v2.12.0) (2026-12-12)
+
+
+### Features
+
+* add a doctor command that checks the model, key and server without a billed call ([#77](https://github.com/qaechi/qaechi-parser/issues/77)) ([ac9c392](https://github.com/qaechi/qaechi-parser/commit/ac9c392504b08fcf18ad69f0a7de4ed1c18c97ed))
+* add an ollama provider that sizes the context to each document and never keeps a cut answer ([#75](https://github.com/qaechi/qaechi-parser/issues/75)) ([b804b31](https://github.com/qaechi/qaechi-parser/commit/b804b31a8438837cef0bc17257f900a8f8a335af))
+* count model tokens and call time per provider, and send one call at a time to Ollama ([#79](https://github.com/qaechi/qaechi-parser/issues/79)) ([55645e9](https://github.com/qaechi/qaechi-parser/commit/55645e9e1251942ebe606c03f60d9fb12ea6c574))
+* set embeddings apart from the chat model, with local Ollama embeddings and a dimension check ([#78](https://github.com/qaechi/qaechi-parser/issues/78)) ([1a45dd1](https://github.com/qaechi/qaechi-parser/commit/1a45dd10c7af3eea53fe42c91f8d2d6ec20af68a))
+
 ## [2.11.3](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.11.2...qaechi-parser-v2.11.3) (2026-12-08)
 
 
