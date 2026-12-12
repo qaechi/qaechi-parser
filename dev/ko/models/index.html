@@ -1191,6 +1191,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="모델 설정 방법">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#embeddings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        검색 기능과 임베딩
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1494,6 +1511,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="모델 설정 방법">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#embeddings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        검색 기능과 임베딩
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1678,24 +1712,68 @@ Gemini API 무료 등급을 쓰세요. 유료 모델로 바꾸는 건 <em>내 �
 <li><strong><code>temperature=0</code>.</strong> 같은 문서에서 같은 결과가 나오도록 고정합니다. 이 값을 거부하는 서비스가 있으면 모델 ID와 함께 이슈를 남겨 주세요.</li>
 <li><strong>충분히 긴 컨텍스트.</strong> 검색 기능을 끄면 문서 전체를 한 번의 요청으로 보냅니다.</li>
 </ul>
-<div class="admonition warning">
-<p class="admonition-title">검색 기능과 임베딩</p>
-<p><code>QAECHI_RETRIEVE</code>(기본값 꺼짐)는 임베딩 API도 필요하며, 같은 <code>OPENAI_BASE_URL</code>을 씁니다.
-OpenAI 임베딩으로만 동작을 확인했습니다. 다른 서버를 쓸 때는 꺼 두세요. 이때
-qaechi-parser는 모든 청크를 그대로 보내며, 대부분의 문서에서는 이것으로 충분합니다.
-<code>ollama</code> 공급자에서는 이 값을 켜도 검색 기능이 꺼진 상태로 동작합니다. 문서가 클라우드
-임베딩 API로 나가지 않게 하기 위해서입니다.</p>
-</div>
+<h3 id="embeddings">검색 기능과 임베딩<a class="headerlink" href="#embeddings" title="Permanent link">&para;</a></h3>
+<p>대부분의 문서는 통째로 읽는 편이 더 정확합니다. <code>QAECHI_RETRIEVE</code>는 모델 컨텍스트에 다 들어가지 않는
+긴 문서에만 켭니다. 청크를 임베딩해 필드와 맞는 청크만 보냅니다. 임베딩은 설정이 따로 있어서, 로컬
+채팅 모델에는 로컬 임베딩을 붙일 수 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th>변수</th>
+<th>기본값</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_EMBEDDING_PROVIDER</code></td>
+<td><code>openai</code></td>
+<td><code>openai</code>(OpenAI 호환 임베딩 API) 또는 <code>ollama</code></td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_MODEL</code></td>
+<td><code>text-embedding-3-small</code>, <code>ollama</code>면 <code>bge-m3</code></td>
+<td>임베딩 모델</td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_DIM</code></td>
+<td><code>768</code>, <code>ollama</code>면 <code>1024</code></td>
+<td>벡터 길이. 모델과 같아야 하며 모든 벡터를 확인합니다</td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_BASE_URL</code></td>
+<td><code>OPENAI_BASE_URL</code>, <code>ollama</code>면 <code>QAECHI_OLLAMA_URL</code></td>
+<td>채팅 서버와 다를 때의 임베딩 서버</td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_API_KEY</code></td>
+<td><code>OPENAI_API_KEY</code></td>
+<td>그 서버의 키</td>
+</tr>
+</tbody>
+</table>
+<p>로컬 모델이라면 <code>bge-m3</code>(1.2GB, 1024차원)가 한국어를 포함한 여러 언어를 잘 읽고 CPU로도 돌아갑니다.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>bge-m3
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_RETRIEVE</span><span class="o">=</span>on
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_EMBEDDING_PROVIDER</span><span class="o">=</span>ollama
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>qaechi-parser<span class="w"> </span>doctor<span class="w">     </span><span class="c1"># Retrieval  ok  ollama  bge-m3  1024 dimensions, matches QAECHI_EMBEDDING_DIM</span>
+</span></code></pre></div>
+<ul>
+<li>길이가 다른 벡터가 오면 비교할 수 없는 벡터로 색인을 채우지 않고, 맞출 값을 알려 주며 실패합니다. 모델이나 차원을 바꾸면 다시 색인합니다.</li>
+<li><code>QAECHI_LLM_PROVIDER=ollama</code>인데 임베딩을 기본값으로 두면, 청크가 클라우드 API로 나가지 않도록 검색 기능이 꺼진 채로 동작합니다. <code>QAECHI_EMBEDDING_PROVIDER=ollama</code>로 두거나, 보내도 괜찮다면 <code>=openai</code>로 명시합니다.</li>
+<li><code>nomic-embed-text</code> 같은 영어 중심 임베딩 모델은 한국어 문서에서 품질이 크게 떨어진다는 보고가 있습니다.</li>
+<li>qaechi-sink도 같은 Ollama 서버로 근거 벡터를 저장할 수 있습니다: <code>QAECHI_SINK_EMBEDDING_URL=http://localhost:11434/v1</code>, <code>QAECHI_SINK_EMBEDDING_MODEL=bge-m3</code>, <code>QAECHI_SINK_EMBEDDING_DIM=1024</code>.</li>
+</ul>
 <h2 id="_2">설정 예시<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">로컬 (Ollama), 무료</label><label for="__tabbed_1_2">Gemini API 무료 등급</label><label for="__tabbed_1_3">OpenAI (유료)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>문서가 내 컴퓨터 밖으로 나가지 않습니다. 모델을 올릴 만큼 메모리가 있는 GPU나
 Apple Silicon이 필요합니다.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>qwen3.8:27b<span class="w">           </span><span class="c1"># 18GB, 256K 컨텍스트</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_PROVIDER</span><span class="o">=</span>ollama<span class="w"> </span><span class="c1"># 키가 필요 없고, 기본 모델은 qwen3.8:27b</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>qaechi-parser<span class="w"> </span>doctor<span class="w">              </span><span class="c1"># 첫 문서 전에 서버, 모델, 컨텍스트 확인</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>contract.pdf<span class="w"> </span>--doc-type<span class="w"> </span>contract
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>qwen3.8:27b<span class="w">           </span><span class="c1"># 18GB, 256K 컨텍스트</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_PROVIDER</span><span class="o">=</span>ollama<span class="w"> </span><span class="c1"># 키가 필요 없고, 기본 모델은 qwen3.8:27b</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>qaechi-parser<span class="w"> </span>doctor<span class="w">              </span><span class="c1"># 첫 문서 전에 서버, 모델, 컨텍스트 확인</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>contract.pdf<span class="w"> </span>--doc-type<span class="w"> </span>contract
 </span></code></pre></div>
 <table>
 <thead>
@@ -1743,9 +1821,9 @@ Apple Silicon이 필요합니다.</p>
 </div>
 <div class="tabbed-block">
 <p>카드 등록이 필요 없습니다. <a href="https://aistudio.google.com/">Google AI Studio</a>에서 키를 만드세요.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_BASE_URL</span><span class="o">=</span>https://generativelanguage.googleapis.com/v1beta/openai/
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span><span class="nv">$GEMINI_API_KEY</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>gemini-3.5-flash-lite<span class="w">   </span><span class="c1"># 또는 gemini-3.8-flash</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_BASE_URL</span><span class="o">=</span>https://generativelanguage.googleapis.com/v1beta/openai/
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span><span class="nv">$GEMINI_API_KEY</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>gemini-3.5-flash-lite<span class="w">   </span><span class="c1"># 또는 gemini-3.8-flash</span>
 </span></code></pre></div>
 <div class="admonition danger">
 <p class="admonition-title">무료 등급에 보낸 내용은 Google 제품 개선에 쓰입니다</p>
@@ -1755,8 +1833,8 @@ Apple Silicon이 필요합니다.</p>
 </div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span>sk-...
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>gpt-6-luna<span class="w">     </span><span class="c1"># 현재 가장 저렴한 모델</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span>sk-...
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>gpt-6-luna<span class="w">     </span><span class="c1"># 현재 가장 저렴한 모델</span>
 </span></code></pre></div>
 <p><code>OPENAI_BASE_URL</code>은 설정하지 않습니다.</p>
 </div>
@@ -1894,7 +1972,7 @@ Apple Silicon이 필요합니다.</p>
 <tr>
 <td><strong>연구/RAG</strong></td>
 <td>긴 논문, 매뉴얼</td>
-<td>긴 컨텍스트 모델(Gemini 또는 <code>qwen3.8:27b</code>, 256K). OpenAI 임베딩을 쓰지 않는다면 <code>QAECHI_RETRIEVE</code>는 끄세요.</td>
+<td>긴 컨텍스트 모델(Gemini 또는 <code>qwen3.8:27b</code>, 256K). 검색 기능은 컨텍스트보다 긴 문서에만, 로컬 모델이면 <code>bge-m3</code>로.</td>
 </tr>
 </tbody>
 </table>

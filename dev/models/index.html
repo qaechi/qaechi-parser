@@ -836,6 +836,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="How the model is set">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#embeddings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrieval and embeddings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1494,6 +1511,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="How the model is set">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#embeddings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrieval and embeddings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1678,23 +1712,68 @@ your provider's requests and tokens per minute, see <a href="../caching-and-rate
 <li><strong><code>temperature=0</code>.</strong> Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID.</li>
 <li><strong>A long enough context.</strong> Without retrieval, the whole document goes in one request.</li>
 </ul>
-<div class="admonition warning">
-<p class="admonition-title">Retrieval and embeddings</p>
-<p><code>QAECHI_RETRIEVE</code> (off by default) also needs an embeddings endpoint, and it uses the same
-<code>OPENAI_BASE_URL</code>. It is tested with OpenAI embeddings only. With any other server, keep
-retrieval off; qaechi-parser then sends every chunk, which is fine for most documents.
-With the <code>ollama</code> provider retrieval stays off even when it is turned on, so the
-documents are not sent to a cloud embeddings API.</p>
-</div>
+<h3 id="embeddings">Retrieval and embeddings<a class="headerlink" href="#embeddings" title="Permanent link">&para;</a></h3>
+<p>Most documents are read more accurately whole. Turn on <code>QAECHI_RETRIEVE</code> only for documents
+too long for the model's context: it embeds the chunks and sends only the ones that match the
+fields. Embeddings have their own settings, so a local chat model can use local embeddings:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_EMBEDDING_PROVIDER</code></td>
+<td><code>openai</code></td>
+<td><code>openai</code> (any OpenAI-compatible embeddings API) or <code>ollama</code></td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_MODEL</code></td>
+<td><code>text-embedding-3-small</code>; <code>bge-m3</code> with <code>ollama</code></td>
+<td>Embedding model</td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_DIM</code></td>
+<td><code>768</code>; <code>1024</code> with <code>ollama</code></td>
+<td>Vector length. Must match the model; every vector is checked</td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_BASE_URL</code></td>
+<td><code>OPENAI_BASE_URL</code>, or <code>QAECHI_OLLAMA_URL</code> with <code>ollama</code></td>
+<td>Embeddings server, when it differs from the chat server</td>
+</tr>
+<tr>
+<td><code>QAECHI_EMBEDDING_API_KEY</code></td>
+<td><code>OPENAI_API_KEY</code></td>
+<td>Key for that server</td>
+</tr>
+</tbody>
+</table>
+<p>For local models, <code>bge-m3</code> (1.2 GB, 1024 dimensions) reads Korean and other languages well and
+runs on a CPU:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>bge-m3
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_RETRIEVE</span><span class="o">=</span>on
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_EMBEDDING_PROVIDER</span><span class="o">=</span>ollama
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>qaechi-parser<span class="w"> </span>doctor<span class="w">     </span><span class="c1"># Retrieval  ok  ollama  bge-m3  1024 dimensions, matches QAECHI_EMBEDDING_DIM</span>
+</span></code></pre></div>
+<ul>
+<li>A vector of another length fails the call with the value to set, instead of filling the index with vectors that cannot be compared. Changing the model or the dimension means indexing again.</li>
+<li>With <code>QAECHI_LLM_PROVIDER=ollama</code> and embeddings left at the default, retrieval stays off, so the chunks are not sent to a cloud API. Set <code>QAECHI_EMBEDDING_PROVIDER=ollama</code>, or <code>=openai</code> if sending them is acceptable.</li>
+<li>English-first embedding models such as <code>nomic-embed-text</code> are reported to do much worse on Korean text.</li>
+<li>qaechi-sink can store evidence vectors from the same Ollama server: <code>QAECHI_SINK_EMBEDDING_URL=http://localhost:11434/v1</code>, <code>QAECHI_SINK_EMBEDDING_MODEL=bge-m3</code>, <code>QAECHI_SINK_EMBEDDING_DIM=1024</code>.</li>
+</ul>
 <h2 id="recipes">Recipes<a class="headerlink" href="#recipes" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Local (Ollama), free</label><label for="__tabbed_1_2">Gemini API free tier</label><label for="__tabbed_1_3">OpenAI (paid)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>Nothing leaves your machine. Needs a GPU or Apple Silicon with enough memory for the model.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>qwen3.8:27b<span class="w">           </span><span class="c1"># 18 GB download, 256K context</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_PROVIDER</span><span class="o">=</span>ollama<span class="w"> </span><span class="c1"># no key needed; qwen3.8:27b is the default model</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>qaechi-parser<span class="w"> </span>doctor<span class="w">              </span><span class="c1"># server, model and context, before the first document</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>contract.pdf<span class="w"> </span>--doc-type<span class="w"> </span>contract
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ollama<span class="w"> </span>pull<span class="w"> </span>qwen3.8:27b<span class="w">           </span><span class="c1"># 18 GB download, 256K context</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_PROVIDER</span><span class="o">=</span>ollama<span class="w"> </span><span class="c1"># no key needed; qwen3.8:27b is the default model</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>qaechi-parser<span class="w"> </span>doctor<span class="w">              </span><span class="c1"># server, model and context, before the first document</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>qaechi-parser<span class="w"> </span>parse<span class="w"> </span>contract.pdf<span class="w"> </span>--doc-type<span class="w"> </span>contract
 </span></code></pre></div>
 <table>
 <thead>
@@ -1743,9 +1822,9 @@ documents can lose their first pages; prefer <code>QAECHI_LLM_PROVIDER=ollama</c
 </div>
 <div class="tabbed-block">
 <p>No card needed. Create a key in <a href="https://aistudio.google.com/">Google AI Studio</a>.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_BASE_URL</span><span class="o">=</span>https://generativelanguage.googleapis.com/v1beta/openai/
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span><span class="nv">$GEMINI_API_KEY</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>gemini-3.5-flash-lite<span class="w">   </span><span class="c1"># or gemini-3.8-flash</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_BASE_URL</span><span class="o">=</span>https://generativelanguage.googleapis.com/v1beta/openai/
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span><span class="nv">$GEMINI_API_KEY</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>gemini-3.5-flash-lite<span class="w">   </span><span class="c1"># or gemini-3.8-flash</span>
 </span></code></pre></div>
 <div class="admonition danger">
 <p class="admonition-title">Free tier data is used to improve Google's products</p>
@@ -1755,8 +1834,8 @@ NDA through the free tier. Turn on billing, or run locally, for those.</p>
 </div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span>sk-...
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>gpt-6-luna<span class="w">     </span><span class="c1"># cheapest current model</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_KEY</span><span class="o">=</span>sk-...
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>gpt-6-luna<span class="w">     </span><span class="c1"># cheapest current model</span>
 </span></code></pre></div>
 <p>Leave <code>OPENAI_BASE_URL</code> unset.</p>
 </div>
@@ -1895,7 +1974,7 @@ the source, and an unproven value comes back as <code>null</code>. A weaker mode
 <tr>
 <td><strong>Research and RAG</strong></td>
 <td>Long papers, manuals</td>
-<td>Long-context model (Gemini or <code>qwen3.8:27b</code>, 256K). Keep <code>QAECHI_RETRIEVE</code> off unless you use OpenAI embeddings.</td>
+<td>Long-context model (Gemini or <code>qwen3.8:27b</code>, 256K). Retrieval only for documents longer than the context, with <code>bge-m3</code> for local models.</td>
 </tr>
 </tbody>
 </table>
