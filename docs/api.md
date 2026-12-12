@@ -554,14 +554,15 @@ Its keys are snake_case, unlike the rest of the API.
 | `version` | Installed version |
 | `stub_mode` | `true` when no source is configured: every job returns `stub: true` |
 | `source` | `s3`, `http`, `local` or `none` |
-| `llm` | `true` when `OPENAI_API_KEY` is set and the `llm` extra is installed |
+| `llm` | `true` when the model provider is set up: for `openai`, `OPENAI_API_KEY` and the `llm` extra |
+| `llm_provider`, `llm_model` | `QAECHI_LLM_PROVIDER` and the model it uses ([Models](models.md)) |
 | `store` | Job and result store: `memory`, `postgres`, `mysql` or `mongodb` |
 | `queue` | `inline` or `kafka` |
 | `cache` | Result cache backend, `off` when disabled ([Caching](caching-and-rate-limits.md)) |
 | `llm_rate_limit` | `off`, `local` or `redis` |
 | `pipeline_engine` | `langgraph` when installed, else `sequential` |
 | `retrieve`, `rewrite` | `QAECHI_RETRIEVE` and `QAECHI_REWRITE` |
-| `embedding_dim` | `QAECHI_EMBEDDING_DIM` |
+| `embedding_provider`, `embedding_dim` | `QAECHI_EMBEDDING_PROVIDER` and `QAECHI_EMBEDDING_DIM` |
 | `parsers` | Names of the registered parsers |
 | `optional_modules` | Which optional packages are importable |
 
@@ -576,9 +577,11 @@ Its keys are snake_case, unlike the rest of the API.
     ```json
     {
       "status": "ok", "version": "2.6.1", "stub_mode": false, "source": "local",
-      "llm": false, "store": "memory", "queue": "inline", "cache": "off",
+      "llm": false, "llm_provider": "openai", "llm_model": "gpt-4o-mini",
+      "store": "memory", "queue": "inline", "cache": "off",
       "llm_rate_limit": "off", "pipeline_engine": "sequential", "retrieve": false,
-      "rewrite": false, "embedding_dim": 768, "parsers": ["ledger"],
+      "rewrite": false, "embedding_provider": "openai", "embedding_dim": 768,
+      "parsers": ["ledger"],
       "optional_modules": { "httpx": true, "pdfplumber": true, "langgraph": false }
     }
     ```

@@ -18,6 +18,7 @@ from typing import Any, TypeVar
 from pydantic import BaseModel
 
 from .. import config
+from . import report_usage
 from .check import Check
 
 T = TypeVar("T", bound=BaseModel)
@@ -45,8 +46,14 @@ class OpenAIProvider:
                 and importlib.util.find_spec("langchain_openai") is not None)
 
     def structured(self, schema: type[T], messages: Sequence[dict[str, str]]) -> T:
-        runnable = chat_model().with_structured_output(schema, method="function_calling")
-        return runnable.invoke(list(messages))
+        runnable = chat_model().with_structured_output(schema, method="function_calling",
+                                                       include_raw=True)
+        out = runnable.invoke(list(messages))
+        usage = getattr(out.get("raw"), "usage_metadata", None) or {}
+        report_usage(usage.get("input_tokens") or 0, usage.get("output_tokens") or 0)
+        if out.get("parsing_error") is not None:
+            raise out["parsing_error"]
+        return out.get("parsed")
 
     def check(self, timeout: float) -> Check:
         """Lists the server's models (free) to test the address and the key. Sends no prompt."""

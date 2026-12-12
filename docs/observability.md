@@ -51,6 +51,8 @@ Names as they appear in Prometheus-compatible backends.
 | `qaechi_cache_lookups_total` | `outcome` | [Result cache](caching-and-rate-limits.md#result-cache): `hit`, `miss`, `error` |
 | `qaechi_llm_throttled_total` | `call`, `reason` | Model calls that waited for the [rate limit](caching-and-rate-limits.md#rate-limit-for-model-calls) (`limit`) or after a provider 429 (`429`) |
 | `qaechi_llm_throttle_wait_seconds` (histogram) | `call`, `reason` | How long those calls waited |
+| `qaechi_llm_tokens_total` | `call`, `provider`, `model`, `type` | Tokens the model server counted, `type` `input` or `output`. Calls that failed count too |
+| `qaechi_llm_call_duration_seconds` (histogram) | `call`, `provider`, `model` | Time of each model call that succeeded, not counting waits for a limit |
 
 The quality metrics are what set this apart: change a model or a prompt and you see at once whether
 the share of verified values drops.

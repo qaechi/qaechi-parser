@@ -285,6 +285,7 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_LLM_PROVIDER` | `openai` | `openai` (any OpenAI-compatible server) or `ollama` (local models; sizes the context to each document) |
 | `QAECHI_LLM_MODEL` | `gpt-4o-mini`, `qwen3.8:27b` with `ollama` | |
 | `QAECHI_OLLAMA_URL` / `QAECHI_OLLAMA_MAX_CTX` | `http://localhost:11434` / model maximum | Ollama server, and a context cap for machines with less memory |
+| `QAECHI_OLLAMA_CONCURRENCY` | `1` | Ollama calls at a time per process (RPM/TPM limits do not apply to Ollama) |
 | `QAECHI_LLM_THINK` | `off` | `on` or a level (`low`, `high`) for Ollama models that can reason before answering |
 | `QAECHI_RETRIEVE` / `QAECHI_REWRITE` | off | narrowing and one retry (they change results) |
 | `QAECHI_EMBEDDING_PROVIDER` | `openai` | `openai` or `ollama` (`bge-m3`, 1024 dimensions by default) for retrieval |

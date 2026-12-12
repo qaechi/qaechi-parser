@@ -82,3 +82,40 @@ def test_off_by_default_is_a_no_op(monkeypatch, ledger_csv):
     telemetry.reset_for_tests()
     assert parse(str(ledger_csv), "ledger", lines=True).route == "parser"
     assert telemetry._m == {}
+
+
+def test_model_calls_record_tokens_and_time(otel, monkeypatch):
+    from pydantic import BaseModel
+
+    from qaechi.parser import llm, providers
+
+    class Answer(BaseModel):
+        n: int
+
+    class Provider:
+        name = "ollama"
+
+        def model(self):
+            return "gemma4:e4b"
+
+        def structured(self, schema, messages):
+            providers.report_usage(900, 40)
+            return schema(n=1)
+
+    class Broken(Provider):
+        def structured(self, schema, messages):
+            providers.report_usage(500)
+            raise RuntimeError("cut")
+
+    reader, _ = otel
+    monkeypatch.setattr(llm, "provider", lambda: Provider())
+    llm.structured(Answer, "s", "u")
+    monkeypatch.setattr(llm, "provider", lambda: Broken())
+    with pytest.raises(RuntimeError):
+        llm.structured(Answer, "s", "u")
+
+    tokens = {(p.attributes["type"], p.value) for p in points(reader, "qaechi.llm.tokens")}
+    assert tokens == {("input", 1400), ("output", 40)}  # a failed call's tokens still count
+    (timed,) = points(reader, "qaechi.llm.call.duration")
+    assert timed.count == 1  # only the call that succeeded
+    assert dict(timed.attributes) == {"call": "chat", "provider": "ollama", "model": "gemma4:e4b"}

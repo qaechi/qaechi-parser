@@ -22,6 +22,7 @@ from collections.abc import Sequence
 from typing import Any, Protocol
 
 from .. import config
+from . import report_usage
 from .check import Check
 
 BATCH = 64
@@ -122,6 +123,7 @@ class OllamaEmbedder:
             if config.embedding_dim_set():
                 body["dimensions"] = config.embedding_dim()  # models that can shorten vectors
             reply = ollama._post("/api/embed", body, self.timeout, self.url())
+            report_usage(reply.get("prompt_eval_count") or 0)
             out.extend(reply.get("embeddings") or [])
         if len(out) != len(texts):
             raise ollama.OllamaError(f"{self.model()} returned {len(out)} vectors for "

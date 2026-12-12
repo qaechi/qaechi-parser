@@ -99,6 +99,7 @@ qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, match
     | `QAECHI_OLLAMA_URL` | `http://localhost:11434` | Where Ollama runs. From Docker Desktop: `http://host.docker.internal:11434` |
     | `QAECHI_OLLAMA_MAX_CTX` | the model's maximum | Largest context to ask for, in tokens. Lower it when GPU memory runs out |
     | `QAECHI_OLLAMA_KEEP_ALIVE` | `10m` | How long the model stays loaded after a call. Longer for batch runs |
+    | `QAECHI_OLLAMA_CONCURRENCY` | `1` | Calls each process sends at a time; the rest wait. See [Ollama limits](caching-and-rate-limits.md#ollama) |
     | `QAECHI_LLM_THINK` | `off` | `on`, or a level such as `low` or `high`, for models that can reason first. Slower |
 
     Each request asks Ollama for a context that fits the document. If Ollama still fills the
@@ -199,6 +200,8 @@ Model rankings depend on your documents. Before you pay for a bigger model:
 2. Run them through two candidates (for example a local model and `gemini-3.8-flash`).
 3. Compare per field: how many values match, how many come back `null`, and how many quotes
    land in `quoteCheck.notInSource`.
-4. Pick the cheapest model that meets your bar, and pin it.
+4. Compare time and size too. With [telemetry](observability.md) on, `qaechi_llm_call_duration_seconds`
+   and `qaechi_llm_tokens_total` show both per provider and model.
+5. Pick the cheapest model that meets your bar, and pin it.
 
 [한국어](ko/models.md)

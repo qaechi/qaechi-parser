@@ -4,7 +4,8 @@
 
 """Token-bucket rate limit for model calls, shared by the API and every worker.
 
-Off unless QAECHI_LLM_RPM or QAECHI_LLM_TPM is above 0. Each model has two buckets:
+Off unless QAECHI_LLM_RPM or QAECHI_LLM_TPM is above 0. Each provider and model pair
+(`openai:gpt-4o-mini`) has two buckets:
 
   requests  QAECHI_LLM_RPM tokens, refilled evenly over a minute, 1 per call
   tokens    QAECHI_LLM_TPM tokens, refilled evenly over a minute, the call's estimated size
@@ -16,6 +17,10 @@ number of processes, or set QAECHI_REDIS_URL.
 
 When the provider still answers 429, the call backs off (exponential with jitter, at least
 the provider's Retry-After) and every process sharing the buckets pauses with it.
+
+Ollama runs on your own hardware and has no quota, so its calls skip the buckets. They are
+limited to QAECHI_OLLAMA_CONCURRENCY at a time per process (default 1) instead: two large
+requests at once on one GPU run out of memory instead of finishing sooner.
 """
 
 from __future__ import annotations
@@ -282,13 +287,45 @@ def wait_turn(kind: str, model: str, tokens: int) -> None:
         telemetry.record_throttle(kind, "limit", seconds)
 
 
-def call(fn: Callable[[], T], *, kind: str, model: str, chars: int) -> T:
+_slots: tuple[int, threading.BoundedSemaphore] | None = None
+
+
+def _ollama_slot() -> threading.BoundedSemaphore:
+    global _slots
+    size = config.ollama_concurrency()
+    with _lock:
+        if _slots is None or _slots[0] != size:
+            _slots = (size, threading.BoundedSemaphore(size))
+        return _slots[1]
+
+
+def _local(fn: Callable[[], T], kind: str, model: str) -> T:
+    slot = _ollama_slot()
+    started = _clock()
+    if not slot.acquire(timeout=config.llm_max_wait_seconds()):
+        raise RateLimitExceeded(
+            f"{kind} call to {model} waited over {config.llm_max_wait_seconds()}s for another "
+            "Ollama call to finish (QAECHI_OLLAMA_CONCURRENCY, QAECHI_LLM_MAX_WAIT_SECONDS)")
+    try:
+        waited = _clock() - started
+        if waited >= 0.05:
+            telemetry.record_throttle(kind, "concurrency", waited)
+        return fn()
+    finally:
+        slot.release()
+
+
+def call(fn: Callable[[], T], *, kind: str, model: str, chars: int,
+         provider: str = "openai") -> T:
     """Run one model call under the rate limit, backing off when the provider answers 429."""
+    if provider == "ollama":
+        return _local(fn, kind, model)
+    bucket = f"{provider}:{model}"
     tokens = estimate_tokens(chars)
     retries = config.llm_rate_limit_retries()
     attempt = 0
     while True:
-        wait_turn(kind, model, tokens)
+        wait_turn(kind, bucket, tokens)
         try:
             return fn()
         except Exception as exc:
@@ -301,6 +338,6 @@ def call(fn: Callable[[], T], *, kind: str, model: str, chars: int) -> T:
                         retries, delay)
             limiter = get_limiter()
             if limiter is not None:
-                limiter.pause(model, delay)
+                limiter.pause(bucket, delay)
             telemetry.record_throttle(kind, "429", delay)
             _sleep(delay)

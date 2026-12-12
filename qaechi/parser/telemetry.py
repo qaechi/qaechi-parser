@@ -124,6 +124,10 @@ def _install(tracer: Any, meter: Any) -> None:
                                           description="Model calls delayed by the rate limit or a 429"),
         "throttle_wait": meter.create_histogram("qaechi.llm.throttle.wait", unit="s",
                                                 description="Time a model call waited before it ran"),
+        "llm_tokens": meter.create_counter("qaechi.llm.tokens", unit="{token}",
+                                           description="Tokens the model server counted, input and output"),
+        "llm_call": meter.create_histogram("qaechi.llm.call.duration", unit="s",
+                                           description="Time of a model call that succeeded, without waits"),
     })
 
 
@@ -206,6 +210,20 @@ def record_throttle(call: str, reason: str, seconds: float) -> None:
     attrs = {"call": call, "reason": reason}
     _m["throttled"].add(1, attrs)
     _m["throttle_wait"].record(seconds, attrs)
+
+
+def record_llm_call(call: str, provider: str, model: str, seconds: float | None,
+                    input_tokens: int, output_tokens: int) -> None:
+    """One model call. `seconds` is None for a call that failed; its tokens still count."""
+    if not _m:
+        return
+    attrs = {"call": call, "provider": provider, "model": model}
+    if input_tokens:
+        _m["llm_tokens"].add(input_tokens, {**attrs, "type": "input"})
+    if output_tokens:
+        _m["llm_tokens"].add(output_tokens, {**attrs, "type": "output"})
+    if seconds is not None:
+        _m["llm_call"].record(seconds, attrs)
 
 
 def inject() -> dict[str, str]:

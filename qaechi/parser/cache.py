@@ -175,13 +175,22 @@ def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
     else:
         extractor = {"model": config.llm_model(), "prompt": PROMPT_VERSION,
                      "retrieve": config.retrieve_enabled(), "rewrite": config.rewrite_enabled()}
+        # The same model name on another server or provider can be another build of it.
+        # Each part is left out at its default, so keys from the default OpenAI setup stay valid.
+        if config.llm_provider() != "openai":
+            extractor["provider"] = config.llm_provider()
+        if config.llm_endpoint():
+            extractor["endpoint"] = config.llm_endpoint()
+        if config.llm_provider() == "ollama" and config.llm_think() != "off":
+            extractor["think"] = config.llm_think()
         if config.retrieve_enabled():
             extractor.update(embedding=config.embedding_model(), dim=config.embedding_dim(),
                              min_chars=config.retrieve_min_chars(),
                              min_score=config.search_min_score())
             if config.embedding_provider() != "openai":
-                # Left out for openai so existing keys stay valid.
                 extractor["embeddingProvider"] = config.embedding_provider()
+            if config.embedding_endpoint():
+                extractor["embeddingEndpoint"] = config.embedding_endpoint()
         if path.lower().endswith((".html", ".htm", ".xhtml", ".mhtml", ".mht")):
             extractor["htmlMain"] = config.html_main()
         from .pipeline.ocr import OcrSettings, is_image
