@@ -15,6 +15,7 @@ import threading
 from dataclasses import dataclass
 
 from .. import config, llm
+from ..providers import embeddings
 from .chunk import Chunk
 
 
@@ -33,7 +34,7 @@ class MemoryIndex:
         if not chunks:
             return 0
         llm.check_embed_count(len(chunks))
-        vectors = llm.embed_documents([c.content for c in chunks])
+        vectors = llm.embed([c.content for c in chunks])
         with self._lock:
             # Re-indexing a document replaces its old chunks.
             self._docs[document_id] = [(c.ord, v) for c, v in zip(chunks, vectors)]
@@ -44,7 +45,7 @@ class MemoryIndex:
             rows = list(self._docs.get(document_id, []))
         if not rows:
             return []
-        q = llm.embed_query(query)
+        (q,) = llm.embed([query])
         floor = config.search_min_score()
         hits = [Hit(ord, _cosine(q, v)) for ord, v in rows]
         hits = [h for h in hits if h.score >= floor]
@@ -65,6 +66,4 @@ index = MemoryIndex()
 
 
 def available() -> bool:
-    # Embeddings go to the OpenAI-compatible endpoint only. With a local chat model, sending
-    # every chunk there would take the documents out of the network, so retrieval stays off.
-    return config.llm_provider() == "openai" and config.llm_available()
+    return embeddings.blocked_reason() is None

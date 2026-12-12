@@ -171,3 +171,15 @@ def test_start_log_skips_stub_mode_and_never_raises(monkeypatch, caplog):
 
     monkeypatch.setattr(doctor, "llm", lambda: 1 / 0)
     doctor.log_at_start()  # a broken check is logged, not raised
+
+
+def test_start_log_checks_retrieval_when_it_is_on(monkeypatch, caplog):
+    monkeypatch.setattr(doctor.threading, "Thread",
+                        lambda target, **_: type("T", (), {"start": lambda self: target()})())
+    monkeypatch.setenv("QAECHI_RETRIEVE", "1")
+    monkeypatch.setattr(doctor, "retrieval", lambda: Check(
+        "Retrieval", "fail", "ollama  bge-m3", "Set QAECHI_EMBEDDING_DIM=1024 and index again."))
+    with caplog.at_level("WARNING", logger="qaechi.parser.doctor"):
+        doctor.log_at_start()
+    assert "retrieval check: fail ollama  bge-m3 (Set QAECHI_EMBEDDING_DIM=1024" in caplog.text
+    assert "model check" not in caplog.text  # stub mode: no model line

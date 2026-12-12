@@ -21,7 +21,7 @@ import logging
 import threading
 
 from . import cache, config, ratelimit, sources
-from .providers import UnknownProvider, get
+from .providers import UnknownProvider, embeddings, get
 from .providers.check import Check
 
 log = logging.getLogger(__name__)
@@ -52,15 +52,8 @@ def _local_ollama(timeout: float) -> bool:
         return False
 
 
-def retrieval() -> Check:
-    if not config.retrieve_enabled():
-        return Check("Retrieval", "off", "")
-    if config.llm_provider() != "openai":
-        return Check("Retrieval", "warn", "QAECHI_RETRIEVE is on, but embeddings need the openai "
-                     "provider; every chunk is sent instead",
-                     "turn QAECHI_RETRIEVE off to silence this")
-    return Check("Retrieval", "ok", f"{config.embedding_model()}, "
-                 f"{config.embedding_dim()} dimensions (not measured)")
+def retrieval(timeout: float = TIMEOUT_SECONDS) -> Check:
+    return embeddings.check(timeout)
 
 
 def source() -> Check:
@@ -72,7 +65,7 @@ def source() -> Check:
 
 
 def run(timeout: float = TIMEOUT_SECONDS) -> list[Check]:
-    return [llm(timeout), retrieval(), source(),
+    return [llm(timeout), retrieval(timeout), source(),
             _backend("Cache", cache.backend_name(), "QAECHI_CACHE and QAECHI_REDIS_URL"),
             _backend("Rate", ratelimit.backend_name(), "QAECHI_LLM_RPM, QAECHI_LLM_TPM and "
                      "QAECHI_REDIS_URL")]
@@ -100,17 +93,27 @@ def exit_code(checks: list[Check]) -> int:
 
 
 def log_at_start() -> None:
-    """Log the LLM line once, on a background thread so a slow server does not delay start."""
-    if config.llm_provider() == "openai" and config.openai_api_key() is None:
-        return  # stub mode by choice; /health already says llm: false
+    """Log the LLM line, and the Retrieval line when it is on, once at start.
+
+    On a background thread, so a slow server does not delay start. With retrieval on, a wrong
+    QAECHI_EMBEDDING_DIM shows up here before the first job instead of in every job's log.
+    """
+    lines = []
+    if not (config.llm_provider() == "openai" and config.openai_api_key() is None):
+        lines.append(("model", llm))  # stub mode by choice needs no network; /health says llm: false
+    if config.retrieve_enabled():
+        lines.append(("retrieval", retrieval))
+    if not lines:
+        return
 
     def work() -> None:
-        try:
-            c = llm()
-        except Exception:  # noqa: BLE001 - a check must never stop the service
-            log.warning("model check failed", exc_info=True)
-            return
-        text = f"model check: {c.state} {c.summary}" + (f" ({c.hint})" if c.hint else "")
-        (log.info if c.state == "ok" else log.warning)(text)
+        for label, check in lines:
+            try:
+                c = check()
+            except Exception:  # noqa: BLE001 - a check must never stop the service
+                log.warning("%s check failed", label, exc_info=True)
+                continue
+            text = f"{label} check: {c.state} {c.summary}" + (f" ({c.hint})" if c.hint else "")
+            (log.info if c.state in ("ok", "off") else log.warning)(text)
 
     threading.Thread(target=work, name="qaechi-doctor", daemon=True).start()

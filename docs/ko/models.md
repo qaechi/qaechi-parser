@@ -51,12 +51,33 @@ qaechi-parser가 모델에 요구하는 것:
 - **`temperature=0`.** 같은 문서에서 같은 결과가 나오도록 고정합니다. 이 값을 거부하는 서비스가 있으면 모델 ID와 함께 이슈를 남겨 주세요.
 - **충분히 긴 컨텍스트.** 검색 기능을 끄면 문서 전체를 한 번의 요청으로 보냅니다.
 
-!!! warning "검색 기능과 임베딩"
-    `QAECHI_RETRIEVE`(기본값 꺼짐)는 임베딩 API도 필요하며, 같은 `OPENAI_BASE_URL`을 씁니다.
-    OpenAI 임베딩으로만 동작을 확인했습니다. 다른 서버를 쓸 때는 꺼 두세요. 이때
-    qaechi-parser는 모든 청크를 그대로 보내며, 대부분의 문서에서는 이것으로 충분합니다.
-    `ollama` 공급자에서는 이 값을 켜도 검색 기능이 꺼진 상태로 동작합니다. 문서가 클라우드
-    임베딩 API로 나가지 않게 하기 위해서입니다.
+### 검색 기능과 임베딩 { #embeddings }
+
+대부분의 문서는 통째로 읽는 편이 더 정확합니다. `QAECHI_RETRIEVE`는 모델 컨텍스트에 다 들어가지 않는
+긴 문서에만 켭니다. 청크를 임베딩해 필드와 맞는 청크만 보냅니다. 임베딩은 설정이 따로 있어서, 로컬
+채팅 모델에는 로컬 임베딩을 붙일 수 있습니다.
+
+| 변수 | 기본값 | 역할 |
+|---|---|---|
+| `QAECHI_EMBEDDING_PROVIDER` | `openai` | `openai`(OpenAI 호환 임베딩 API) 또는 `ollama` |
+| `QAECHI_EMBEDDING_MODEL` | `text-embedding-3-small`, `ollama`면 `bge-m3` | 임베딩 모델 |
+| `QAECHI_EMBEDDING_DIM` | `768`, `ollama`면 `1024` | 벡터 길이. 모델과 같아야 하며 모든 벡터를 확인합니다 |
+| `QAECHI_EMBEDDING_BASE_URL` | `OPENAI_BASE_URL`, `ollama`면 `QAECHI_OLLAMA_URL` | 채팅 서버와 다를 때의 임베딩 서버 |
+| `QAECHI_EMBEDDING_API_KEY` | `OPENAI_API_KEY` | 그 서버의 키 |
+
+로컬 모델이라면 `bge-m3`(1.2GB, 1024차원)가 한국어를 포함한 여러 언어를 잘 읽고 CPU로도 돌아갑니다.
+
+```bash
+ollama pull bge-m3
+export QAECHI_RETRIEVE=on
+export QAECHI_EMBEDDING_PROVIDER=ollama
+qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, matches QAECHI_EMBEDDING_DIM
+```
+
+- 길이가 다른 벡터가 오면 비교할 수 없는 벡터로 색인을 채우지 않고, 맞출 값을 알려 주며 실패합니다. 모델이나 차원을 바꾸면 다시 색인합니다.
+- `QAECHI_LLM_PROVIDER=ollama`인데 임베딩을 기본값으로 두면, 청크가 클라우드 API로 나가지 않도록 검색 기능이 꺼진 채로 동작합니다. `QAECHI_EMBEDDING_PROVIDER=ollama`로 두거나, 보내도 괜찮다면 `=openai`로 명시합니다.
+- `nomic-embed-text` 같은 영어 중심 임베딩 모델은 한국어 문서에서 품질이 크게 떨어진다는 보고가 있습니다.
+- qaechi-sink도 같은 Ollama 서버로 근거 벡터를 저장할 수 있습니다: `QAECHI_SINK_EMBEDDING_URL=http://localhost:11434/v1`, `QAECHI_SINK_EMBEDDING_MODEL=bge-m3`, `QAECHI_SINK_EMBEDDING_DIM=1024`.
 
 ## 설정 예시
 
@@ -156,7 +177,7 @@ qaechi-parser가 모델에 요구하는 것:
 | **의료/인사/공공** | 개인정보가 담긴 기록 | 컴플라이언스 부서가 승인한 서비스가 아니라면 로컬만. |
 | **영업/마케팅** | 제안서, 소개 자료, 브로슈어 | Gemini 무료 등급. 호출 제한 없이 대량 처리가 필요하면 `gpt-6-luna`. |
 | **운영/물류** | 스프레드시트, 납품서, 신청서 | 안정된 양식은 파서 플러그인, 나머지는 저가 유료. |
-| **연구/RAG** | 긴 논문, 매뉴얼 | 긴 컨텍스트 모델(Gemini 또는 `qwen3.8:27b`, 256K). OpenAI 임베딩을 쓰지 않는다면 `QAECHI_RETRIEVE`는 끄세요. |
+| **연구/RAG** | 긴 논문, 매뉴얼 | 긴 컨텍스트 모델(Gemini 또는 `qwen3.8:27b`, 256K). 검색 기능은 컨텍스트보다 긴 문서에만, 로컬 모델이면 `bge-m3`로. |
 
 ### 목적별
 

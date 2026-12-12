@@ -16,6 +16,7 @@ import uuid
 from typing import Any, Literal
 
 from .. import cache, config, registry, sources
+from ..providers import embeddings
 from ..schemas import Extraction, QuoteCheck
 from ..store import get_store, now
 from . import extract as ex
@@ -106,9 +107,9 @@ def index(state: PipelineState) -> dict[str, Any]:
     # Indexing only helps narrowing. Its failure must not fail extraction.
     if not config.retrieve_enabled():
         return {}
-    if not vector.available():
-        log.warning("QAECHI_RETRIEVE is on, but embeddings need the openai provider; "
-                    "sending every chunk instead")
+    reason = embeddings.blocked_reason()
+    if reason:
+        log.warning("QAECHI_RETRIEVE is on, but %s; sending every chunk instead", reason)
         return {}
     try:
         stored = vector.index.store(state["req"].document_id, state["chunks"])

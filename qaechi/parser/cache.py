@@ -179,6 +179,9 @@ def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
             extractor.update(embedding=config.embedding_model(), dim=config.embedding_dim(),
                              min_chars=config.retrieve_min_chars(),
                              min_score=config.search_min_score())
+            if config.embedding_provider() != "openai":
+                # Left out for openai so existing keys stay valid.
+                extractor["embeddingProvider"] = config.embedding_provider()
         if path.lower().endswith((".html", ".htm", ".xhtml", ".mhtml", ".mht")):
             extractor["htmlMain"] = config.html_main()
         from .pipeline.ocr import OcrSettings, is_image
