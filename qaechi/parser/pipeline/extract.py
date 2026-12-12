@@ -87,12 +87,7 @@ def run_llm(document_id: str, fields: list[FieldSpec], lines: bool,
         raise InvalidRequest("nothing to extract: pass `fields` or set `lines` to true")
     context = "\n\n".join(c.content for c in chunks)
     llm.check_input_chars(context, "extract")
-    model = output_model(fields, lines)
-    structured = llm.chat_model().with_structured_output(model, method="function_calling")
-    data = llm.invoke_chat(structured, [
-        {"role": "system", "content": EXTRACT_SYSTEM_PROMPT},
-        {"role": "user", "content": fence(context)},
-    ])
+    data = llm.structured(output_model(fields, lines), EXTRACT_SYSTEM_PROMPT, fence(context))
     return to_output(document_id, fields, lines, data, chunks)
 
 

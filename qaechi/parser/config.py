@@ -11,7 +11,6 @@ can tell you what is missing.
 
 from __future__ import annotations
 
-import importlib.util
 import os
 from pathlib import Path
 
@@ -172,7 +171,9 @@ def embed_max_chunks() -> int:
 
 
 def llm_available() -> bool:
-    return openai_api_key() is not None and importlib.util.find_spec("langchain_openai") is not None
+    from .providers import get
+
+    return get().available()
 
 
 # Pipeline

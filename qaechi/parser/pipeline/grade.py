@@ -48,11 +48,9 @@ def grade(out: ParseOutput, chunks: list[Chunk]) -> Groundedness:
     context = "\n\n".join(c.content for c in chunks)
     try:
         llm.check_input_chars(context, "grade")
-        structured = llm.chat_model().with_structured_output(Verdict, method="function_calling")
-        verdict: Verdict = llm.invoke_chat(structured, [
-            {"role": "system", "content": GRADE_SYSTEM_PROMPT},
-            {"role": "user", "content": f"Source:\n{fence(context)}\n\nValues:\n" + "\n".join(rows)},
-        ])
+        verdict = llm.structured(
+            Verdict, GRADE_SYSTEM_PROMPT,
+            f"Source:\n{fence(context)}\n\nValues:\n" + "\n".join(rows))
     except Exception:  # noqa: BLE001 - a failed grade must not fail the job
         log.exception("grade failed, leaving it unknown")
         return "unknown"

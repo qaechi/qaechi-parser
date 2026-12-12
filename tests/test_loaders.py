@@ -251,7 +251,7 @@ def test_quote_match_rejects_changed_content(quote):
 # --- empty pages -----------------------------------------------------------------------
 
 def test_empty_pages_are_reported(monkeypatch, tmp_path):
-    from test_pipeline import FakeChat
+    from test_pipeline import FakeProvider
 
     from qaechi.parser import config, llm, parse
     from qaechi.parser.pipeline import nodes
@@ -262,7 +262,7 @@ def test_empty_pages_are_reported(monkeypatch, tmp_path):
     path.write_text("Party: Acme", encoding="utf-8")
     monkeypatch.setattr(nodes, "load", lambda p, *_: [Page(1, "Party: Acme"), Page(2, "")])
     monkeypatch.setattr(config, "llm_available", lambda: True)
-    monkeypatch.setattr(llm, "chat_model", lambda: FakeChat({
+    monkeypatch.setattr(llm, "provider", lambda: FakeProvider({
         "party": {"value": "Acme", "quote": "Party: Acme", "confidence": 0.9}}))
     result = parse(str(path), "contract", fields=[{"name": "party"}])
     assert any("no text on 1 page(s): 2" in n for n in result.notes)
