@@ -282,7 +282,10 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_SOURCE_S3` | | read sources from `s3://bucket/prefix` (`[s3]` extra; AWS credentials from the standard chain). Wins over the two above |
 | `QAECHI_S3_ENDPOINT_URL` | | for S3-compatible stores (MinIO, Cloudflare R2, Supabase Storage). Unset for AWS S3 |
 | `OPENAI_API_KEY` | | enables model-based extraction and grading |
-| `QAECHI_LLM_MODEL` | `gpt-4o-mini` | |
+| `QAECHI_LLM_PROVIDER` | `openai` | `openai` (any OpenAI-compatible server) or `ollama` (local models; sizes the context to each document) |
+| `QAECHI_LLM_MODEL` | `gpt-4o-mini`, `qwen3.8:27b` with `ollama` | |
+| `QAECHI_OLLAMA_URL` / `QAECHI_OLLAMA_MAX_CTX` | `http://localhost:11434` / model maximum | Ollama server, and a context cap for machines with less memory |
+| `QAECHI_LLM_THINK` | `off` | `on` or a level (`low`, `high`) for Ollama models that can reason before answering |
 | `QAECHI_RETRIEVE` / `QAECHI_REWRITE` | off | narrowing and one retry (they change results) |
 | `QAECHI_PLUGINS` | | comma-separated modules to import |
 | `QAECHI_PDF_PASSWORD` | | for encrypted PDFs |

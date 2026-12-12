@@ -15,8 +15,14 @@ come back `null`.
 
 ## How the model is set
 
-qaechi-parser talks to any server that speaks the **OpenAI Chat Completions API with tool
-(function) calling**. Three environment variables choose the server and the model:
+`QAECHI_LLM_PROVIDER` picks how qaechi-parser talks to the model:
+
+| Provider | Talks to | Use it for |
+|---|---|---|
+| `openai` (default) | Any server with the **OpenAI Chat Completions API and tool (function) calling**: OpenAI, Gemini, vLLM, LM Studio | Cloud models, and local servers other than Ollama |
+| `ollama` | Ollama's own API | Local models through Ollama. It sizes the context to each document, so a long document is never cut without notice |
+
+With `openai`, three environment variables choose the server and the model:
 
 | Variable | What it does | Default |
 |---|---|---|
@@ -30,7 +36,7 @@ your provider's requests and tokens per minute, see [Caching and rate limits](ca
 
 What qaechi-parser asks of the model:
 
-- **Tool calling.** Extraction and grading use structured output through function calling, so the model must support tools.
+- **Tool calling.** Extraction and grading use structured output through function calling, so the model must support tools. The `ollama` provider asks for a JSON schema instead and does not need it.
 - **`temperature=0`.** Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID.
 - **A long enough context.** Without retrieval, the whole document goes in one request.
 
@@ -38,6 +44,8 @@ What qaechi-parser asks of the model:
     `QAECHI_RETRIEVE` (off by default) also needs an embeddings endpoint, and it uses the same
     `OPENAI_BASE_URL`. It is tested with OpenAI embeddings only. With any other server, keep
     retrieval off; qaechi-parser then sends every chunk, which is fine for most documents.
+    With the `ollama` provider retrieval stays off even when it is turned on, so the
+    documents are not sent to a cloud embeddings API.
 
 ## Recipes
 
@@ -46,16 +54,28 @@ What qaechi-parser asks of the model:
     Nothing leaves your machine. Needs a GPU or Apple Silicon with enough memory for the model.
 
     ```bash
-    ollama pull qwen3.8:27b           # 18 GB download, tools + vision, 256K context
-    export OPENAI_BASE_URL=http://localhost:11434/v1
-    export OPENAI_API_KEY=ollama      # any non-empty value
-    export QAECHI_LLM_MODEL=qwen3.8:27b
+    ollama pull qwen3.8:27b           # 18 GB download, 256K context
+    export QAECHI_LLM_PROVIDER=ollama # no key needed; qwen3.8:27b is the default model
     qaechi-parser parse contract.pdf --doc-type contract
     ```
 
-    Any Ollama model tagged **tools** works the same way; see the
-    [tool-capable models](https://ollama.com/search?c=tools). vLLM and LM Studio expose the
-    same `/v1` API.
+    | Setting | Default | What it does |
+    |---|---|---|
+    | `QAECHI_LLM_MODEL` | `qwen3.8:27b` | Any model you pulled. `gemma4:12b` for 12 to 16 GB, `gemma4:e4b` on CPU only |
+    | `QAECHI_OLLAMA_URL` | `http://localhost:11434` | Where Ollama runs. From Docker Desktop: `http://host.docker.internal:11434` |
+    | `QAECHI_OLLAMA_MAX_CTX` | the model's maximum | Largest context to ask for, in tokens. Lower it when GPU memory runs out |
+    | `QAECHI_OLLAMA_KEEP_ALIVE` | `10m` | How long the model stays loaded after a call. Longer for batch runs |
+    | `QAECHI_LLM_THINK` | `off` | `on`, or a level such as `low` or `high`, for models that can reason first. Slower |
+
+    Each request asks Ollama for a context that fits the document. If Ollama still fills the
+    whole context, which means it dropped part of the document, the request is sent again with
+    twice the context; at the cap it fails with `source_too_large` instead of returning a
+    partial result. An answer that does not match the requested format is tried once more,
+    then fails with `upstream_error`.
+
+    vLLM and LM Studio, and Ollama's own `/v1` address, work through the default `openai`
+    provider with `OPENAI_BASE_URL`. Through `/v1` Ollama keeps its default context, so long
+    documents can lose their first pages; prefer `QAECHI_LLM_PROVIDER=ollama`.
 
 === "Gemini API free tier"
 

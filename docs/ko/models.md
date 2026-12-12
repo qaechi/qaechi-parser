@@ -15,8 +15,14 @@ description: qaechi-parser를 OpenAI, Gemini, 로컬 모델에 연결하는 방�
 
 ## 모델 설정 방법
 
-qaechi-parser는 **도구(function) 호출을 지원하는 OpenAI Chat Completions API 형식**의 서버라면
-어디든 연결할 수 있습니다. 환경 변수 3개로 서버와 모델을 정합니다.
+`QAECHI_LLM_PROVIDER`로 모델에 연결하는 방식을 고릅니다.
+
+| 공급자 | 연결 대상 | 이럴 때 |
+|---|---|---|
+| `openai` (기본값) | **도구(function) 호출을 지원하는 OpenAI Chat Completions API 형식**의 서버: OpenAI, Gemini, vLLM, LM Studio | 클라우드 모델, Ollama가 아닌 로컬 서버 |
+| `ollama` | Ollama 자체 API | Ollama로 로컬 모델을 쓸 때. 문서마다 컨텍스트 크기를 맞추므로 긴 문서가 말없이 잘리지 않습니다 |
+
+`openai`에서는 환경 변수 3개로 서버와 모델을 정합니다.
 
 | 변수 | 역할 | 기본값 |
 |---|---|---|
@@ -30,7 +36,7 @@ qaechi-parser는 **도구(function) 호출을 지원하는 OpenAI Chat Completio
 
 qaechi-parser가 모델에 요구하는 것:
 
-- **도구 호출.** 추출과 등급 판정에 function calling 기반 구조화 출력을 쓰므로 모델이 도구 호출을 지원해야 합니다.
+- **도구 호출.** 추출과 등급 판정에 function calling 기반 구조화 출력을 쓰므로 모델이 도구 호출을 지원해야 합니다. `ollama` 공급자는 대신 JSON 스키마로 요청하므로 필요하지 않습니다.
 - **`temperature=0`.** 같은 문서에서 같은 결과가 나오도록 고정합니다. 이 값을 거부하는 서비스가 있으면 모델 ID와 함께 이슈를 남겨 주세요.
 - **충분히 긴 컨텍스트.** 검색 기능을 끄면 문서 전체를 한 번의 요청으로 보냅니다.
 
@@ -38,6 +44,8 @@ qaechi-parser가 모델에 요구하는 것:
     `QAECHI_RETRIEVE`(기본값 꺼짐)는 임베딩 API도 필요하며, 같은 `OPENAI_BASE_URL`을 씁니다.
     OpenAI 임베딩으로만 동작을 확인했습니다. 다른 서버를 쓸 때는 꺼 두세요. 이때
     qaechi-parser는 모든 청크를 그대로 보내며, 대부분의 문서에서는 이것으로 충분합니다.
+    `ollama` 공급자에서는 이 값을 켜도 검색 기능이 꺼진 상태로 동작합니다. 문서가 클라우드
+    임베딩 API로 나가지 않게 하기 위해서입니다.
 
 ## 설정 예시
 
@@ -47,16 +55,27 @@ qaechi-parser가 모델에 요구하는 것:
     Apple Silicon이 필요합니다.
 
     ```bash
-    ollama pull qwen3.8:27b           # 18GB, 도구 호출 + 이미지 입력, 256K 컨텍스트
-    export OPENAI_BASE_URL=http://localhost:11434/v1
-    export OPENAI_API_KEY=ollama      # 비어 있지 않은 아무 값
-    export QAECHI_LLM_MODEL=qwen3.8:27b
+    ollama pull qwen3.8:27b           # 18GB, 256K 컨텍스트
+    export QAECHI_LLM_PROVIDER=ollama # 키가 필요 없고, 기본 모델은 qwen3.8:27b
     qaechi-parser parse contract.pdf --doc-type contract
     ```
 
-    Ollama에서 **tools** 태그가 붙은 모델이면 같은 방식으로 쓸 수 있습니다.
-    [도구 호출 지원 모델 목록](https://ollama.com/search?c=tools)을 참고하세요.
-    vLLM과 LM Studio도 같은 `/v1` API를 제공합니다.
+    | 설정 | 기본값 | 역할 |
+    |---|---|---|
+    | `QAECHI_LLM_MODEL` | `qwen3.8:27b` | 받아 둔 모델. 12~16GB는 `gemma4:12b`, CPU만 있으면 `gemma4:e4b` |
+    | `QAECHI_OLLAMA_URL` | `http://localhost:11434` | Ollama 주소. Docker Desktop 안에서는 `http://host.docker.internal:11434` |
+    | `QAECHI_OLLAMA_MAX_CTX` | 모델 최대치 | 요청할 수 있는 최대 컨텍스트(토큰). GPU 메모리가 모자라면 낮춥니다 |
+    | `QAECHI_OLLAMA_KEEP_ALIVE` | `10m` | 호출 뒤 모델을 메모리에 두는 시간. 배치 실행에서는 길게 둡니다 |
+    | `QAECHI_LLM_THINK` | `off` | 답하기 전에 추론하는 모델에서 `on` 또는 `low`, `high` 같은 단계. 느려집니다 |
+
+    요청마다 문서에 맞는 컨텍스트를 Ollama에 요청합니다. 그래도 컨텍스트를 끝까지 채웠다면
+    문서 일부가 버려진 것이므로 컨텍스트를 두 배로 늘려 다시 보냅니다. 상한에 닿으면 일부만 읽은
+    결과를 돌려주지 않고 `source_too_large`로 실패합니다. 요청한 형식에 맞지 않는 답은 한 번 더
+    시도한 뒤 `upstream_error`로 실패합니다.
+
+    vLLM, LM Studio, 그리고 Ollama의 `/v1` 주소는 기본 `openai` 공급자와 `OPENAI_BASE_URL`로
+    연결합니다. `/v1`에서는 Ollama가 기본 컨텍스트를 그대로 써서 긴 문서의 앞쪽이 버려질 수
+    있으므로, Ollama는 `QAECHI_LLM_PROVIDER=ollama`를 권장합니다.
 
 === "Gemini API 무료 등급"
 
