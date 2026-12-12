@@ -287,6 +287,9 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_OLLAMA_URL` / `QAECHI_OLLAMA_MAX_CTX` | `http://localhost:11434` / model maximum | Ollama server, and a context cap for machines with less memory |
 | `QAECHI_LLM_THINK` | `off` | `on` or a level (`low`, `high`) for Ollama models that can reason before answering |
 | `QAECHI_RETRIEVE` / `QAECHI_REWRITE` | off | narrowing and one retry (they change results) |
+| `QAECHI_EMBEDDING_PROVIDER` | `openai` | `openai` or `ollama` (`bge-m3`, 1024 dimensions by default) for retrieval |
+| `QAECHI_EMBEDDING_MODEL` / `QAECHI_EMBEDDING_DIM` | `text-embedding-3-small` / `768` | must match each other; every vector is checked |
+| `QAECHI_EMBEDDING_BASE_URL` / `QAECHI_EMBEDDING_API_KEY` | `OPENAI_BASE_URL` / `OPENAI_API_KEY` | an embeddings server apart from the chat server |
 | `QAECHI_PLUGINS` | | comma-separated modules to import |
 | `QAECHI_PDF_PASSWORD` | | for encrypted PDFs |
 | `QAECHI_PDF_ENGINE` | `auto` | `pdfplumber`, `pymupdf`, or `auto` (pymupdf when installed, else pdfplumber) |

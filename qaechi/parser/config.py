@@ -181,13 +181,42 @@ def ollama_keep_alive() -> str:
     return _get("QAECHI_OLLAMA_KEEP_ALIVE") or "10m"
 
 
+EMBEDDING_PROVIDERS = ("openai", "ollama")
+_DEFAULT_EMBEDDINGS = {"openai": ("text-embedding-3-small", 768), "ollama": ("bge-m3", 1024)}
+
+
+def embedding_provider() -> str:
+    """Where chunks go to be embedded for retrieval: `openai` (default) or `ollama`."""
+    return (_get("QAECHI_EMBEDDING_PROVIDER") or "openai").lower()
+
+
+def embedding_provider_set() -> bool:
+    return _get("QAECHI_EMBEDDING_PROVIDER") is not None
+
+
+def embedding_base_url() -> str | None:
+    """Embeddings server. Unset: OPENAI_BASE_URL for `openai`, QAECHI_OLLAMA_URL for `ollama`."""
+    url = _get("QAECHI_EMBEDDING_BASE_URL")
+    return url.rstrip("/") if url else None
+
+
+def embedding_api_key() -> str | None:
+    return _get("QAECHI_EMBEDDING_API_KEY") or openai_api_key()
+
+
 def embedding_model() -> str:
-    return _get("QAECHI_EMBEDDING_MODEL") or "text-embedding-3-small"
+    default = _DEFAULT_EMBEDDINGS.get(embedding_provider(), _DEFAULT_EMBEDDINGS["openai"])[0]
+    return _get("QAECHI_EMBEDDING_MODEL") or default
+
+
+def embedding_dim_set() -> bool:
+    return _get("QAECHI_EMBEDDING_DIM") is not None
 
 
 def embedding_dim() -> int:
     # Changing this means re-indexing everything, so it is pinned by config.
-    return _int("QAECHI_EMBEDDING_DIM", 768)
+    default = _DEFAULT_EMBEDDINGS.get(embedding_provider(), _DEFAULT_EMBEDDINGS["openai"])[1]
+    return _int("QAECHI_EMBEDDING_DIM", default)
 
 
 def llm_timeout_seconds() -> int:

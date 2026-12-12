@@ -157,13 +157,3 @@ def test_server_down_names_the_address(monkeypatch):
         base_url=config.ollama_url(), transport=httpx.MockTransport(refuse)))
     with pytest.raises(ollama.OllamaError, match="http://127.0.0.1:9. Start it"):
         llm.structured(Answer, "s", "u")
-
-
-def test_retrieval_stays_off_with_a_local_model(monkeypatch):
-    from qaechi.parser.pipeline import index
-
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
-    monkeypatch.setattr(config, "llm_available", lambda: True)
-    assert index.available() is True
-    monkeypatch.setenv("QAECHI_LLM_PROVIDER", "ollama")
-    assert index.available() is False

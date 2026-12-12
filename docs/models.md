@@ -51,12 +51,34 @@ What qaechi-parser asks of the model:
 - **`temperature=0`.** Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID.
 - **A long enough context.** Without retrieval, the whole document goes in one request.
 
-!!! warning "Retrieval and embeddings"
-    `QAECHI_RETRIEVE` (off by default) also needs an embeddings endpoint, and it uses the same
-    `OPENAI_BASE_URL`. It is tested with OpenAI embeddings only. With any other server, keep
-    retrieval off; qaechi-parser then sends every chunk, which is fine for most documents.
-    With the `ollama` provider retrieval stays off even when it is turned on, so the
-    documents are not sent to a cloud embeddings API.
+### Retrieval and embeddings { #embeddings }
+
+Most documents are read more accurately whole. Turn on `QAECHI_RETRIEVE` only for documents
+too long for the model's context: it embeds the chunks and sends only the ones that match the
+fields. Embeddings have their own settings, so a local chat model can use local embeddings:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `QAECHI_EMBEDDING_PROVIDER` | `openai` | `openai` (any OpenAI-compatible embeddings API) or `ollama` |
+| `QAECHI_EMBEDDING_MODEL` | `text-embedding-3-small`; `bge-m3` with `ollama` | Embedding model |
+| `QAECHI_EMBEDDING_DIM` | `768`; `1024` with `ollama` | Vector length. Must match the model; every vector is checked |
+| `QAECHI_EMBEDDING_BASE_URL` | `OPENAI_BASE_URL`, or `QAECHI_OLLAMA_URL` with `ollama` | Embeddings server, when it differs from the chat server |
+| `QAECHI_EMBEDDING_API_KEY` | `OPENAI_API_KEY` | Key for that server |
+
+For local models, `bge-m3` (1.2 GB, 1024 dimensions) reads Korean and other languages well and
+runs on a CPU:
+
+```bash
+ollama pull bge-m3
+export QAECHI_RETRIEVE=on
+export QAECHI_EMBEDDING_PROVIDER=ollama
+qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, matches QAECHI_EMBEDDING_DIM
+```
+
+- A vector of another length fails the call with the value to set, instead of filling the index with vectors that cannot be compared. Changing the model or the dimension means indexing again.
+- With `QAECHI_LLM_PROVIDER=ollama` and embeddings left at the default, retrieval stays off, so the chunks are not sent to a cloud API. Set `QAECHI_EMBEDDING_PROVIDER=ollama`, or `=openai` if sending them is acceptable.
+- English-first embedding models such as `nomic-embed-text` are reported to do much worse on Korean text.
+- qaechi-sink can store evidence vectors from the same Ollama server: `QAECHI_SINK_EMBEDDING_URL=http://localhost:11434/v1`, `QAECHI_SINK_EMBEDDING_MODEL=bge-m3`, `QAECHI_SINK_EMBEDDING_DIM=1024`.
 
 ## Recipes
 
@@ -157,7 +179,7 @@ the source, and an unproven value comes back as `null`. A weaker model shows up 
 | **Healthcare, HR, public sector** | Records with personal data | Local only, unless your compliance team approves a provider. |
 | **Sales and marketing** | Decks, proposals, brochures | Gemini free tier; `gpt-6-luna` when you need volume without rate limits. |
 | **Operations and logistics** | Spreadsheets, delivery notes, forms | Parser plugins for stable forms; low-cost tier for the rest. |
-| **Research and RAG** | Long papers, manuals | Long-context model (Gemini or `qwen3.8:27b`, 256K). Keep `QAECHI_RETRIEVE` off unless you use OpenAI embeddings. |
+| **Research and RAG** | Long papers, manuals | Long-context model (Gemini or `qwen3.8:27b`, 256K). Retrieval only for documents longer than the context, with `bge-m3` for local models. |
 
 ### By goal
 

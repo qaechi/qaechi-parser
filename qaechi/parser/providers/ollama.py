@@ -60,20 +60,21 @@ class ModelInfo:
 _info: dict[tuple[str, str], ModelInfo] = {}
 
 
-def _client(timeout: float | None = None) -> Any:
+def _client(timeout: float | None = None, url: str | None = None) -> Any:
     import httpx
 
     timeout = timeout or config.llm_timeout_seconds()
-    return httpx.Client(base_url=config.ollama_url(),
+    return httpx.Client(base_url=url or config.ollama_url(),
                         timeout=httpx.Timeout(timeout, connect=min(10, timeout)))
 
 
-def _post(path: str, body: dict[str, Any], timeout: float | None = None) -> dict[str, Any]:
+def _post(path: str, body: dict[str, Any], timeout: float | None = None,
+          url: str | None = None) -> dict[str, Any]:
     import httpx
 
-    url = config.ollama_url()
+    url = url or config.ollama_url()
     try:
-        with _client(timeout) as client:
+        with _client(timeout, url) as client:
             resp = client.post(path, json=body)
     except httpx.ConnectError as exc:
         raise OllamaError(f"cannot reach Ollama at {url}. Start it with `ollama serve`, "

@@ -16,12 +16,12 @@ Every call goes through `ratelimit`: the RPM/TPM limit when one is set, and back
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any, TypeVar
+from typing import TypeVar
 
 from pydantic import BaseModel
 
 from . import config, providers, ratelimit
-from .providers import Provider
+from .providers import Provider, embeddings
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -57,25 +57,8 @@ def structured(schema: type[T], system: str, user: str) -> T:
                           model=p.model(), chars=len(system) + len(user))
 
 
-def embeddings_model() -> Any:
-    # Indexing and querying must share one model and dimension.
-    from langchain_openai import OpenAIEmbeddings
-
-    return OpenAIEmbeddings(
-        model=config.embedding_model(),
-        dimensions=config.embedding_dim(),
-        timeout=config.llm_timeout_seconds(),
-        max_retries=config.llm_max_retries(),
-    )
-
-
-def embed_documents(texts: Sequence[str]) -> list[list[float]]:
-    model = embeddings_model()
-    return ratelimit.call(lambda: model.embed_documents(list(texts)), kind="embed",
-                          model=config.embedding_model(), chars=sum(len(t) for t in texts))
-
-
-def embed_query(text: str) -> list[float]:
-    model = embeddings_model()
-    return ratelimit.call(lambda: model.embed_query(text), kind="embed",
-                          model=config.embedding_model(), chars=len(text))
+def embed(texts: Sequence[str]) -> list[list[float]]:
+    """Retrieval vectors from the embeddings provider, under the rate limit."""
+    embedder = embeddings.get()
+    return ratelimit.call(lambda: embedder.embed(texts), kind="embed",
+                          model=embedder.model(), chars=sum(len(t) for t in texts))
