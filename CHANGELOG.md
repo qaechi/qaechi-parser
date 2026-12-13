@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.12.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.12.0...qaechi-parser-v2.12.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ollama:** require every key so small models write quotes; check each value against its quote ([#80](https://github.com/qaechi/qaechi-parser/issues/80)) ([f5928ea](https://github.com/qaechi/qaechi-parser/commit/f5928ead21d33740991a8761e7b9cb854f4d8e7a))
+
 ## [2.12.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.11.3...qaechi-parser-v2.12.0) (2026-12-12)
 
 
