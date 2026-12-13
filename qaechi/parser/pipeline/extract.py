@@ -21,7 +21,7 @@ from ..registry import ParseInput, ParseOutput, ParserSpec
 from ..schemas import FieldKind, FieldSpec, FieldValue, LineItem, Provenance
 from .chunk import Chunk
 from .prompts import EXTRACT_SYSTEM_PROMPT, fence
-from .verbatim import find_chunk
+from .verbatim import find_chunk, iso_date
 
 _TYPES: dict[FieldKind, type] = {"text": str, "integer": int, "number": float, "date": str}
 
@@ -98,6 +98,13 @@ def to_output(document_id: str, fields: list[FieldSpec], lines: bool, data: Base
         item = getattr(data, spec.name, None)
         raw = getattr(item, "value", None)
         value = _number(raw) if spec.kind in ("integer", "number") else raw
+        if spec.kind == "date" and raw is not None:
+            # Models copy the date as the document writes it. Only the form changes here;
+            # a value that is not one clear date is kept as it is and noted.
+            iso = iso_date(raw)
+            value = iso or raw
+            if iso is None:
+                out.notes.append(f"fields.{spec.name}: {raw!r} is not a date in YYYY-MM-DD form")
         out.fields[spec.name] = cite(document_id, item, value, chunks)
     if lines:
         for ln in getattr(data, "lines", []):

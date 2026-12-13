@@ -86,10 +86,33 @@ def test_structured_sends_schema_context_and_no_temperature_drift(server):
     assert out == Answer(party="Acme")
     (chat,) = fake.chat_requests
     assert chat["model"] == "qwen3.8:27b"
-    assert chat["format"] == Answer.model_json_schema()
+    assert chat["format"] == ollama.required_format(Answer)
+    assert chat["format"]["required"] == ["party"]
     assert chat["options"] == {"temperature": 0, "num_ctx": ollama.MIN_CTX}
     assert chat["stream"] is False and chat["keep_alive"] == "10m"
     assert "think" not in chat  # the model has no thinking capability
+
+
+def test_format_requires_every_key_so_quotes_are_written():
+    # A small model leaves optional keys out; with `quote` optional no value had a quote.
+    from qaechi.parser.pipeline.extract import output_model
+    from qaechi.parser.schemas import FieldSpec
+
+    schema = ollama.required_format(output_model([FieldSpec(name="fee", kind="integer")], False))
+    assert schema["required"] == ["fee"]
+    (cited,) = [d for name, d in schema["$defs"].items() if name.startswith("Field_fee")]
+    assert set(cited["required"]) == {"quote", "page", "confidence", "value"}
+    # Required is not non-null: the model may still answer null where nothing was found.
+    assert {"type": "null"} in cited["properties"]["quote"]["anyOf"]
+
+
+def test_the_grade_answer_is_held_to_yes_or_no():
+    # Free text let a small model answer ":" here, read as "no", and extract again.
+    from qaechi.parser.pipeline.grade import Verdict
+
+    schema = ollama.required_format(Verdict)
+    assert schema["properties"]["binary_score"]["enum"] == ["yes", "no"]
+    assert schema["required"] == ["binary_score"]
 
 
 def test_think_is_sent_only_to_models_that_have_it(server, monkeypatch):
