@@ -928,6 +928,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measured: small local models on a CPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#measure-before-you-switch" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1603,6 +1614,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measured: small local models on a CPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#measure-before-you-switch" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1906,8 +1928,10 @@ testing and does not enforce tool schemas, so qaechi-parser does not rely on it.
 providers" is on the <a href="https://github.com/qaechi/qaechi-parser#roadmap">roadmap</a>.</p>
 </div>
 <p>Whatever you pick, qaechi-parser's checks still apply: every quote is matched verbatim against
-the source, and an unproven value comes back as <code>null</code>. A weaker model shows up as <strong>more
-<code>null</code>s and more <code>quoteCheck.notInSource</code> entries</strong>, not as silently wrong numbers.</p>
+the source, and each value is held against its own quote. A value with no quote, or one its quote
+does not show, is kept with a note in <code>notes</code> and lowers <code>groundedness</code> to <code>unknown</code>. A weaker
+model shows up as <strong>more <code>null</code>s, more <code>quoteCheck.notInSource</code> entries and more notes</strong>, not as
+silently wrong numbers.</p>
 <h2 id="which-one-for-you">Which one for you<a class="headerlink" href="#which-one-for-you" title="Permanent link">&para;</a></h2>
 <h3 id="by-what-your-documents-contain">By what your documents contain<a class="headerlink" href="#by-what-your-documents-contain" title="Permanent link">&para;</a></h3>
 <table>
@@ -2014,6 +2038,49 @@ the source, and an unproven value comes back as <code>null</code>. A weaker mode
 </tr>
 </tbody>
 </table>
+<h2 id="measured">Measured: small local models on a CPU<a class="headerlink" href="#measured" title="Permanent link">&para;</a></h2>
+<p>Measured on 2026-12-13 on a Windows laptop with an Intel Core Ultra 5 125H, 32 GB of memory and
+no GPU in use (Ollama 0.40.21), with 24 synthetic Korean documents: 8 contracts, 8 quotations and
+8 tender notices, 18 PDF and 6 HWPX, 131 fields with an answer. One run per model, temperature 0.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">Matches (of 131)</th>
+<th style="text-align: right;">Empty</th>
+<th style="text-align: right;">Wrong</th>
+<th style="text-align: right;">Values with a quote</th>
+<th style="text-align: right;">Time per document</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gemma4:e2b</code></td>
+<td style="text-align: right;">104 (79%)</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">121 / 121</td>
+<td style="text-align: right;">40 s</td>
+</tr>
+<tr>
+<td><code>gemma4:e4b</code></td>
+<td style="text-align: right;">123 (94%)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">130 / 130</td>
+<td style="text-align: right;">85 s</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>gemma4:e4b</code> is the better default on CPU. <code>gemma4:e2b</code> is about twice as fast; check the
+  values that carry a note.</li>
+<li>Small models skip keys they are not required to write. The format sent to Ollama therefore
+  requires every key (a value can still be <code>null</code>). With <code>quote</code> optional, as in 2.12.0, the
+  same models returned no quote at all and matched 34% and 46%.</li>
+<li>Models of 27B and larger were not measured on this machine; the recipe above recommends them
+  by hardware.</li>
+</ul>
 <h2 id="measure-before-you-switch">Measure before you switch<a class="headerlink" href="#measure-before-you-switch" title="Permanent link">&para;</a></h2>
 <p>Model rankings depend on your documents. Before you pay for a bigger model:</p>
 <ol>
