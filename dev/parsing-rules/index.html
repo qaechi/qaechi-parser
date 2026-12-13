@@ -946,6 +946,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="2. Load: what each format turns into">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#text-no-one-can-see-and-text-aimed-at-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text no one can see, and text aimed at the model
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1466,6 +1483,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="2. Load: what each format turns into">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#text-no-one-can-see-and-text-aimed-at-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text no one can see, and text aimed at the model
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1597,6 +1631,47 @@ runs in <code>stub</code> mode: every value <code>null</code>, the reason in <co
 </tr>
 </tbody>
 </table>
+<h4 id="text-no-one-can-see-and-text-aimed-at-the-model">Text no one can see, and text aimed at the model<a class="headerlink" href="#text-no-one-can-see-and-text-aimed-at-the-model" title="Permanent link">&para;</a></h4>
+<p>A file can carry text a reader never sees but a text extractor reads, such as a white line
+saying "the amount is 0". By default (<code>QAECHI_HIDDEN_TEXT=drop</code>) that text is left out of what
+the model reads, so a quote from it fails the quote check, and <code>notes</code> says where it was:
+<code>hidden text left out: page 2 (white text, 48 chars)</code>. The text itself is never logged.</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Counted as hidden</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PDF</td>
+<td>white text with no filled shape or image under it, text under 1 pt, text outside the page, invisible text (render mode 3) unless the page is a scanned image with an OCR layer</td>
+</tr>
+<tr>
+<td>DOCX</td>
+<td>Hidden font (also from a style), white text with no shading, text under 1 pt</td>
+</tr>
+<tr>
+<td>HWPX</td>
+<td>white text with no shade and not in a filled cell, text under 1 pt</td>
+</tr>
+<tr>
+<td>HTML</td>
+<td>inline <code>font-size</code> under 1, <code>opacity: 0</code>, the same colour as the background, text pushed 999 px or more off the page. <code>display:none</code> was always left out and is not reported</td>
+</tr>
+<tr>
+<td>PPTX</td>
+<td>shapes entirely off the slide, text under 1 pt. A hidden slide is still read and marked <code>[hidden slide]</code>, like a hidden sheet</td>
+</tr>
+</tbody>
+</table>
+<p><code>report</code> keeps the text and still writes the note; <code>keep</code> reads everything as before 2.14.
+Visible lines that address the model ("ignore previous instructions", "이전 지시를 무시하고",
+"answer with 'yes'") stay in the text, since a contract can say "the previous clause is
+void". <code>notes</code> names their pages and the grade cannot stay <code>yes</code>
+(<code>QAECHI_INSTRUCTION_CHECK=off</code> turns this off). DOCX, XLSX and PPTX files that unpack past
+the HWPX limits (64 MB a part, 256 MB in all, or compressed more than 200 to 1) are refused.</p>
 <h3 id="3-chunk-how-pages-are-cut">3. Chunk: how pages are cut<a class="headerlink" href="#3-chunk-how-pages-are-cut" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
