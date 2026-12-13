@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.14.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.13.0...qaechi-parser-v2.14.0) (2026-12-13)
+
+
+### Features
+
+* leave text no one can see out of what the model reads, and flag instruction-like text ([#84](https://github.com/qaechi/qaechi-parser/issues/84)) ([8588f0b](https://github.com/qaechi/qaechi-parser/commit/8588f0ba8d4b744990af88affe8fb04bbc28ed2c))
+
 ## [2.13.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.12.1...qaechi-parser-v2.13.0) (2026-12-13)
 
 
