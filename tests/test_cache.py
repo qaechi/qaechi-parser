@@ -42,7 +42,7 @@ def fake_llm(monkeypatch):
         return ParseOutput(fields={"party": FieldValue(value="Acme Corp", confidence=0.9,
                                                        provenance=prov)})
 
-    monkeypatch.setattr(config, "llm_available", lambda: True)
+    monkeypatch.setattr(config, "llm_available", lambda role="extract": True)
     monkeypatch.setattr(nodes.ex, "run_llm", run_llm)
     monkeypatch.setattr(nodes, "grade", lambda out, ctx: "yes")
     return calls

@@ -35,7 +35,7 @@ pip install "qaechi-parser[parse]"
 qaechi-parser parse examples/ledger.csv --doc-type ledger
 ```
 
-LLM 으로 원하는 칸을 뽑을 때 (`pip install "qaechi-parser[all]"`, `OPENAI_API_KEY` 필요):
+LLM 으로 원하는 칸을 뽑을 때 (`pip install "qaechi-parser[all]"`와 모델 필요: `OPENAI_API_KEY`, 또는 [LLM 모델 선택 가이드](https://qaechi.github.io/qaechi-parser/latest/ko/models/)의 로컬 Ollama 모델, Claude, Azure OpenAI):
 
 ```bash
 qaechi-parser parse contract.pdf --doc-type contract \

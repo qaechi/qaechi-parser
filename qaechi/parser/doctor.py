@@ -5,6 +5,7 @@
 """`qaechi-parser doctor`: what is set up, and what to do about what is not.
 
     LLM        ok    ollama  qwen3.8:27b  256K context, thinking off
+    Grade      ok    anthropic  claude-sonnet-5-5  effort low
     Retrieval  off
     Source     ok    local
     Cache      off
@@ -34,13 +35,27 @@ def llm(timeout: float = TIMEOUT_SECONDS) -> Check:
     try:
         provider = get()
     except UnknownProvider as exc:
-        return Check("LLM", "fail", str(exc), "QAECHI_LLM_PROVIDER=openai or ollama")
+        return Check("LLM", "fail", str(exc),
+                     f"QAECHI_LLM_PROVIDER={' or '.join(config.LLM_PROVIDERS)}")
     result = provider.check(timeout)
     if result.state == "off" and provider.name == "openai" and _local_ollama(timeout):
         return Check("LLM", "off", result.summary,
                      f"Ollama answers at {_LOCAL_OLLAMA}: set QAECHI_LLM_PROVIDER=ollama to "
                      "extract for free, with nothing leaving this machine")
     return result
+
+
+def grade(timeout: float = TIMEOUT_SECONDS) -> Check | None:
+    """The Grade line, only when the grade goes to another provider or model."""
+    if not config.grade_separate():
+        return None
+    try:
+        provider = get("grade")
+    except UnknownProvider as exc:
+        return Check("Grade", "fail", str(exc),
+                     f"QAECHI_GRADE_PROVIDER={' or '.join(config.LLM_PROVIDERS)}")
+    result = provider.check(timeout)
+    return Check("Grade", result.state, result.summary, result.hint)
 
 
 def _local_ollama(timeout: float) -> bool:
@@ -65,7 +80,8 @@ def source() -> Check:
 
 
 def run(timeout: float = TIMEOUT_SECONDS) -> list[Check]:
-    return [llm(timeout), retrieval(timeout), source(),
+    graded = grade(timeout)
+    return [llm(timeout), *([graded] if graded else []), retrieval(timeout), source(),
             _backend("Cache", cache.backend_name(), "QAECHI_CACHE and QAECHI_REDIS_URL"),
             _backend("Rate", ratelimit.backend_name(), "QAECHI_LLM_RPM, QAECHI_LLM_TPM and "
                      "QAECHI_REDIS_URL")]
@@ -101,6 +117,8 @@ def log_at_start() -> None:
     lines = []
     if not (config.llm_provider() == "openai" and config.openai_api_key() is None):
         lines.append(("model", llm))  # stub mode by choice needs no network; /health says llm: false
+    if config.grade_separate():
+        lines.append(("grade", lambda: grade() or Check("Grade", "off", "")))
     if config.retrieve_enabled():
         lines.append(("retrieval", retrieval))
     if not lines:

@@ -120,6 +120,8 @@ def health() -> dict[str, object]:
         # Names only. Server addresses stay out: /health needs no token.
         "llm_provider": config.llm_provider(),
         "llm_model": config.llm_model(),
+        "grade_provider": config.llm_provider("grade"),
+        "grade_model": config.llm_model("grade"),
         "store": store.backend_name(),
         "queue": config.queue_mode(),
         "cache": cache.backend_name(),

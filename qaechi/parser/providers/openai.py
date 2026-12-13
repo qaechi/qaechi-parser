@@ -24,11 +24,11 @@ from .check import Check
 T = TypeVar("T", bound=BaseModel)
 
 
-def chat_model() -> Any:
+def chat_model(model: str | None = None) -> Any:
     from langchain_openai import ChatOpenAI
 
     return ChatOpenAI(
-        model=config.llm_model(),
+        model=model or config.llm_model(),
         temperature=0,
         timeout=config.llm_timeout_seconds(),
         max_retries=config.llm_max_retries(),
@@ -38,15 +38,18 @@ def chat_model() -> Any:
 class OpenAIProvider:
     name = "openai"
 
+    def __init__(self, role: str = "extract") -> None:
+        self.role = role
+
     def model(self) -> str:
-        return config.llm_model()
+        return config.llm_model(self.role)
 
     def available(self) -> bool:
         return (config.openai_api_key() is not None
                 and importlib.util.find_spec("langchain_openai") is not None)
 
     def structured(self, schema: type[T], messages: Sequence[dict[str, str]]) -> T:
-        runnable = chat_model().with_structured_output(schema, method="function_calling",
+        runnable = chat_model(self.model()).with_structured_output(schema, method="function_calling",
                                                        include_raw=True)
         out = runnable.invoke(list(messages))
         usage = getattr(out.get("raw"), "usage_metadata", None) or {}
@@ -92,5 +95,3 @@ class OpenAIProvider:
                          "check QAECHI_LLM_MODEL against the provider's model IDs")
         return Check("LLM", "ok", f"{head}  {url}")
 
-
-PROVIDER = OpenAIProvider()

@@ -179,8 +179,11 @@ def _think(info: ModelInfo) -> bool | str | None:
 class OllamaProvider:
     name = "ollama"
 
+    def __init__(self, role: str = "extract") -> None:
+        self.role = role
+
     def model(self) -> str:
-        return config.llm_model()
+        return config.llm_model(self.role)
 
     def available(self) -> bool:
         # Choosing this provider is the setting; a server that is down fails the call
@@ -252,5 +255,3 @@ class OllamaProvider:
         thinking = f"thinking {think}" if "thinking" in info.capabilities else "no thinking"
         return Check("LLM", "ok", f"{head}  {context}, {thinking}")
 
-
-PROVIDER = OllamaProvider()

@@ -141,8 +141,8 @@ def test_llm_route_end_to_end(monkeypatch, tmp_path):
 
     path = tmp_path / "contract.txt"
     path.write_text("Party: Acme Corp\nMonthly fee: 1,000", encoding="utf-8")
-    monkeypatch.setattr(config, "llm_available", lambda: True)
-    monkeypatch.setattr(llm, "provider", lambda: FakeProvider({
+    monkeypatch.setattr(config, "llm_available", lambda role="extract": True)
+    monkeypatch.setattr(llm, "provider", lambda role="extract": FakeProvider({
         "party": {"value": "Acme Corp", "quote": "Party: Acme Corp", "confidence": 0.9},
         "fee": {"value": 1000, "quote": "Monthly fee: 1,500", "confidence": 0.8},
     }))
@@ -162,8 +162,8 @@ def _run(monkeypatch, tmp_path, text, data, fields):
 
     path = tmp_path / "doc.txt"
     path.write_text(text, encoding="utf-8")
-    monkeypatch.setattr(config, "llm_available", lambda: True)
-    monkeypatch.setattr(llm, "provider", lambda: FakeProvider(data))
+    monkeypatch.setattr(config, "llm_available", lambda role="extract": True)
+    monkeypatch.setattr(llm, "provider", lambda role="extract": FakeProvider(data))
     return parse(str(path), "quote", fields=fields)
 
 

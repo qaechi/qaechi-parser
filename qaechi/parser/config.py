@@ -146,22 +146,70 @@ def openai_base_url() -> str:
     return (_get("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
 
 
-LLM_PROVIDERS = ("openai", "ollama")
-_DEFAULT_MODELS = {"openai": "gpt-4o-mini", "ollama": "qwen3.8:27b"}
+LLM_PROVIDERS = ("openai", "ollama", "anthropic", "azure")
+_DEFAULT_MODELS = {"openai": "gpt-4o-mini", "ollama": "qwen3.8:27b", "anthropic": "claude-opus-5-5"}
+# What a model call is for. `grade` can go to another provider or model than `extract`
+# (QAECHI_GRADE_PROVIDER, QAECHI_GRADE_MODEL); everything else uses the `extract` settings.
+LLM_ROLES = ("extract", "grade")
+LLM_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
-def llm_provider() -> str:
-    """`openai` (any OpenAI-compatible server) or `ollama` (Ollama's own API)."""
+def llm_provider(role: str = "extract") -> str:
+    """`openai` (any OpenAI-compatible server), `ollama`, `anthropic` (Claude) or `azure`."""
+    if role == "grade" and _get("QAECHI_GRADE_PROVIDER"):
+        return (_get("QAECHI_GRADE_PROVIDER") or "").lower()
     return (_get("QAECHI_LLM_PROVIDER") or "openai").lower()
 
 
-def llm_model() -> str:
+def llm_model(role: str = "extract") -> str:
+    """The model ID, or for `azure` the deployment name.
+
+    The grade model is QAECHI_GRADE_MODEL. Unset, it is QAECHI_LLM_MODEL when grading uses
+    the same provider, and the grade provider's default model when it uses another one.
+    """
+    if role == "grade":
+        if _get("QAECHI_GRADE_MODEL"):
+            return _get("QAECHI_GRADE_MODEL") or ""
+        if llm_provider("grade") != llm_provider():
+            return _DEFAULT_MODELS.get(llm_provider("grade"), "gpt-4o-mini")
     return _get("QAECHI_LLM_MODEL") or _DEFAULT_MODELS.get(llm_provider(), "gpt-4o-mini")
+
+
+def grade_separate() -> bool:
+    """Whether grading goes to another provider or model than extraction."""
+    return (llm_provider("grade"), llm_model("grade")) != (llm_provider(), llm_model())
 
 
 def llm_think() -> str:
     """Reasoning for models that support it: off (default), on, or a level such as low or high."""
     return (_get("QAECHI_LLM_THINK") or "off").lower()
+
+
+def llm_effort() -> str:
+    """How hard Claude thinks before it answers (`anthropic` only). Unknown values fall back to low."""
+    value = (_get("QAECHI_LLM_EFFORT") or "low").lower()
+    return value if value in LLM_EFFORTS else "low"
+
+
+def llm_max_tokens() -> int:
+    """Longest answer Claude may write (`anthropic` only). An answer cut at this limit fails."""
+    return _int("QAECHI_LLM_MAX_TOKENS", 16_000)
+
+
+def anthropic_base_url() -> str | None:
+    return _get("ANTHROPIC_BASE_URL")
+
+
+def azure_endpoint() -> str | None:
+    return _get("AZURE_OPENAI_ENDPOINT")
+
+
+def azure_api_key() -> str | None:
+    return _get("AZURE_OPENAI_API_KEY")
+
+
+def azure_api_version() -> str | None:
+    return _get("OPENAI_API_VERSION")
 
 
 def ollama_url() -> str:
@@ -194,10 +242,15 @@ def public_endpoint(url: str | None) -> str | None:
     return f"{parts.scheme}://{host}{parts.path.rstrip('/')}"
 
 
-def llm_endpoint() -> str | None:
-    """The chat server, or None for the default OpenAI API."""
-    if llm_provider() == "ollama":
+def llm_endpoint(role: str = "extract") -> str | None:
+    """The chat server, or None for the provider's default public API."""
+    provider = llm_provider(role)
+    if provider == "ollama":
         return public_endpoint(ollama_url())
+    if provider == "anthropic":
+        return public_endpoint(anthropic_base_url())
+    if provider == "azure":
+        return public_endpoint(azure_endpoint())
     return public_endpoint(_get("OPENAI_BASE_URL"))
 
 
@@ -267,11 +320,11 @@ def embed_max_chunks() -> int:
     return _int("QAECHI_EMBED_MAX_CHUNKS", 3_000)
 
 
-def llm_available() -> bool:
+def llm_available(role: str = "extract") -> bool:
     from .providers import UnknownProvider, get
 
     try:
-        return get().available()
+        return get(role).available()
     except UnknownProvider:
         return False
 
