@@ -103,6 +103,18 @@ def html_main() -> str:
     return value if value in ("auto", "off") else "auto"
 
 
+def hidden_text() -> str:
+    """drop (default), report or keep: what happens to text no one can see (hidden.py).
+    A typo means drop, the safe side."""
+    value = (_get("QAECHI_HIDDEN_TEXT") or "drop").lower()
+    return value if value in ("drop", "report", "keep") else "drop"
+
+
+def instruction_check() -> bool:
+    """Look for visible text that addresses the model (instructions.py). On unless off."""
+    return (_get("QAECHI_INSTRUCTION_CHECK") or "on").lower() not in ("0", "false", "off", "no")
+
+
 # OCR for scanned PDF pages and image files. Off unless QAECHI_OCR=tesseract.
 OCR_ENGINES = ("off", "tesseract")
 

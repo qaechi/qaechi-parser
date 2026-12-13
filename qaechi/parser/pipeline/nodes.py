@@ -15,11 +15,12 @@ import time
 import uuid
 from typing import Any, Literal
 
-from .. import cache, config, registry, sources
+from .. import cache, config, registry, sources, telemetry
 from ..providers import embeddings
 from ..schemas import Extraction, QuoteCheck
 from ..store import get_store, now
 from . import extract as ex
+from . import hidden, instructions
 from . import index as vector
 from .chunk import chunk_pages
 from .grade import grade
@@ -95,7 +96,7 @@ def parse(state: PipelineState) -> dict[str, Any]:
 
 def load_pages(state: PipelineState) -> dict[str, Any]:
     return {"pages": load(state["path"] or "", config.pdf_password(), config.pdf_engine(),
-                          config.html_main(), OcrSettings.from_config())}
+                          config.html_main(), OcrSettings.from_config(), config.hidden_text())}
 
 
 def chunk(state: PipelineState) -> dict[str, Any]:
@@ -199,6 +200,14 @@ def save(state: PipelineState) -> dict[str, Any]:
         payload["structuredData"] = found["structuredData"]
     if found.get("ocr"):
         payload["ocr"] = found["ocr"]
+    hidden_found = hidden.findings(found)
+    hidden_note = hidden.note(hidden_found, config.hidden_text())
+    if hidden_note:
+        notes.append(hidden_note)
+    instruction_pages = (instructions.pages_with_instructions(state.get("pages", []))
+                         if route == "llm" and config.instruction_check() else {})
+    if hidden_found or instruction_pages:
+        telemetry.record_security(hidden_found, instruction_pages)
 
     groundedness = state.get("verdict", "unknown")
     read_by_ocr = [(name, fv) for name, fv in _cited(out) if fv.provenance and fv.provenance.ocr]
@@ -209,6 +218,14 @@ def save(state: PipelineState) -> dict[str, Any]:
         groundedness = "unknown"
         notes.append(f"groundedness: 'yes' lowered to 'unknown' because {len(read_by_ocr)} "
                      "value(s) were read by OCR")
+    instruction_note = instructions.note(instruction_pages)
+    if instruction_note:
+        notes.append(instruction_note)
+        if groundedness == "yes":
+            # The grader read text that tries to steer it; its 'yes' is not evidence.
+            groundedness = "unknown"
+            notes.append("groundedness: 'yes' lowered to 'unknown' because the document has "
+                         "instruction-like text")
     if route == "llm":
         doubtful = _doubtful(out, req.fields)
         notes.extend(doubtful)

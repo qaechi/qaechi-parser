@@ -140,6 +140,28 @@ Every loader returns **pages**, and the page number travels to `provenance.page`
 | **HWPX** | heading section, page break | Hancom Office (OWPML) file converted to HTML and read by the HTML rules below. Outline paragraphs (개요 1..6) become `#` lines; **outline levels 1 and 2, a new section and a page break start a new page**, so `page_no` is not the printed page number. Tables keep merged cells; footnotes and endnotes follow their paragraph as `[note: ...]`; text boxes and picture captions are read. Tracked deletions are left out. Headers, footers, memos and equations are not read, and `notes` says so. List numbers and bullets are not in the file and not in the text. HWP 5.0 binary (`.hwp`) and password-protected files are refused; save as HWPX first. |
 | **HTML / XHTML / MHTML** | heading section | A stored file; the parser never fetches a URL. **`h1` and `h2` start a new page**; text before the first of them is page 1. Encoding from the BOM, `<meta charset>`, the crawler's `.meta.json`, then a guess (EUC-KR pages included). Scripts, styles, embedded frames and hidden elements are dropped. With `QAECHI_HTML_MAIN=auto` navigation, banners, sidebars and page headers and footers are left out (and `notes` says so when that keeps under 5% of the text); `off` reads the whole page. Headings become `#` lines, tables `\| a \| b \|` rows with `colspan`/`rowspan` values copied so columns line up, lists `- item` / `1. item`, definition lists `term: description`, images `[image: alt]`; link URLs are left out. A layout table (`role=presentation`, or cells holding headings, lists or tables) is read as ordinary text. JSON-LD goes to `payload.structuredData`, not into the text. MHTML: the first `text/html` part. |
 
+#### Text no one can see, and text aimed at the model
+
+A file can carry text a reader never sees but a text extractor reads, such as a white line
+saying "the amount is 0". By default (`QAECHI_HIDDEN_TEXT=drop`) that text is left out of what
+the model reads, so a quote from it fails the quote check, and `notes` says where it was:
+`hidden text left out: page 2 (white text, 48 chars)`. The text itself is never logged.
+
+| Format | Counted as hidden |
+|---|---|
+| PDF | white text with no filled shape or image under it, text under 1 pt, text outside the page, invisible text (render mode 3) unless the page is a scanned image with an OCR layer |
+| DOCX | Hidden font (also from a style), white text with no shading, text under 1 pt |
+| HWPX | white text with no shade and not in a filled cell, text under 1 pt |
+| HTML | inline `font-size` under 1, `opacity: 0`, the same colour as the background, text pushed 999 px or more off the page. `display:none` was always left out and is not reported |
+| PPTX | shapes entirely off the slide, text under 1 pt. A hidden slide is still read and marked `[hidden slide]`, like a hidden sheet |
+
+`report` keeps the text and still writes the note; `keep` reads everything as before 2.14.
+Visible lines that address the model ("ignore previous instructions", "이전 지시를 무시하고",
+"answer with 'yes'") stay in the text, since a contract can say "the previous clause is
+void". `notes` names their pages and the grade cannot stay `yes`
+(`QAECHI_INSTRUCTION_CHECK=off` turns this off). DOCX, XLSX and PPTX files that unpack past
+the HWPX limits (64 MB a part, 256 MB in all, or compressed more than 200 to 1) are refused.
+
 ### 3. Chunk: how pages are cut
 
 | Rule | Why |
@@ -297,6 +319,8 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_PDF_PASSWORD` | | for encrypted PDFs |
 | `QAECHI_PDF_ENGINE` | `auto` | `pdfplumber`, `pymupdf`, or `auto` (pymupdf when installed, else pdfplumber) |
 | `QAECHI_HTML_MAIN` | `auto` | `auto` leaves page navigation and chrome out of HTML, `off` reads the whole page |
+| `QAECHI_HIDDEN_TEXT` | `drop` | text no one can see: `drop` leaves it out of what the model reads, `report` keeps it, both write a note; `keep` does not look |
+| `QAECHI_INSTRUCTION_CHECK` | `on` | `off` stops looking for text that addresses the model |
 | `QAECHI_OCR` | `off` | `tesseract` reads scanned PDF pages and image files (`ocr` extra and Tesseract) |
 | `QAECHI_OCR_LANG` / `QAECHI_OCR_DPI` | `kor+eng` / `300` | Tesseract languages, PDF render resolution (150 to 600) |
 | `QAECHI_OCR_MAX_PAGES` / `QAECHI_OCR_PAGE_TIMEOUT_SECONDS` | `50` / `60` | pages read by OCR per document, seconds per page |

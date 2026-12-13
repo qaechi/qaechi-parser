@@ -204,6 +204,11 @@ def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
                 extractor["embeddingEndpoint"] = config.embedding_endpoint()
         if path.lower().endswith((".html", ".htm", ".xhtml", ".mhtml", ".mht")):
             extractor["htmlMain"] = config.html_main()
+        # Both change what the model reads or what the result says. Left out at the default.
+        if config.hidden_text() != "drop":
+            extractor["hiddenText"] = config.hidden_text()
+        if not config.instruction_check():
+            extractor["instructionCheck"] = False
         from .pipeline.ocr import OcrSettings, is_image
 
         ocr = OcrSettings.from_config()

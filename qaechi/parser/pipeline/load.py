@@ -39,15 +39,19 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import logging
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 from ..errors import UnsupportedFormat
+from .hidden import Hidden, attach, glyph_reason, is_ocr_layer, is_white, tally
 
 if TYPE_CHECKING:
     from .ocr import OcrSettings
+
+log = logging.getLogger(__name__)
 
 # PDF libraries are not thread-safe and jobs run in a thread pool.
 PDF_LOCK = threading.RLock()
@@ -121,17 +125,62 @@ def open_pdf(path: str, password: str | None = None):
     return doc
 
 
-def _load_pdf_pymupdf(path: str, password: str | None) -> list[Page]:
+def _pymupdf_hidden(doc: Any, mode: str) -> list[Hidden]:
+    """Find glyphs no one can see; with `drop`, redact them in the open (in-memory) document
+    so pymupdf4llm never reads them. The file on disk is not touched."""
+    import pymupdf
+
+    found: list[Hidden] = []
+    for page_no, page in enumerate(doc, start=1):
+        r = page.rect
+        box = (r.x0, r.y0, r.x1, r.y1)
+        images = [tuple(info["bbox"]) for info in page.get_image_info()]
+        painted = list(images)
+        for drawing in page.get_drawings():
+            fill = drawing.get("fill")
+            if fill is not None and not is_white(fill) and (drawing.get("fill_opacity") or 1) > 0:
+                painted.append(tuple(drawing["rect"]))
+        ocr_layer = is_ocr_layer(images, box)
+        reasons: list[str] = []
+        doomed: list[Any] = []
+        for span in page.get_texttrace():
+            invisible = span.get("type") == 3 or span.get("opacity", 1) == 0
+            for ch in span["chars"]:
+                if chr(ch[0]).isspace():
+                    continue
+                glyph = tuple(ch[3])
+                reason = glyph_reason(glyph, span.get("size"), span.get("color"), invisible,
+                                      box, painted, ocr_layer)
+                if reason:
+                    reasons.append(reason)
+                    if reason != "off_page":  # never on the page, nothing to redact
+                        doomed.append(glyph)
+        found.extend(tally(page_no, reasons))
+        if mode == "drop" and doomed:
+            for x0, y0, x1, y1 in doomed:
+                # A small box at the glyph's centre, so a neighbour is not caught as well.
+                cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+                dx, dy = max((x1 - x0) / 4, 0.05), max((y1 - y0) / 4, 0.05)
+                page.add_redact_annot(pymupdf.Rect(cx - dx, cy - dy, cx + dx, cy + dy))
+            page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE,
+                                  graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
+    return found
+
+
+def _load_pdf_pymupdf(path: str, password: str | None, hidden: str = "keep") -> list[Page]:
     import pymupdf4llm
 
     doc = open_pdf(path, password)
     try:
+        found = _pymupdf_hidden(doc, hidden) if hidden != "keep" else []
         # page_chunks keeps page boundaries, which provenance.page depends on.
         raw = pymupdf4llm.to_markdown(doc=doc, page_chunks=True, force_text=True)
     finally:
         doc.close()
-    return [Page(page_no=i, text=p.get("text", ""), kind="pdf")
-            for i, p in enumerate(raw, start=1)]
+    pages = [Page(page_no=i, text=p.get("text", ""), kind="pdf")
+             for i, p in enumerate(raw, start=1)]
+    attach(pages, found)
+    return pages
 
 
 def _wrong_password(exc: BaseException) -> bool:
@@ -174,7 +223,78 @@ def _pdfplumber_page_text(page: Any) -> str:
     return "\n\n".join(parts)
 
 
-def _load_pdf_pdfplumber(path: str, password: str | None) -> list[Page]:
+def _glyph_key(text: str, x0: float, y0: float) -> tuple[str, float, float]:
+    return (text, round(x0, 1), round(y0, 1))
+
+
+def _invisible_glyphs(page: Any) -> set[tuple[str, float, float]] | None:
+    """Glyphs drawn in an invisible render mode (3, or 7 which only clips).
+
+    pdfplumber does not expose the render mode, but pdfminer hands the text state to the
+    device with a fresh copy of the graphics state for each string. A device that copies the
+    mode onto that graphics state lets each LTChar carry it. The layout is then given to
+    pdfplumber as the page's own, so `page.chars` come from the same pass. None when this
+    pdfplumber cannot do it; the other checks still run."""
+    try:
+        from pdfminer.layout import LTChar, LTContainer
+        from pdfminer.pdfinterp import PDFPageInterpreter
+        from pdfplumber.page import PDFPageAggregatorWithMarkedContent
+
+        class Device(PDFPageAggregatorWithMarkedContent):  # type: ignore[misc]
+            def render_string(self, textstate: Any, seq: Any, ncs: Any,
+                              graphicstate: Any) -> None:
+                graphicstate.qaechi_invisible = textstate.render in (3, 7)
+                super().render_string(textstate, seq, ncs, graphicstate)
+
+        device = Device(page.pdf.rsrcmgr, pageno=page.page_number, laparams=page.pdf.laparams)
+        PDFPageInterpreter(page.pdf.rsrcmgr, device).process_page(page.page_obj)
+        layout = device.get_result()
+        page._layout = layout
+    except Exception:  # noqa: BLE001
+        log.debug("render modes not available from this pdfplumber", exc_info=True)
+        return None
+
+    out: set[tuple[str, float, float]] = set()
+
+    def walk(item: Any) -> None:
+        if isinstance(item, LTChar):
+            if getattr(item.graphicstate, "qaechi_invisible", False):
+                out.add(_glyph_key(item.get_text(), item.x0, item.y0))
+        elif isinstance(item, LTContainer):
+            for child in item:
+                walk(child)
+
+    walk(layout)
+    return out
+
+
+def _pdfplumber_hidden(page: Any, page_no: int, mode: str) -> tuple[Any, list[Hidden]]:
+    """The page with glyphs no one can see filtered out (`drop`), and what was found."""
+    invisible = _invisible_glyphs(page) or set()
+    images = [(i["x0"], i["top"], i["x1"], i["bottom"]) for i in page.images]
+    painted = list(images) + [
+        (s["x0"], s["top"], s["x1"], s["bottom"]) for s in (*page.rects, *page.curves)
+        if s.get("fill") and not is_white(s.get("non_stroking_color"))]
+    ocr_layer = is_ocr_layer(images, page.bbox)
+    doomed: set[tuple[str, float, float]] = set()
+    reasons: list[str] = []
+    for c in page.chars:
+        if c["text"].isspace():
+            continue
+        key = _glyph_key(c["text"], c["x0"], c["y0"])
+        reason = glyph_reason((c["x0"], c["top"], c["x1"], c["bottom"]), c.get("size"),
+                              c.get("non_stroking_color"), key in invisible, page.bbox,
+                              painted, ocr_layer)
+        if reason:
+            reasons.append(reason)
+            doomed.add(key)
+    if mode == "drop" and doomed:
+        page = page.filter(lambda o: o.get("object_type") != "char"
+                           or _glyph_key(o["text"], o["x0"], o["y0"]) not in doomed)
+    return page, tally(page_no, reasons)
+
+
+def _load_pdf_pdfplumber(path: str, password: str | None, hidden: str = "keep") -> list[Page]:
     import pdfplumber
 
     try:
@@ -183,18 +303,26 @@ def _load_pdf_pdfplumber(path: str, password: str | None) -> list[Page]:
         if _wrong_password(exc):
             raise UnsupportedFormat("encrypted PDF: set QAECHI_PDF_PASSWORD") from None
         raise
+    pages: list[Page] = []
+    found: list[Hidden] = []
     with pdf:
-        return [Page(page_no=i, text=_pdfplumber_page_text(page), kind="pdf")
-                for i, page in enumerate(pdf.pages, start=1)]
+        for i, page in enumerate(pdf.pages, start=1):
+            if hidden != "keep":
+                page, seen = _pdfplumber_hidden(page, i, hidden)
+                found.extend(seen)
+            pages.append(Page(page_no=i, text=_pdfplumber_page_text(page), kind="pdf"))
+    attach(pages, found)
+    return pages
 
 
-def load_pdf(path: str, password: str | None = None, engine: str = "auto") -> list[Page]:
+def load_pdf(path: str, password: str | None = None, engine: str = "auto",
+             hidden: str = "keep") -> list[Page]:
     use = pdf_engine(engine)
     # Neither MuPDF nor pdfminer is safe to share across threads, and jobs run in a pool.
     with PDF_LOCK:
         if use == "pymupdf":
-            return _load_pdf_pymupdf(path, password)
-        return _load_pdf_pdfplumber(path, password)
+            return _load_pdf_pymupdf(path, password, hidden)
+        return _load_pdf_pdfplumber(path, password, hidden)
 
 
 # --- PPTX -----------------------------------------------------------------------------
@@ -231,13 +359,61 @@ def _chart_lines(chart: Any) -> list[str]:
     return lines
 
 
-def _shape_lines(shape: Any, title_id: int | None) -> list[str]:
+@dataclass
+class _SlideCheck:
+    """Hidden-text rules for one slide: off-slide shapes and runs under 1 pt."""
+    width: int | None
+    height: int | None
+    mode: str = "keep"
+    reasons: list[str] = field(default_factory=list)
+
+    def off_slide(self, shape: Any) -> bool:
+        left, top = getattr(shape, "left", None), getattr(shape, "top", None)
+        w, h = getattr(shape, "width", None), getattr(shape, "height", None)
+        if None in (left, top, w, h, self.width, self.height):
+            return False
+        return (left + w <= 0 or top + h <= 0
+                or left >= self.width or top >= self.height)  # type: ignore[operator]
+
+    def text(self, frame: Any) -> str:
+        if self.mode == "keep":
+            return frame.text
+        from pptx.oxml.ns import qn
+
+        lines, tiny = [], False
+        for para in frame.paragraphs:
+            kept = []
+            for run in para.runs:
+                # The raw attribute: PowerPoint never writes under 1 pt (sz 100), so only a
+                # crafted file has it, and python-pptx's own reader raises on such a value.
+                rpr = run._r.find(qn("a:rPr"))
+                size = rpr.get("sz", "") if rpr is not None else ""
+                if size.isdigit() and 0 < int(size) < 100:
+                    tiny = True
+                    self.reasons.extend(["tiny"] * len("".join(run.text.split())))
+                    if self.mode == "drop":
+                        continue
+                kept.append(run.text)
+            lines.append("".join(kept))
+        return "\n".join(lines) if tiny and self.mode == "drop" else frame.text
+
+
+def _shape_lines(shape: Any, title_id: int | None, check: _SlideCheck | None = None,
+                 top_level: bool = True) -> list[str]:
     from pptx.enum.shapes import MSO_SHAPE_TYPE
 
+    check = check or _SlideCheck(None, None)
+    if top_level and check.mode != "keep" and check.off_slide(shape):
+        lines = _shape_lines(shape, title_id, _SlideCheck(None, None), top_level=False)
+        check.reasons.extend(["off_page"] * len("".join("".join(lines).split())))
+        if check.mode == "drop":
+            return []
+        return lines
     if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
         out: list[str] = []
         for child in _reading_order(shape.shapes):
-            out.extend(_shape_lines(child, title_id))
+            # Children are placed in the group's own coordinates, not the slide's.
+            out.extend(_shape_lines(child, title_id, check, top_level=False))
         return out
     if getattr(shape, "has_table", False):
         return [table_line([c.text for c in row.cells]) for row in shape.table.rows]
@@ -246,28 +422,43 @@ def _shape_lines(shape: Any, title_id: int | None) -> list[str]:
     if getattr(shape, "has_text_frame", False) and shape.text_frame.text.strip():
         if shape.shape_id == title_id:
             return []  # already written as the heading
-        return [shape.text_frame.text]
+        text = check.text(shape.text_frame)
+        return [text] if text.strip() else []
     return []
 
 
-def load_pptx(path: str) -> list[Page]:
+def load_pptx(path: str, hidden: str = "keep") -> list[Page]:
+    """Slides in order. With `hidden` other than keep: shapes entirely off the slide and runs
+    under 1 pt are left out (`drop`) or recorded (`report`). A slide hidden from the slide
+    show is still read, like a hidden sheet, and marked `[hidden slide]`."""
+    from . import zipguard
+
+    # Before the library import: the size limit needs only zipfile, so it holds without the extra.
+    zipguard.check(path, ".pptx")
     from pptx import Presentation
 
+    deck = Presentation(path)
     pages: list[Page] = []
-    for i, slide in enumerate(Presentation(path).slides, start=1):
+    found: list[Hidden] = []
+    for i, slide in enumerate(deck.slides, start=1):
+        check = _SlideCheck(deck.slide_width, deck.slide_height, hidden)
         parts: list[str] = []
+        if hidden != "keep" and slide._element.get("show") in ("0", "false"):
+            parts.append("[hidden slide]")
         title = slide.shapes.title
         title_id = None
         if title is not None and title.text_frame.text.strip():
             title_id = title.shape_id
             parts.append(f"# {_one_line(title.text_frame.text)}")
         for shape in _reading_order(slide.shapes):
-            parts.extend(_shape_lines(shape, title_id))
+            parts.extend(_shape_lines(shape, title_id, check))
         if slide.has_notes_slide:
             notes = slide.notes_slide.notes_text_frame.text.strip()
             if notes:
                 parts.append(f"[notes]\n{notes}")
         pages.append(Page(page_no=i, text="\n".join(p for p in parts if p), kind="slide"))
+        found.extend(tally(i, check.reasons))
+    attach(pages, found)
     return pages
 
 
@@ -275,6 +466,10 @@ def load_pptx(path: str) -> list[Page]:
 
 def load_xlsx_sheets(path: str, max_rows: int = MAX_SHEET_ROWS) -> list[SheetRows]:
     """Read every sheet. The active sheet is just whichever one was open on save."""
+    from . import zipguard
+
+    # Before the library import: the size limit needs only zipfile, so it holds without the extra.
+    zipguard.check(path, ".xlsx")
     from openpyxl import load_workbook
 
     wb = load_workbook(path, read_only=True, data_only=True)
@@ -361,39 +556,47 @@ def sheet_pages(sheets: list[SheetRows], max_rows: int = MAX_SHEET_TEXT_ROWS) ->
     return pages
 
 
-def load_html(path: str, main: str = "auto") -> list[Page]:
+def load_html(path: str, main: str = "auto", hidden: str = "keep") -> list[Page]:
     from .html import parse_html, read_html_file
 
-    doc = parse_html(read_html_file(path), main)
+    doc = parse_html(read_html_file(path), main, hidden)
     pages = [Page(page_no=i, text=text, kind="html", locator=locator)
              for i, (locator, text) in enumerate(doc.sections, start=1)]
     if doc.notes:
         pages[0].meta["notes"] = doc.notes
     if doc.structured:
         pages[0].meta["structuredData"] = doc.structured
+    attach(pages, doc.hidden)
     return pages
 
 
-def load_docx(path: str) -> list[Page]:
+def load_docx(path: str, hidden: str = "keep") -> list[Page]:
     """Word to HTML (mammoth), then the HTML rules. Heading styles become h1..h6.
 
     Headers, footers and comments are not read; a note says so when the file has them.
     A section's locator is kept only when it is a Word bookmark (`#_Toc...`), since a CSS
-    path into the converted HTML points nowhere in the .docx.
+    path into the converted HTML points nowhere in the .docx. Hidden runs are found (and,
+    with `drop`, taken out) before mammoth reads the file (docx_hidden.py).
     """
+    import io
     import zipfile
 
     import mammoth
 
+    from . import zipguard
+    from .docx_hidden import strip_hidden
     from .html import parse_html
 
     def no_image_data(image: Any) -> dict[str, str]:
         return {"src": ""}  # keep alt text, drop the base64 payload
 
+    zipguard.check(path, ".docx")
     try:
+        stripped, found = strip_hidden(path, hidden) if hidden != "keep" else (None, [])
         with open(path, "rb") as fh:
+            source = io.BytesIO(stripped) if stripped is not None else fh
             converted = mammoth.convert_to_html(
-                fh, convert_image=mammoth.images.img_element(no_image_data))
+                source, convert_image=mammoth.images.img_element(no_image_data))
         with zipfile.ZipFile(path) as zf:
             names = zf.namelist()
     except (zipfile.BadZipFile, KeyError) as exc:
@@ -407,22 +610,24 @@ def load_docx(path: str) -> list[Page]:
                if any(n.startswith(prefix) for n in names)]
     if skipped:
         pages[0].meta["notes"] = [f"docx: {', '.join(skipped)} not read"]
+    attach(pages, found)
     return pages
 
 
-def load_hwpx(path: str) -> list[Page]:
+def load_hwpx(path: str, hidden: str = "keep") -> list[Page]:
     """HWPX to HTML (hwpx.py), then the HTML rules. Outline levels 1-2, sections and page
     breaks start a new page. No locator: a CSS path into the converted HTML points nowhere
     in the .hwpx file."""
     from .html import parse_html
     from .hwpx import read_hwpx
 
-    doc = read_hwpx(path)
+    doc = read_hwpx(path, hidden)
     texts = [text for part in doc.parts for _, text in parse_html(part, "off").sections]
     texts = [t for t in texts if t.strip()] or [""]
     pages = [Page(page_no=i, text=text, kind="html") for i, text in enumerate(texts, start=1)]
     if doc.notes:
         pages[0].meta["notes"] = doc.notes
+    attach(pages, doc.hidden)
     return pages
 
 
@@ -432,16 +637,20 @@ def loader_meta(pages: list[Page]) -> dict[str, Any]:
 
 
 def load(path: str, password: str | None = None, pdf_engine: str = "auto",
-         html_main: str = "auto", ocr: OcrSettings | None = None) -> list[Page]:
+         html_main: str = "auto", ocr: OcrSettings | None = None,
+         hidden: str = "keep") -> list[Page]:
     """Pages of a file. With `ocr` (OcrSettings.from_config()), scanned PDF pages and image
-    files are read by OCR; without it they stay empty or are refused, as before."""
+    files are read by OCR; without it they stay empty or are refused, as before.
+
+    `hidden` is QAECHI_HIDDEN_TEXT (hidden.py): `drop` leaves text no one can see out of
+    the pages, `report` only records it on page 1's meta, `keep` does not look."""
     from .ocr import is_image
 
     lower = path.lower()
     if lower.endswith((".html", ".htm", ".xhtml", ".mhtml", ".mht")):
-        return load_html(path, html_main)
+        return load_html(path, html_main, hidden)
     if lower.endswith(".pdf"):
-        pages = load_pdf(path, password, pdf_engine)
+        pages = load_pdf(path, password, pdf_engine, hidden)
         if ocr is not None and empty_pages(pages):
             from .ocr import ocr_pdf_pages
 
@@ -455,11 +664,11 @@ def load(path: str, password: str | None = None, pdf_engine: str = "auto",
 
         return load_image(path, ocr)
     if lower.endswith(".pptx"):
-        return load_pptx(path)
+        return load_pptx(path, hidden)
     if lower.endswith(".docx"):
-        return load_docx(path)
+        return load_docx(path, hidden)
     if lower.endswith(".hwpx"):
-        return load_hwpx(path)
+        return load_hwpx(path, hidden)
     if lower.endswith(".hwp"):
         raise UnsupportedFormat("HWP 5.0 binary files are not supported: "
                                 "save the file as HWPX (.hwpx) in Hancom Office")
