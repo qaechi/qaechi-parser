@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.13.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.12.1...qaechi-parser-v2.13.0) (2026-12-13)
+
+
+### Features
+
+* add anthropic and azure providers and a separate grade model ([#82](https://github.com/qaechi/qaechi-parser/issues/82)) ([f0bc4bb](https://github.com/qaechi/qaechi-parser/commit/f0bc4bb4562ccaab69331c69660319a37c5ca1f0))
+
 ## [2.12.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.12.0...qaechi-parser-v2.12.1) (2026-12-13)
 
 
