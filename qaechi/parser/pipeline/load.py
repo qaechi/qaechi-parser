@@ -431,11 +431,12 @@ def load_pptx(path: str, hidden: str = "keep") -> list[Page]:
     """Slides in order. With `hidden` other than keep: shapes entirely off the slide and runs
     under 1 pt are left out (`drop`) or recorded (`report`). A slide hidden from the slide
     show is still read, like a hidden sheet, and marked `[hidden slide]`."""
-    from pptx import Presentation
-
     from . import zipguard
 
+    # Before the library import: the size limit needs only zipfile, so it holds without the extra.
     zipguard.check(path, ".pptx")
+    from pptx import Presentation
+
     deck = Presentation(path)
     pages: list[Page] = []
     found: list[Hidden] = []
@@ -465,11 +466,12 @@ def load_pptx(path: str, hidden: str = "keep") -> list[Page]:
 
 def load_xlsx_sheets(path: str, max_rows: int = MAX_SHEET_ROWS) -> list[SheetRows]:
     """Read every sheet. The active sheet is just whichever one was open on save."""
-    from openpyxl import load_workbook
-
     from . import zipguard
 
+    # Before the library import: the size limit needs only zipfile, so it holds without the extra.
     zipguard.check(path, ".xlsx")
+    from openpyxl import load_workbook
+
     wb = load_workbook(path, read_only=True, data_only=True)
     try:
         out: list[SheetRows] = []
