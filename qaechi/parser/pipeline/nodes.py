@@ -28,7 +28,7 @@ from .ocr import OcrSettings, number_notes
 from .prompts import PROMPT_VERSION
 from .retrieve import MAX_REWRITES, can_broaden, narrow, queries
 from .state import PipelineState
-from .verbatim import check_quotes
+from .verbatim import check_quotes, value_in_quote
 
 log = logging.getLogger("qaechi.parser.pipeline")
 
@@ -209,6 +209,14 @@ def save(state: PipelineState) -> dict[str, Any]:
         groundedness = "unknown"
         notes.append(f"groundedness: 'yes' lowered to 'unknown' because {len(read_by_ocr)} "
                      "value(s) were read by OCR")
+    if route == "llm":
+        doubtful = _doubtful(out, req.fields)
+        notes.extend(doubtful)
+        if doubtful and groundedness == "yes":
+            # The grader read the source, not each value against its quote.
+            groundedness = "unknown"
+            notes.append(f"groundedness: 'yes' lowered to 'unknown' because {len(doubtful)} "
+                         "value(s) have no quote or are not what their quote says")
 
     result = Extraction(
         id=str(uuid.uuid4()),
@@ -244,6 +252,30 @@ def _cited(out: Any) -> list[tuple[str, Any]]:
     if out.total is not None:
         cited.append(("total", out.total))
     return cited
+
+
+def _doubtful(out: Any, specs: list[Any]) -> list[str]:
+    """Notes for values the quote check cannot vouch for. Values are never changed.
+
+    - a value without a quote: there is nothing to check it against
+    - a value its own quote does not show, such as 1234567892 quoted from 123-45-67892, or a
+      registration number quoted from the company's name: the quote is real, so the quote
+      check passes, but the value was not read from it
+    """
+    kinds = {f"fields.{f.name}": f.kind for f in specs}
+    notes: list[str] = []
+    for name, fv in _cited(out):
+        if fv.value is None:
+            continue
+        if fv.provenance is None:
+            notes.append(f"{name}: no quote; the value cannot be checked against the source")
+            continue
+        # Line amounts and the total are numbers.
+        kind = kinds.get(name, "text" if name.startswith("fields.") else "number")
+        if value_in_quote(fv.value, fv.provenance.quote, kind) is False:
+            notes.append(f"{name}: {fv.value!r} is not what its quote "
+                         f"{fv.provenance.quote!r} says")
+    return notes
 
 
 def _finish(state: PipelineState, result: Extraction) -> dict[str, Any]:

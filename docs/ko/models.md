@@ -155,8 +155,10 @@ qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, match
     [로드맵](https://github.com/qaechi/qaechi-parser/blob/main/README.ko.md)에 있습니다.
 
 어떤 모델을 고르든 qaechi-parser의 검증은 그대로 동작합니다. 모든 인용은 원문과 글자 그대로
-대조되고, 근거가 없는 값은 `null`로 돌아옵니다. 그래서 약한 모델을 쓰면 틀린 숫자가 조용히
-섞이는 게 아니라, **`null`과 `quoteCheck.notInSource` 항목이 늘어나는 것**으로 드러납니다.
+대조되고, 값마다 그 값의 인용과도 맞대 봅니다. 인용이 없거나 인용이 그 값을 보여 주지 못하면
+값은 그대로 두고 `notes`에 메모를 남기며 `groundedness`를 `unknown`으로 낮춥니다. 그래서 약한
+모델을 쓰면 틀린 숫자가 조용히 섞이는 게 아니라, **`null`, `quoteCheck.notInSource` 항목, 메모가
+늘어나는 것**으로 드러납니다.
 
 ## 나에게 맞는 선택
 
@@ -189,6 +191,24 @@ qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, match
 | 대량 처리 최저 비용 | `gpt-6-luna`, 장비가 있다면 로컬 모델 |
 | 어려운 문서에서 최고 정확도 | `gpt-6.2-sol`, 가장 어려운 경우 `gpt-6.2-astra` |
 | 몇 달이 지나도 같은 결과 | `QAECHI_LLM_MODEL`에 정확한 모델 ID를 고정하고, 바꾸기 전에 다시 테스트 |
+
+## 측정 결과: CPU에서 작은 로컬 모델 { #measured }
+
+2026-12-13에 Windows 노트북(Intel Core Ultra 5 125H, 메모리 32 GB, GPU 사용 안 함, Ollama 0.40.21)에서
+합성 한국어 문서 24건으로 쟀습니다. 계약서, 견적서, 입찰 공고가 8건씩이고 PDF 18건, HWPX 6건,
+정답이 있는 필드는 131개입니다. 모델마다 한 번, temperature 0으로 돌렸습니다.
+
+| 모델 | 정답 일치 (131개 중) | 비어 있음 | 틀린 값 | 인용이 붙은 값 | 문서당 시간 |
+|---|---:|---:|---:|---:|---:|
+| `gemma4:e2b` | 104 (79%) | 12 | 17 | 121 / 121 | 40초 |
+| `gemma4:e4b` | 123 (94%) | 2 | 7 | 130 / 130 | 85초 |
+
+- CPU에서는 `gemma4:e4b`를 기본으로 권합니다. `gemma4:e2b`는 두 배쯤 빠르고, 메모가 붙은 값은 꼭
+  확인합니다.
+- 작은 모델은 필수가 아닌 키를 잘 쓰지 않습니다. 그래서 Ollama에 보내는 출력 형식은 모든 키를
+  필수로 둡니다(값은 `null`이어도 됩니다). 2.12.0처럼 `quote`가 선택이면 같은 모델이 인용을 하나도
+  쓰지 않았고, 정답 일치는 34%와 46%였습니다.
+- 27B 이상 모델은 이 장비에서 재지 않았습니다. 위 설정 예시의 추천은 하드웨어 기준입니다.
 
 ## 바꾸기 전에 측정하기
 

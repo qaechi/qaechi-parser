@@ -12,6 +12,7 @@ No key means 'unknown', never an optimistic 'yes'.
 from __future__ import annotations
 
 import logging
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -25,7 +26,9 @@ log = logging.getLogger(__name__)
 
 
 class Verdict(BaseModel):
-    binary_score: str = Field(description="'yes' if supported, otherwise 'no'")
+    # Two values, not free text: a format-constrained small model otherwise writes "." or ":"
+    # here, which reads as "no" and sends the document through extraction again.
+    binary_score: Literal["yes", "no"] = Field(description="'yes' if supported, otherwise 'no'")
 
 
 def _claim(name: str, value: FieldValue) -> str:

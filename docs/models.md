@@ -157,8 +157,10 @@ pages in **November 2026**. They change often; check
     providers" is on the [roadmap](https://github.com/qaechi/qaechi-parser#roadmap).
 
 Whatever you pick, qaechi-parser's checks still apply: every quote is matched verbatim against
-the source, and an unproven value comes back as `null`. A weaker model shows up as **more
-`null`s and more `quoteCheck.notInSource` entries**, not as silently wrong numbers.
+the source, and each value is held against its own quote. A value with no quote, or one its quote
+does not show, is kept with a note in `notes` and lowers `groundedness` to `unknown`. A weaker
+model shows up as **more `null`s, more `quoteCheck.notInSource` entries and more notes**, not as
+silently wrong numbers.
 
 ## Which one for you
 
@@ -191,6 +193,25 @@ the source, and an unproven value comes back as `null`. A weaker model shows up 
 | Lowest cost at high volume | `gpt-6-luna`, or a local model if you own the hardware |
 | Highest accuracy on hard documents | `gpt-6.2-sol`; `gpt-6.2-astra` for the hardest cases |
 | Reproducible results across months | Pin an exact model ID in `QAECHI_LLM_MODEL` and re-test before you change it |
+
+## Measured: small local models on a CPU { #measured }
+
+Measured on 2026-12-13 on a Windows laptop with an Intel Core Ultra 5 125H, 32 GB of memory and
+no GPU in use (Ollama 0.40.21), with 24 synthetic Korean documents: 8 contracts, 8 quotations and
+8 tender notices, 18 PDF and 6 HWPX, 131 fields with an answer. One run per model, temperature 0.
+
+| Model | Matches (of 131) | Empty | Wrong | Values with a quote | Time per document |
+|---|---:|---:|---:|---:|---:|
+| `gemma4:e2b` | 104 (79%) | 12 | 17 | 121 / 121 | 40 s |
+| `gemma4:e4b` | 123 (94%) | 2 | 7 | 130 / 130 | 85 s |
+
+- `gemma4:e4b` is the better default on CPU. `gemma4:e2b` is about twice as fast; check the
+  values that carry a note.
+- Small models skip keys they are not required to write. The format sent to Ollama therefore
+  requires every key (a value can still be `null`). With `quote` optional, as in 2.12.0, the
+  same models returned no quote at all and matched 34% and 46%.
+- Models of 27B and larger were not measured on this machine; the recipe above recommends them
+  by hardware.
 
 ## Measure before you switch
 

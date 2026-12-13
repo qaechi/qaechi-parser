@@ -142,6 +142,29 @@ def _cut(answer: dict[str, Any], num_ctx: int, cached: int) -> bool:
     return used + cached >= num_ctx or answer.get("done_reason") == "length"
 
 
+def required_format(schema: type[BaseModel]) -> dict[str, Any]:
+    """The JSON schema for Ollama's `format`, with every property required.
+
+    Ollama constrains the answer to this schema, and a small model writes only the keys it
+    must: with `quote` optional it left the quote out of every value, so nothing could be
+    checked against the source. Required here means the key is written; null is still
+    allowed where the type allows it, and the answer is validated by the Pydantic model.
+    """
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if node.get("type") == "object" and isinstance(node.get("properties"), dict):
+                node["required"] = list(node["properties"])
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    out = schema.model_json_schema()
+    walk(out)
+    return out
+
+
 def _think(info: ModelInfo) -> bool | str | None:
     if "thinking" not in info.capabilities:
         return None  # sending `think` to a model without it is an error on some versions
@@ -176,7 +199,7 @@ class OllamaProvider:
             "model": model,
             "messages": list(messages),
             "stream": False,
-            "format": schema.model_json_schema(),
+            "format": required_format(schema),
             "keep_alive": config.ollama_keep_alive(),
         }
         think = _think(info)
