@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to point qaechi-parser at OpenAI, Gemini or a local model, what each option costs, and which one to pick for your documents and domain. Free options first.">
+        <meta name="description" content="How to point qaechi-parser at a local model, Gemini, OpenAI, Claude or Azure OpenAI, what each option costs, and which one to pick for your documents and domain. Free options first.">
       
       
         <meta name="author" content="Taeyong Kang">
@@ -77,14 +77,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="qaechi-parser">
   <meta property="og:title" content="Choosing an LLM - qaechi-parser">
-  <meta property="og:description" content="How to point qaechi-parser at OpenAI, Gemini or a local model, what each option costs, and which one to pick for your documents and domain. Free options first.">
+  <meta property="og:description" content="How to point qaechi-parser at a local model, Gemini, OpenAI, Claude or Azure OpenAI, what each option costs, and which one to pick for your documents and domain. Free options first.">
   <meta property="og:url" content="https://qaechi.github.io/qaechi-parser/latest/models/">
   <meta property="og:image" content="https://qaechi.github.io/qaechi-parser/latestassets/brand/qaechi-social-preview-1280x640.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Choosing an LLM - qaechi-parser">
-  <meta name="twitter:description" content="How to point qaechi-parser at OpenAI, Gemini or a local model, what each option costs, and which one to pick for your documents and domain. Free options first.">
+  <meta name="twitter:description" content="How to point qaechi-parser at a local model, Gemini, OpenAI, Claude or Azure OpenAI, what each option costs, and which one to pick for your documents and domain. Free options first.">
   <meta name="twitter:image" content="https://qaechi.github.io/qaechi-parser/latestassets/brand/qaechi-social-preview-1280x640.png">
   <meta name="theme-color" content="#101418">
   <link rel="alternate" hreflang="en" href="https://qaechi.github.io/qaechi-parser/latest/models/">
@@ -867,6 +867,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#grade-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grade with a stronger model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-options-compared" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1553,6 +1564,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#grade-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grade with a stronger model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-options-compared" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1696,6 +1718,16 @@ without sending a prompt, says what to fix, and exits with code 2 when something
 <td>Ollama's own API</td>
 <td>Local models through Ollama. It sizes the context to each document, so a long document is never cut without notice</td>
 </tr>
+<tr>
+<td><code>anthropic</code></td>
+<td>Claude, through the Anthropic SDK</td>
+<td>Claude models. Answers are held to the JSON schema by the API</td>
+</tr>
+<tr>
+<td><code>azure</code></td>
+<td>Azure OpenAI</td>
+<td>OpenAI models under an Azure contract. <code>QAECHI_LLM_MODEL</code> is the deployment name</td>
+</tr>
 </tbody>
 </table>
 <p>With <code>openai</code>, three environment variables choose the server and the model:</p>
@@ -1730,8 +1762,8 @@ without sending a prompt, says what to fix, and exits with code 2 when something
 your provider's requests and tokens per minute, see <a href="../caching-and-rate-limits/">Caching and rate limits</a>.</p>
 <p>What qaechi-parser asks of the model:</p>
 <ul>
-<li><strong>Tool calling.</strong> Extraction and grading use structured output through function calling, so the model must support tools. The <code>ollama</code> provider asks for a JSON schema instead and does not need it.</li>
-<li><strong><code>temperature=0</code>.</strong> Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID.</li>
+<li><strong>Tool calling.</strong> With <code>openai</code> and <code>azure</code>, extraction and grading use structured output through function calling, so the model must support tools. <code>ollama</code> and <code>anthropic</code> ask for a JSON schema instead.</li>
+<li><strong><code>temperature=0</code>.</strong> Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID. Claude is sent no temperature: current Claude models refuse sampling settings.</li>
 <li><strong>A long enough context.</strong> Without retrieval, the whole document goes in one request.</li>
 </ul>
 <h3 id="embeddings">Retrieval and embeddings<a class="headerlink" href="#embeddings" title="Permanent link">&para;</a></h3>
@@ -1788,7 +1820,7 @@ runs on a CPU:</p>
 <li>qaechi-sink can store evidence vectors from the same Ollama server: <code>QAECHI_SINK_EMBEDDING_URL=http://localhost:11434/v1</code>, <code>QAECHI_SINK_EMBEDDING_MODEL=bge-m3</code>, <code>QAECHI_SINK_EMBEDDING_DIM=1024</code>.</li>
 </ul>
 <h2 id="recipes">Recipes<a class="headerlink" href="#recipes" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Local (Ollama), free</label><label for="__tabbed_1_2">Gemini API free tier</label><label for="__tabbed_1_3">OpenAI (paid)</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:5"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Local (Ollama), free</label><label for="__tabbed_1_2">Gemini API free tier</label><label for="__tabbed_1_3">OpenAI (paid)</label><label for="__tabbed_1_4">Claude (paid)</label><label for="__tabbed_1_5">Azure OpenAI (paid)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>Nothing leaves your machine. Needs a GPU or Apple Silicon with enough memory for the model.</p>
@@ -1866,12 +1898,102 @@ NDA through the free tier. Turn on billing, or run locally, for those.</p>
 </span></code></pre></div>
 <p>Leave <code>OPENAI_BASE_URL</code> unset.</p>
 </div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"qaechi-parser[llm]"</span><span class="w">          </span><span class="c1"># includes the Anthropic SDK</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ant<span class="w"> </span>auth<span class="w"> </span>login<span class="w">                            </span><span class="c1"># or: export ANTHROPIC_API_KEY=...</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_PROVIDER</span><span class="o">=</span>anthropic<span class="w">      </span><span class="c1"># claude-opus-5-5 is the default model</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>claude-sonnet-5-5<span class="w"> </span><span class="c1"># balanced cost; claude-haiku-5-5 for volume</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>qaechi-parser<span class="w"> </span>doctor<span class="w">                      </span><span class="c1"># LLM  ok  anthropic  claude-sonnet-5-5  effort low</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_LLM_EFFORT</code></td>
+<td><code>low</code></td>
+<td>How much Claude thinks before it answers: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code>. Higher costs more output tokens</td>
+</tr>
+<tr>
+<td><code>QAECHI_LLM_MAX_TOKENS</code></td>
+<td><code>16000</code></td>
+<td>Longest answer. An answer cut at this limit fails with <code>upstream_error</code> instead of being saved</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_BASE_URL</code></td>
+<td>Anthropic's API</td>
+<td>A gateway in front of the API</td>
+</tr>
+</tbody>
+</table>
+<p>The answer is held to the extraction schema by the API (JSON output format), not by tool
+calling. A request Claude declines fails with <code>upstream_error</code> and the refusal category.
+On models that offer it (Opus 5 and 5.5, Sonnet 5.5, Fable 5.1 and 5.2), the API first retries a declined
+request on the model Anthropic recommends for it; the model that answered is logged.</p>
+<p>Claude on Amazon Bedrock, Google Vertex AI and Microsoft Foundry is not supported yet.</p>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_PROVIDER</span><span class="o">=</span>azure
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AZURE_OPENAI_ENDPOINT</span><span class="o">=</span>https://my-resource.openai.azure.com
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AZURE_OPENAI_API_KEY</span><span class="o">=</span>...
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENAI_API_VERSION</span><span class="o">=</span><span class="m">2025</span>-04-01-preview
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_MODEL</span><span class="o">=</span>extract-prod<span class="w">   </span><span class="c1"># the deployment name, not the model name</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>qaechi-parser<span class="w"> </span>doctor
+</span></code></pre></div>
+<p><code>doctor</code> checks the address and the key. Azure does not list deployments to a key, so a
+wrong deployment name shows on the first document as <code>upstream_error</code>.</p>
 </div>
 </div>
+</div>
+<h2 id="grade-model">Grade with a stronger model<a class="headerlink" href="#grade-model" title="Permanent link">&para;</a></h2>
+<p>Every extraction is graded: a second call reads the values with their quotes and the source, and
+answers whether the source supports them (<code>groundedness</code>). The grade input is short, so the
+grade can go to a stronger paid model while extraction stays local and free:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_LLM_PROVIDER</span><span class="o">=</span>ollama<span class="w">              </span><span class="c1"># extraction: local, free</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_GRADE_PROVIDER</span><span class="o">=</span>anthropic<span class="w">         </span><span class="c1"># grading: Claude</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">QAECHI_GRADE_MODEL</span><span class="o">=</span>claude-sonnet-5-5
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>qaechi-parser<span class="w"> </span>doctor<span class="w">                           </span><span class="c1"># adds a Grade line for the second model</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_GRADE_PROVIDER</code></td>
+<td><code>QAECHI_LLM_PROVIDER</code></td>
+<td>Provider for the grade</td>
+</tr>
+<tr>
+<td><code>QAECHI_GRADE_MODEL</code></td>
+<td><code>QAECHI_LLM_MODEL</code> with the same provider, else that provider's default</td>
+<td>Model for the grade</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The grade model sees the source text, so it needs the same data agreement as extraction. A
+  separate grade sends each document's text to that provider.</li>
+<li>A <code>no</code> from the grade sends the document through extraction once more with the full text, so
+  the grade model is part of the <a href="../caching-and-rate-limits/">cache key</a>: changing it does not
+  return results graded by the old one.</li>
+<li><code>/health</code> shows <code>grade_provider</code> and <code>grade_model</code>. Metrics label each call with its provider
+  and model, so the grade's cost shows on its own.</li>
+</ul>
 <h2 id="the-options-compared">The options compared<a class="headerlink" href="#the-options-compared" title="Permanent link">&para;</a></h2>
 <p>Prices are standard-tier USD per 1M tokens, input / output, from the providers' pricing
 pages in <strong>November 2026</strong>. They change often; check
-<a href="https://developers.openai.com/api/docs/pricing">OpenAI</a> and
+<a href="https://developers.openai.com/api/docs/pricing">OpenAI</a>,
+<a href="https://platform.claude.com/docs/en/about-claude/pricing">Claude</a> and
 <a href="https://aistudio.google.com/docs/pricing">Gemini</a> before you budget.</p>
 <table>
 <thead>
@@ -1900,33 +2022,27 @@ pages in <strong>November 2026</strong>. They change often; check
 </tr>
 <tr>
 <td><strong>Low-cost paid</strong></td>
-<td><code>gpt-6-luna</code> ($0.10 / $0.50), <code>gemini-3.5-flash-lite</code> paid ($0.30 / $2.50), <code>gpt-4o-mini</code> ($0.15 / $0.60, current default)</td>
+<td><code>gpt-6-luna</code> ($0.10 / $0.50), <code>claude-haiku-5-5</code> ($0.10 / $0.50), <code>gemini-3.5-flash-lite</code> paid ($0.30 / $2.50), <code>gpt-4o-mini</code> ($0.15 / $0.60, current default)</td>
 <td>Cents per hundred pages</td>
 <td>Cheap at volume; no training on your data; higher rate limits</td>
 <td>Can miss values in dense tables or long contracts</td>
 </tr>
 <tr>
 <td><strong>Balanced paid</strong></td>
-<td><code>gpt-6.1-terra</code> ($1 / $5), <code>gemini-3.8-flash</code> paid ($0.75 / $3.75 until Dec 31, 2026)</td>
+<td><code>gpt-6.1-terra</code> ($1 / $5), <code>claude-sonnet-5-5</code> ($2 / $10), <code>gemini-3.8-flash</code> paid ($0.75 / $3.75 until Dec 31, 2026)</td>
 <td>Low</td>
 <td>Good accuracy on tables and multi-page documents</td>
 <td>Costs add up on large batches</td>
 </tr>
 <tr>
 <td><strong>High accuracy paid</strong></td>
-<td><code>gpt-6.2-sol</code> ($2 / $10), <code>gpt-6.2-astra</code> ($8 / $40)</td>
+<td><code>gpt-6.2-sol</code> ($2 / $10), <code>claude-opus-5-5</code> ($4 / $20), <code>gpt-6.2-astra</code> ($8 / $40), <code>claude-fable-5-2</code> ($8 / $40)</td>
 <td>Highest</td>
 <td>Best on ambiguous wording, cross-page references and messy scans turned to text</td>
 <td>10 to 80 times the cost of the low-cost tier; slower</td>
 </tr>
 </tbody>
 </table>
-<div class="admonition note">
-<p class="admonition-title">Claude</p>
-<p>Claude models are not supported yet. Anthropic's OpenAI-compatible endpoint is meant for
-testing and does not enforce tool schemas, so qaechi-parser does not rely on it. "More model
-providers" is on the <a href="https://github.com/qaechi/qaechi-parser#roadmap">roadmap</a>.</p>
-</div>
 <p>Whatever you pick, qaechi-parser's checks still apply: every quote is matched verbatim against
 the source, and each value is held against its own quote. A value with no quote, or one its quote
 does not show, is kept with a note in <code>notes</code> and lowers <code>groundedness</code> to <code>unknown</code>. A weaker
@@ -1983,7 +2099,7 @@ silently wrong numbers.</p>
 <tr>
 <td><strong>Legal</strong></td>
 <td>Contracts, amendments, NDAs</td>
-<td>Local first. If accuracy is short, a paid tier with no training on your data (<code>gpt-6.1-terra</code> or <code>gpt-6.2-sol</code>). Never a free tier.</td>
+<td>Local first. If accuracy is short, grade with a paid model, then extract with one under a data agreement you accept (<code>claude-sonnet-5-5</code>, <code>gpt-6.1-terra</code> or <code>gpt-6.2-sol</code>). Never a free tier.</td>
 </tr>
 <tr>
 <td><strong>Healthcare, HR, public sector</strong></td>
@@ -2030,7 +2146,11 @@ silently wrong numbers.</p>
 </tr>
 <tr>
 <td>Highest accuracy on hard documents</td>
-<td><code>gpt-6.2-sol</code>; <code>gpt-6.2-astra</code> for the hardest cases</td>
+<td><code>claude-opus-5-5</code> or <code>gpt-6.2-sol</code>; <code>claude-fable-5-2</code> or <code>gpt-6.2-astra</code> for the hardest cases</td>
+</tr>
+<tr>
+<td>Local extraction with a stronger check</td>
+<td>Extract with Ollama, <a href="#grade-model">grade with a paid model</a></td>
 </tr>
 <tr>
 <td>Reproducible results across months</td>

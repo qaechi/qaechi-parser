@@ -1597,8 +1597,9 @@ for TLS.</p>
 <li>the extraction settings: model (<code>QAECHI_LLM_MODEL</code>), prompt version, retrieval settings and
   plugin versions,</li>
 <li>where the model runs: the provider and server address when they are not the default OpenAI API
-  (without user, password or query), and <code>QAECHI_LLM_THINK</code> for Ollama. The same model name on
-  another server can be another build of the model,</li>
+  (without user, password or query), <code>QAECHI_LLM_THINK</code> for Ollama and <code>QAECHI_LLM_EFFORT</code> for
+  Claude. The same model name on another server can be another build of the model,</li>
+<li>the <a href="../models/#grade-model">grade model</a>, when it differs from the extraction model,</li>
 <li>the qaechi-parser version, so an upgrade never serves a result made by older code.</li>
 </ul>
 <p>Change any of these and the key changes, so a stale entry is never served.</p>
