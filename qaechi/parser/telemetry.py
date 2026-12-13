@@ -128,6 +128,10 @@ def _install(tracer: Any, meter: Any) -> None:
                                            description="Tokens the model server counted, input and output"),
         "llm_call": meter.create_histogram("qaechi.llm.call.duration", unit="s",
                                            description="Time of a model call that succeeded, without waits"),
+        "hidden": meter.create_counter("qaechi.security.hidden", unit="{char}",
+                                       description="Characters no one can see, by reason"),
+        "instructions": meter.create_counter("qaechi.security.instructions", unit="{page}",
+                                             description="Pages with instruction-like text"),
     })
 
 
@@ -191,6 +195,17 @@ def record_result(result: Extraction) -> None:
     if missing_quotes:
         _m["not_in_source"].add(len(missing_quotes), base)
     _m["results"].add(1, {**base, "groundedness": result.groundedness})
+
+
+def record_security(hidden: Any, instruction_pages: dict[int, int]) -> None:
+    """Hidden text by reason (characters) and pages with instruction-like text. Counts only:
+    no text, values or document ids."""
+    if not _m:
+        return
+    for h in hidden:
+        _m["hidden"].add(h.chars, {"reason": h.reason})
+    if instruction_pages:
+        _m["instructions"].add(len(instruction_pages))
 
 
 def record_message(outcome: str) -> None:

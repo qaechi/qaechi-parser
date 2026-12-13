@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ..errors import UnsupportedFormat
+from .hidden import Hidden, tally
 
 HtmlMain = Literal["auto", "off"]
 HTML_EXTENSIONS = (".html", ".htm", ".xhtml")
@@ -75,6 +76,7 @@ class HtmlDoc:
     sections: list[tuple[str | None, str]]  # (locator, text)
     notes: list[str] = field(default_factory=list)
     structured: list[Any] = field(default_factory=list)
+    hidden: list[Hidden] = field(default_factory=list)
 
 
 # --- bytes to text --------------------------------------------------------------------
@@ -184,6 +186,68 @@ def _hidden(el: Any) -> bool:
         return True
     style = (el.get("style") or "").replace(" ", "").lower()
     return "display:none" in style or "visibility:hidden" in style
+
+
+_STYLE_DECL = re.compile(r"([a-z-]+)\s*:\s*([^;]+)")
+_LENGTH = re.compile(r"^(-?\d*\.?\d+)\s*(px|pt|em|rem|%)?$")
+FAR_OFF_PX = 999
+
+
+def _style(el: Any) -> dict[str, str]:
+    return {k: v.strip().lower() for k, v in _STYLE_DECL.findall((el.get("style") or "").lower())}
+
+
+def _length(value: str | None) -> tuple[float, str] | None:
+    m = _LENGTH.match((value or "").replace("!important", "").strip())
+    return (float(m.group(1)), m.group(2) or "px") if m else None
+
+
+def _concealed(el: Any) -> str | None:
+    """Inline styles that hide text while the element stays in the page: the tricks a
+    `display:none` check misses. Class-based styles in a stylesheet are not read."""
+    style = _style(el)
+    if not style:
+        return None
+    size = _length(style.get("font-size"))
+    if size is not None and size[0] < 1 and size[1] in ("px", "pt", "em", "rem", "%"):
+        return "tiny"
+    opacity = _length(style.get("opacity"))
+    if opacity is not None and opacity[0] == 0:
+        return "invisible"
+    color = style.get("color")
+    background = style.get("background-color") or style.get("background")
+    if color and background and color.replace(" ", "") == background.replace(" ", ""):
+        return "invisible"
+    indent = _length(style.get("text-indent"))
+    if indent is not None and indent[0] <= -FAR_OFF_PX:
+        return "off_page"
+    if style.get("position") in ("absolute", "fixed"):
+        for side in ("left", "top"):
+            offset = _length(style.get(side))
+            if offset is not None and offset[0] <= -FAR_OFF_PX:
+                return "off_page"
+    return None
+
+
+def _conceal(root: Any, mode: str) -> list[Hidden]:
+    """Find (and with `drop`, remove) concealed elements. Counted once, at the outermost."""
+    if mode == "keep":
+        return []
+    reasons: list[str] = []
+    doomed: list[Any] = []
+    for el in root.iter():
+        if not _tag(el) or any(a in doomed for a in el.iterancestors()):
+            continue
+        reason = _concealed(el)
+        if reason:
+            chars = len("".join(el.text_content().split()))
+            if chars:
+                reasons.extend([reason] * chars)
+                doomed.append(el)
+    if mode == "drop":
+        for el in doomed:
+            _remove(el)
+    return tally(None, reasons)
 
 
 def _one_line(text: str) -> str:
@@ -573,7 +637,7 @@ def flat_text(el: Any) -> str:
 
 # --- entry point ----------------------------------------------------------------------
 
-def parse_html(text: str, main: str = "auto") -> HtmlDoc:
+def parse_html(text: str, main: str = "auto", hidden: str = "keep") -> HtmlDoc:
     import lxml.html
 
     text = _XML_DECL.sub("", text, count=1)
@@ -582,6 +646,7 @@ def parse_html(text: str, main: str = "auto") -> HtmlDoc:
     parser = lxml.html.HTMLParser(remove_comments=True, remove_pis=True)
     root = lxml.html.document_fromstring(text, parser=parser)
     structured = _clean(root)
+    concealed = _conceal(root, hidden)
     body = root.find("body")
     if body is None:
         body = root
@@ -601,7 +666,7 @@ def parse_html(text: str, main: str = "auto") -> HtmlDoc:
     sections = writer.result()
     if len(sections) > 1 and not sections[0][1].strip():
         sections = sections[1:]
-    return HtmlDoc(sections=sections, notes=notes, structured=structured)
+    return HtmlDoc(sections=sections, notes=notes, structured=structured, hidden=concealed)
 
 
 def read_html_file(path: str) -> str:

@@ -53,6 +53,8 @@ Names as they appear in Prometheus-compatible backends.
 | `qaechi_llm_throttle_wait_seconds` (histogram) | `call`, `reason` | How long those calls waited |
 | `qaechi_llm_tokens_total` | `call`, `provider`, `model`, `type` | Tokens the model server counted, `type` `input` or `output`. Calls that failed count too |
 | `qaechi_llm_call_duration_seconds` (histogram) | `call`, `provider`, `model` | Time of each model call that succeeded, not counting waits for a limit |
+| `qaechi_security_hidden_total` | `reason` | Characters left out (or, with `report`, found) because no one can see them: `white`, `tiny`, `off_page`, `invisible`, `hidden_format` |
+| `qaechi_security_instructions_total` | | Pages whose visible text addresses the model |
 
 The quality metrics are what set this apart: change a model or a prompt and you see at once whether
 the share of verified values drops.

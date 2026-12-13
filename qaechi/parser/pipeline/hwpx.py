@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..errors import UnsupportedFormat
+from .hidden import Hidden, hex_is_white, tally
 
 MIMETYPE = b"application/hwp+zip"
 # Zip-bomb limits: uncompressed size of one part, of the whole file, and the number of
@@ -53,6 +54,7 @@ SHAPES = {"pic", "rect", "ellipse", "polygon", "curve", "arc", "line", "containe
 class HwpxDoc:
     parts: list[str]  # HTML, one per section or page break
     notes: list[str] = field(default_factory=list)
+    hidden: list[Hidden] = field(default_factory=list)
 
 
 def _local(el: Any) -> str:
@@ -60,7 +62,7 @@ def _local(el: Any) -> str:
     return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
 
 
-def _parse_xml(data: bytes, name: str) -> Any:
+def _parse_xml(data: bytes, name: str, kind: str = ".hwpx") -> Any:
     from lxml import etree
 
     parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False,
@@ -68,10 +70,10 @@ def _parse_xml(data: bytes, name: str) -> Any:
     try:
         root = etree.fromstring(data, parser=parser)
     except etree.XMLSyntaxError as exc:
-        raise UnsupportedFormat(f"not a readable .hwpx file: {name}: {exc}") from None
+        raise UnsupportedFormat(f"not a readable {kind} file: {name}: {exc}") from None
     info = root.getroottree().docinfo
     if info.doctype or info.internalDTD is not None:
-        raise UnsupportedFormat(f"not a readable .hwpx file: {name} has a DOCTYPE")
+        raise UnsupportedFormat(f"not a readable {kind} file: {name} has a DOCTYPE")
     return root
 
 
@@ -117,8 +119,43 @@ def _outline_levels(header: Any) -> dict[str, int]:
     return out
 
 
+def _filled_fills(header: Any) -> set[str]:
+    """borderFill ids whose brush paints a colour that is not white (a cell or a character
+    background). White text on one of them is visible."""
+    out: set[str] = set()
+    for bf in header.iter():
+        if _local(bf) != "borderFill":
+            continue
+        for brush in bf.iter():
+            if _local(brush) == "winBrush":
+                face = (brush.get("faceColor") or "none").lower()
+                if face not in ("none", "") and not hex_is_white(face):
+                    out.add(bf.get("id"))
+    return out
+
+
+def _hidden_chars(header: Any, fills: set[str]) -> dict[str, str]:
+    """charPr id -> why text in that format cannot be seen. `height` is in 1/100 pt.
+    "white" means white with no shade or filled background of its own; a filled table cell
+    can still make it visible, which the converter checks."""
+    out: dict[str, str] = {}
+    for cp in header.iter():
+        if _local(cp) != "charPr" or cp.get("id") is None:
+            continue
+        height = cp.get("height", "")
+        if height.isdigit() and 0 < int(height) < 100:
+            out[cp.get("id")] = "tiny"
+        elif hex_is_white(cp.get("textColor")):
+            shade = (cp.get("shadeColor") or "none").lower()
+            shaded = shade not in ("none", "") and not hex_is_white(shade)
+            if not shaded and cp.get("borderFillIDRef") not in fills:
+                out[cp.get("id")] = "white"
+    return out
+
+
 class _Converter:
-    def __init__(self, outline: dict[str, int]):
+    def __init__(self, outline: dict[str, int], hidden_chars: dict[str, str] | None = None,
+                 fills: set[str] | None = None, mode: str = "keep"):
         from lxml import etree
 
         self.E = etree
@@ -126,6 +163,23 @@ class _Converter:
         self.deleted = False
         self.skipped: set[str] = set()
         self.deletions = False
+        self.hidden_chars = hidden_chars or {}
+        self.fills = fills or set()
+        self.mode = mode
+        self.filled_cells = 0  # depth of table cells with a coloured background
+        self.hidden_reasons: list[str] = []
+
+    def _run_hidden(self, run: Any) -> bool:
+        """Count a hidden run's characters; True when its text should be left out."""
+        if self.mode == "keep":
+            return False
+        reason = self.hidden_chars.get(run.get("charPrIDRef") or "")
+        if reason is None or (reason == "white" and self.filled_cells):
+            return False
+        chars = sum(len("".join("".join(t.itertext()).split()))
+                    for t in run if _local(t) == "t")
+        self.hidden_reasons.extend([reason] * chars)
+        return self.mode == "drop"
 
     # -- inline text ---------------------------------------------------------------
     def _text(self, t: Any, out: list[Any]) -> None:
@@ -181,10 +235,12 @@ class _Converter:
         for run in p:
             if _local(run) != "run":
                 continue
+            drop_text = self._run_hidden(run)
             for c in run:
                 kind = _local(c)
                 if kind == "t":
-                    self._text(c, pieces)
+                    if not drop_text:
+                        self._text(c, pieces)
                 elif kind == "tbl":
                     flush()
                     blocks.append(self.table(c))
@@ -251,12 +307,15 @@ class _Converter:
                     for attr, name in (("colSpan", "colspan"), ("rowSpan", "rowspan")):
                         if span.get(attr, "1") not in ("", "1"):
                             td.set(name, span.get(attr))
+                filled = tc.get("borderFillIDRef") in self.fills
+                self.filled_cells += filled
                 for block in self.sublist(tc):
                     td.append(block)
+                self.filled_cells -= filled
         return table
 
 
-def read_hwpx(path: str) -> HwpxDoc:
+def read_hwpx(path: str, hidden: str = "keep") -> HwpxDoc:
     from lxml import etree
 
     try:
@@ -277,11 +336,16 @@ def read_hwpx(path: str) -> HwpxDoc:
             raise UnsupportedFormat("not a readable .hwpx file: no Contents/section*.xml")
         if len(sections) > MAX_SECTIONS:
             raise UnsupportedFormat(f".hwpx file has more than {MAX_SECTIONS} sections")
-        outline = {}
+        outline: dict[str, int] = {}
+        fills: set[str] = set()
+        hidden_chars: dict[str, str] = {}
         if "Contents/header.xml" in names:
-            outline = _outline_levels(_parse_xml(_read(zf, "Contents/header.xml", budget),
-                                                 "header.xml"))
-        conv = _Converter(outline)
+            header = _parse_xml(_read(zf, "Contents/header.xml", budget), "header.xml")
+            outline = _outline_levels(header)
+            if hidden != "keep":
+                fills = _filled_fills(header)
+                hidden_chars = _hidden_chars(header, fills)
+        conv = _Converter(outline, hidden_chars, fills, hidden)
         parts: list[str] = []
         for name in sections:
             root = _parse_xml(_read(zf, name, budget), name)
@@ -301,4 +365,4 @@ def read_hwpx(path: str) -> HwpxDoc:
         notes.append(f"hwpx: {', '.join(s for s in order if s in conv.skipped)} not read")
     if conv.deletions:
         notes.append("hwpx: tracked deletions left out")
-    return HwpxDoc(parts=parts, notes=notes)
+    return HwpxDoc(parts=parts, notes=notes, hidden=tally(None, conv.hidden_reasons))
