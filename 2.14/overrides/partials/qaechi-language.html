@@ -1,0 +1,42 @@
+{#- Language picker in the header, as on the org site (qaechi.github.io/overrides/partials/qaechi-language.html):
+    shows the current language code (EN, KO) and links to the same page in each language.
+    English lives at the root; other languages live under /<code>/ and only some pages are
+    translated, so a language links to the same page when its nav section (extra.languages[].nav)
+    has it, otherwise to that language's home. -#}
+{%- set codes = config.extra.languages | map(attribute="code") | list -%}
+{%- set url = page.url if page and page.url else "" -%}
+{%- set head = url.split("/")[0] -%}
+{%- if head in codes and head != "en" -%}
+  {%- set current = head -%}
+  {%- set rest = url[head | length + 1:] -%}
+{%- else -%}
+  {%- set current = "en" -%}
+  {%- set rest = url -%}
+{%- endif -%}
+<div class="md-header__option qaechi-lang">
+  <div class="md-select">
+    <button class="md-header__button qaechi-lang__button" aria-label="Language: {{ current | upper }}">
+      <span>{{ current | upper }}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        {%- for l in config.extra.languages %}
+          {%- if l.code == "en" %}
+            {%- set target = rest %}
+          {%- else %}
+            {%- set section = nav.items | selectattr("title", "equalto", l.nav) | first %}
+            {%- set have = section.children | map(attribute="url") | list if section else [] %}
+            {%- set target = (l.code ~ "/" ~ rest) if (l.code ~ "/" ~ rest) in have else (l.code ~ "/") %}
+          {%- endif %}
+          <li class="md-select__item">
+            <a href="{{ base_url }}/{{ target }}" hreflang="{{ l.lang }}" lang="{{ l.lang }}"
+               class="md-select__link{% if l.code == current %} qaechi-lang__current{% endif %}">
+              <span class="qaechi-lang__code">{{ l.code | upper }}</span> {{ l.name }}
+            </a>
+          </li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
