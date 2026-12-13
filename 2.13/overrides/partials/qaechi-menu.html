@@ -1,0 +1,35 @@
+{#- Site menu in the header row, as on the org site (qaechi.github.io/overrides/partials/qaechi-menu.html).
+    Each top-level nav section (Overview, Get started, Technical docs) becomes a dropdown whose panel
+    lists its pages by title, and a top-level page (Community) becomes the call-to-action pill.
+    Language sections (extra.languages[].nav, e.g. 한국어) are left out: the language picker covers them.
+    Opens on hover and on keyboard focus; hidden below 76.25em, where the drawer has the nav. -#}
+{%- set language_sections = config.extra.languages | selectattr("nav") | map(attribute="nav") | list -%}
+<nav class="qaechi-menu" aria-label="{{ lang.t('tabs') }}">
+  <ul class="qaechi-menu__list">
+    {%- for item in nav.items if item.title not in language_sections %}
+      {%- if item.children %}
+        <li class="qaechi-menu__item{% if item.active %} qaechi-menu__item--active{% endif %}">
+          <button class="qaechi-menu__trigger" type="button" aria-haspopup="true">
+            {{ item.title }}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <div class="qaechi-menu__panel">
+            <ul>
+              {%- for child in item.children %}
+                <li>
+                  <a href="{{ child.url | url }}" class="qaechi-menu__link{% if child.active %} qaechi-menu__link--active{% endif %}"{% if child.active %} aria-current="page"{% endif %}>
+                    {{- child.title -}}
+                  </a>
+                </li>
+              {%- endfor %}
+            </ul>
+          </div>
+        </li>
+      {%- else %}
+        <li class="qaechi-menu__item qaechi-menu__item--cta">
+          <a href="{{ item.url | url }}" class="qaechi-menu__cta{% if item.active %} qaechi-menu__cta--active{% endif %}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
+        </li>
+      {%- endif %}
+    {%- endfor %}
+  </ul>
+</nav>
