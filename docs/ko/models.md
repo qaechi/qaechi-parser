@@ -1,6 +1,6 @@
 ---
 title: LLM 모델 선택 가이드
-description: qaechi-parser를 OpenAI, Gemini, 로컬 모델에 연결하는 방법과 비용, 그리고 문서와 도메인에 맞는 모델 고르는 법. 무료 모델부터 안내합니다.
+description: qaechi-parser를 로컬 모델, Gemini, OpenAI, Claude, Azure OpenAI에 연결하는 방법과 비용, 그리고 문서와 도메인에 맞는 모델 고르는 법. 무료 모델부터 안내합니다.
 ---
 
 # LLM 모델 선택 가이드
@@ -32,6 +32,8 @@ Rate       off
 |---|---|---|
 | `openai` (기본값) | **도구(function) 호출을 지원하는 OpenAI Chat Completions API 형식**의 서버: OpenAI, Gemini, vLLM, LM Studio | 클라우드 모델, Ollama가 아닌 로컬 서버 |
 | `ollama` | Ollama 자체 API | Ollama로 로컬 모델을 쓸 때. 문서마다 컨텍스트 크기를 맞추므로 긴 문서가 말없이 잘리지 않습니다 |
+| `anthropic` | Anthropic SDK를 통한 Claude | Claude 모델. 답이 JSON 스키마를 따르도록 API가 보장합니다 |
+| `azure` | Azure OpenAI | Azure 계약으로 쓰는 OpenAI 모델. `QAECHI_LLM_MODEL`은 배포 이름입니다 |
 
 `openai`에서는 환경 변수 3개로 서버와 모델을 정합니다.
 
@@ -47,8 +49,8 @@ Rate       off
 
 qaechi-parser가 모델에 요구하는 것:
 
-- **도구 호출.** 추출과 등급 판정에 function calling 기반 구조화 출력을 쓰므로 모델이 도구 호출을 지원해야 합니다. `ollama` 공급자는 대신 JSON 스키마로 요청하므로 필요하지 않습니다.
-- **`temperature=0`.** 같은 문서에서 같은 결과가 나오도록 고정합니다. 이 값을 거부하는 서비스가 있으면 모델 ID와 함께 이슈를 남겨 주세요.
+- **도구 호출.** `openai`와 `azure`는 추출과 등급 판정에 function calling 기반 구조화 출력을 쓰므로 모델이 도구 호출을 지원해야 합니다. `ollama`와 `anthropic`은 대신 JSON 스키마로 요청합니다.
+- **`temperature=0`.** 같은 문서에서 같은 결과가 나오도록 고정합니다. 이 값을 거부하는 서비스가 있으면 모델 ID와 함께 이슈를 남겨 주세요. Claude에는 temperature를 보내지 않습니다. 최신 Claude 모델은 샘플링 설정을 거부합니다.
 - **충분히 긴 컨텍스트.** 검색 기능을 끄면 문서 전체를 한 번의 요청으로 보냅니다.
 
 ### 검색 기능과 임베딩 { #embeddings }
@@ -135,24 +137,82 @@ qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, match
 
     `OPENAI_BASE_URL`은 설정하지 않습니다.
 
+=== "Claude (유료)"
+
+    ```bash
+    pip install "qaechi-parser[llm]"          # Anthropic SDK 포함
+    ant auth login                            # 또는 export ANTHROPIC_API_KEY=...
+    export QAECHI_LLM_PROVIDER=anthropic      # 기본 모델은 claude-opus-5-5
+    export QAECHI_LLM_MODEL=claude-sonnet-5-5 # 비용 균형. 대량 처리는 claude-haiku-5-5
+    qaechi-parser doctor                      # LLM  ok  anthropic  claude-sonnet-5-5  effort low
+    ```
+
+    | 설정 | 기본값 | 역할 |
+    |---|---|---|
+    | `QAECHI_LLM_EFFORT` | `low` | 답하기 전에 Claude가 생각하는 정도: `low`, `medium`, `high`, `xhigh`, `max`. 높을수록 출력 토큰 비용이 늘어납니다 |
+    | `QAECHI_LLM_MAX_TOKENS` | `16000` | 답의 최대 길이. 이 한도에서 잘린 답은 저장하지 않고 `upstream_error`로 실패합니다 |
+    | `ANTHROPIC_BASE_URL` | Anthropic API | API 앞에 둔 게이트웨이 주소 |
+
+    추출 스키마는 도구 호출이 아니라 API의 JSON 출력 형식으로 강제합니다. Claude가 요청을
+    거절하면 거절 분류와 함께 `upstream_error`로 실패합니다. 이를 지원하는 모델(Opus 5와 5.5,
+    Sonnet 5.5, Fable 5.1과 5.2)에서는 API가 거절된 요청을 Anthropic이 권하는 모델로 먼저 다시 보내고,
+    실제로 답한 모델을 로그에 남깁니다.
+
+    Amazon Bedrock, Google Vertex AI, Microsoft Foundry의 Claude는 아직 지원하지 않습니다.
+
+=== "Azure OpenAI (유료)"
+
+    ```bash
+    export QAECHI_LLM_PROVIDER=azure
+    export AZURE_OPENAI_ENDPOINT=https://my-resource.openai.azure.com
+    export AZURE_OPENAI_API_KEY=...
+    export OPENAI_API_VERSION=2025-04-01-preview
+    export QAECHI_LLM_MODEL=extract-prod   # 모델 이름이 아니라 배포 이름
+    qaechi-parser doctor
+    ```
+
+    `doctor`는 주소와 키를 확인합니다. Azure는 키로 배포 목록을 보여 주지 않으므로, 배포
+    이름이 틀리면 첫 문서에서 `upstream_error`로 드러납니다.
+
+## 판정은 더 강한 모델로 { #grade-model }
+
+추출이 끝나면 매번 판정을 합니다. 두 번째 호출이 값과 인용, 원문을 읽고 원문이 그 값을
+뒷받침하는지(`groundedness`) 답합니다. 판정 입력은 짧으므로, 추출은 무료 로컬 모델로 두고
+판정만 더 강한 유료 모델에 맡길 수 있습니다.
+
+```bash
+export QAECHI_LLM_PROVIDER=ollama              # 추출: 로컬, 무료
+export QAECHI_GRADE_PROVIDER=anthropic         # 판정: Claude
+export QAECHI_GRADE_MODEL=claude-sonnet-5-5
+qaechi-parser doctor                           # 두 번째 모델을 확인하는 Grade 줄이 생깁니다
+```
+
+| 변수 | 기본값 | 역할 |
+|---|---|---|
+| `QAECHI_GRADE_PROVIDER` | `QAECHI_LLM_PROVIDER` | 판정에 쓰는 공급자 |
+| `QAECHI_GRADE_MODEL` | 공급자가 같으면 `QAECHI_LLM_MODEL`, 다르면 그 공급자의 기본 모델 | 판정에 쓰는 모델 |
+
+- 판정 모델도 원문을 읽으므로 추출과 같은 수준의 데이터 약정이 필요합니다. 판정을 분리하면
+  문서마다 원문이 그 공급자로 갑니다.
+- 판정이 `no`면 원문 전체로 한 번 더 추출하므로, 판정 모델도 [캐시 키](caching-and-rate-limits.md)에
+  들어갑니다. 판정 모델을 바꾸면 이전 모델이 판정한 결과를 다시 쓰지 않습니다.
+- `/health`에 `grade_provider`와 `grade_model`이 나옵니다. 지표는 호출마다 공급자와 모델을 붙이므로
+  판정 비용을 따로 볼 수 있습니다.
+
 ## 선택지 비교
 
 가격은 표준 등급, 100만 토큰당 USD(입력 / 출력)이며 **2026년 11월** 각 사 가격표 기준입니다.
-가격은 자주 바뀌므로 예산을 잡기 전에 [OpenAI](https://developers.openai.com/api/docs/pricing)와
+가격은 자주 바뀌므로 예산을 잡기 전에 [OpenAI](https://developers.openai.com/api/docs/pricing),
+[Claude](https://platform.claude.com/docs/en/about-claude/pricing),
 [Gemini](https://aistudio.google.com/docs/pricing) 가격표를 확인하세요.
 
 | 구분 | 예시 모델 | 비용 | 장점 | 단점 |
 |---|---|---|---|---|
 | **로컬 오픈 모델** | `qwen3.8:27b`, `nemotron-3.5-lightning` (Ollama) | 무료 (내 장비 사용) | 문서가 외부로 나가지 않음, 호출 제한 없음, 토큰 요금 없음 | 쓸 만한 모델은 GPU/통합 메모리 20GB 이상 필요, CPU에서는 느림, 복잡한 레이아웃에서 최상위 모델보다 정확도 낮음 |
 | **Gemini 무료 등급** | `gemini-3.5-flash-lite`, `gemini-3.8-flash` | 무료 (호출 제한 있음) | 무료치고 품질이 좋음, 긴 컨텍스트, 키만 있으면 바로 사용 | 입력 내용이 Google 제품 개선에 쓰임, 프로젝트별 호출 제한, 모델과 할당량이 예고 없이 바뀜 |
-| **저가 유료** | `gpt-6-luna` ($0.10 / $0.50), `gemini-3.5-flash-lite` 유료 ($0.30 / $2.50), `gpt-4o-mini` ($0.15 / $0.60, 현재 기본값) | 수백 쪽에 몇 센트 | 대량 처리에 저렴, 내 데이터로 학습하지 않음, 호출 한도가 높음 | 빽빽한 표나 긴 계약서에서 값을 놓칠 수 있음 |
-| **중간 유료** | `gpt-6.1-terra` ($1 / $5), `gemini-3.8-flash` 유료 ($0.75 / $3.75, 2026년 12월 31일까지) | 낮음 | 표와 여러 쪽짜리 문서에서 정확도가 좋음 | 대량 처리 시 비용이 쌓임 |
-| **고정확 유료** | `gpt-6.2-sol` ($2 / $10), `gpt-6.2-astra` ($8 / $40) | 가장 높음 | 애매한 문구, 쪽을 넘나드는 참조, 텍스트로 변환한 지저분한 스캔본에 가장 강함 | 저가 등급의 10~80배 비용, 더 느림 |
-
-!!! note "Claude"
-    Claude 모델은 아직 지원하지 않습니다. Anthropic의 OpenAI 호환 주소는 테스트용이고 도구
-    출력 형식을 보장하지 않아서 qaechi-parser는 이 방식을 쓰지 않습니다. "More model providers"가
-    [로드맵](https://github.com/qaechi/qaechi-parser/blob/main/README.ko.md)에 있습니다.
+| **저가 유료** | `gpt-6-luna` ($0.10 / $0.50), `claude-haiku-5-5` ($0.10 / $0.50), `gemini-3.5-flash-lite` 유료 ($0.30 / $2.50), `gpt-4o-mini` ($0.15 / $0.60, 현재 기본값) | 수백 쪽에 몇 센트 | 대량 처리에 저렴, 내 데이터로 학습하지 않음, 호출 한도가 높음 | 빽빽한 표나 긴 계약서에서 값을 놓칠 수 있음 |
+| **중간 유료** | `gpt-6.1-terra` ($1 / $5), `claude-sonnet-5-5` ($2 / $10), `gemini-3.8-flash` 유료 ($0.75 / $3.75, 2026년 12월 31일까지) | 낮음 | 표와 여러 쪽짜리 문서에서 정확도가 좋음 | 대량 처리 시 비용이 쌓임 |
+| **고정확 유료** | `gpt-6.2-sol` ($2 / $10), `claude-opus-5-5` ($4 / $20), `gpt-6.2-astra` ($8 / $40), `claude-fable-5-2` ($8 / $40) | 가장 높음 | 애매한 문구, 쪽을 넘나드는 참조, 텍스트로 변환한 지저분한 스캔본에 가장 강함 | 저가 등급의 10~80배 비용, 더 느림 |
 
 어떤 모델을 고르든 qaechi-parser의 검증은 그대로 동작합니다. 모든 인용은 원문과 글자 그대로
 대조되고, 값마다 그 값의 인용과도 맞대 봅니다. 인용이 없거나 인용이 그 값을 보여 주지 못하면
@@ -176,7 +236,7 @@ qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, match
 | 도메인 | 주요 문서 | 권장 |
 |---|---|---|
 | **재무/회계** | 원장, 세금계산서, 거래내역서 | 반복 양식은 파서 플러그인. 모델은 로컬 또는 `gemini-3.8-flash`로 시작하고, 합계나 품목이 `null`로 나오면 `gpt-6.1-terra`로 올리세요. |
-| **법무** | 계약서, 변경 계약, NDA | 로컬 우선. 정확도가 부족하면 내 데이터로 학습하지 않는 유료 등급(`gpt-6.1-terra` 또는 `gpt-6.2-sol`). 무료 등급은 쓰지 마세요. |
+| **법무** | 계약서, 변경 계약, NDA | 로컬 우선. 정확도가 부족하면 판정부터 유료 모델에 맡기고, 그다음 받아들일 수 있는 데이터 약정이 있는 유료 모델로 추출합니다(`claude-sonnet-5-5`, `gpt-6.1-terra`, `gpt-6.2-sol`). 무료 등급은 쓰지 마세요. |
 | **의료/인사/공공** | 개인정보가 담긴 기록 | 컴플라이언스 부서가 승인한 서비스가 아니라면 로컬만. |
 | **영업/마케팅** | 제안서, 소개 자료, 브로슈어 | Gemini 무료 등급. 호출 제한 없이 대량 처리가 필요하면 `gpt-6-luna`. |
 | **운영/물류** | 스프레드시트, 납품서, 신청서 | 안정된 양식은 파서 플러그인, 나머지는 저가 유료. |
@@ -189,7 +249,8 @@ qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, match
 | 오늘 바로 무료로 써 보기 | 민감하지 않은 파일로 Gemini 무료 등급, 또는 키 없이 stub 모드 |
 | 모든 문서를 외부에 보내지 않기 | Ollama 로컬 모델 |
 | 대량 처리 최저 비용 | `gpt-6-luna`, 장비가 있다면 로컬 모델 |
-| 어려운 문서에서 최고 정확도 | `gpt-6.2-sol`, 가장 어려운 경우 `gpt-6.2-astra` |
+| 어려운 문서에서 최고 정확도 | `claude-opus-5-5` 또는 `gpt-6.2-sol`, 가장 어려운 경우 `claude-fable-5-2` 또는 `gpt-6.2-astra` |
+| 추출은 로컬, 검증은 더 강하게 | Ollama로 추출하고 [판정은 유료 모델로](#grade-model) |
 | 몇 달이 지나도 같은 결과 | `QAECHI_LLM_MODEL`에 정확한 모델 ID를 고정하고, 바꾸기 전에 다시 테스트 |
 
 ## 측정 결과: CPU에서 작은 로컬 모델 { #measured }

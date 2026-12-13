@@ -404,8 +404,8 @@ def _llm(monkeypatch, data):
 
     from qaechi.parser import llm
 
-    monkeypatch.setattr(config, "llm_available", lambda: True)
-    monkeypatch.setattr(llm, "provider", lambda: FakeProvider(data))
+    monkeypatch.setattr(config, "llm_available", lambda role="extract": True)
+    monkeypatch.setattr(llm, "provider", lambda role="extract": FakeProvider(data))
 
 
 def test_ocr_values_are_marked_noted_and_never_graded_yes(tmp_path, fake_engine, monkeypatch):

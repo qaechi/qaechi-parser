@@ -33,7 +33,8 @@ Redis 7 이상과 호환되는 서버면 됩니다: Redis, Valkey, Amazon Elasti
 - `docType`, 요청한 `fields`, `lines`, `period`, `sourceKind`
 - 추출 설정: 모델(`QAECHI_LLM_MODEL`), 프롬프트 버전, 검색 설정, 플러그인 버전
 - 모델이 도는 곳: 기본 OpenAI API가 아닐 때의 공급자와 서버 주소(사용자, 비밀번호, 쿼리는 뺌), Ollama의
-  `QAECHI_LLM_THINK`. 같은 모델 이름이라도 다른 서버에서는 다른 빌드일 수 있습니다.
+  `QAECHI_LLM_THINK`, Claude의 `QAECHI_LLM_EFFORT`. 같은 모델 이름이라도 다른 서버에서는 다른 빌드일 수 있습니다.
+- [판정 모델](models.md#grade-model): 추출 모델과 다를 때
 - qaechi-parser 버전. 업그레이드한 뒤에는 이전 코드가 만든 결과를 쓰지 않습니다.
 
 이 중 하나라도 바뀌면 키가 달라지므로 오래된 항목이 쓰이는 일은 없습니다.

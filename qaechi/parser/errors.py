@@ -27,8 +27,8 @@ ERROR_CODES = ("source_not_found", "source_too_large", "unsupported_format", "in
                "timeout", "rate_limited", "upstream_error", "max_attempts", "internal")
 
 # Exceptions raised by these libraries are failures of a remote service (source store, model API).
-_UPSTREAM_PACKAGES = {"httpx", "httpcore", "openai", "botocore", "boto3", "s3transfer", "urllib3",
-                      "requests", "langchain_core", "langchain_openai"}
+_UPSTREAM_PACKAGES = {"httpx", "httpx2", "httpcore", "openai", "anthropic", "botocore", "boto3",
+                      "s3transfer", "urllib3", "requests", "langchain_core", "langchain_openai"}
 
 
 class UnsupportedFormat(ValueError):

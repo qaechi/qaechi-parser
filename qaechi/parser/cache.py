@@ -183,6 +183,17 @@ def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
             extractor["endpoint"] = config.llm_endpoint()
         if config.llm_provider() == "ollama" and config.llm_think() != "off":
             extractor["think"] = config.llm_think()
+        if config.llm_provider() == "anthropic":
+            extractor["effort"] = config.llm_effort()
+        if config.grade_separate():
+            # The grade decides whether extraction runs again, so its model is part of the result.
+            grade: dict[str, Any] = {"provider": config.llm_provider("grade"),
+                                     "model": config.llm_model("grade")}
+            if config.llm_endpoint("grade"):
+                grade["endpoint"] = config.llm_endpoint("grade")
+            if config.llm_provider("grade") == "anthropic":
+                grade["effort"] = config.llm_effort()
+            extractor["grade"] = grade
         if config.retrieve_enabled():
             extractor.update(embedding=config.embedding_model(), dim=config.embedding_dim(),
                              min_chars=config.retrieve_min_chars(),

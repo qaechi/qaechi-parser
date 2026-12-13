@@ -1,6 +1,6 @@
 ---
 title: Choosing an LLM
-description: How to point qaechi-parser at OpenAI, Gemini or a local model, what each option costs, and which one to pick for your documents and domain. Free options first.
+description: How to point qaechi-parser at a local model, Gemini, OpenAI, Claude or Azure OpenAI, what each option costs, and which one to pick for your documents and domain. Free options first.
 ---
 
 # Choosing an LLM
@@ -32,6 +32,8 @@ Rate       off
 |---|---|---|
 | `openai` (default) | Any server with the **OpenAI Chat Completions API and tool (function) calling**: OpenAI, Gemini, vLLM, LM Studio | Cloud models, and local servers other than Ollama |
 | `ollama` | Ollama's own API | Local models through Ollama. It sizes the context to each document, so a long document is never cut without notice |
+| `anthropic` | Claude, through the Anthropic SDK | Claude models. Answers are held to the JSON schema by the API |
+| `azure` | Azure OpenAI | OpenAI models under an Azure contract. `QAECHI_LLM_MODEL` is the deployment name |
 
 With `openai`, three environment variables choose the server and the model:
 
@@ -47,8 +49,8 @@ your provider's requests and tokens per minute, see [Caching and rate limits](ca
 
 What qaechi-parser asks of the model:
 
-- **Tool calling.** Extraction and grading use structured output through function calling, so the model must support tools. The `ollama` provider asks for a JSON schema instead and does not need it.
-- **`temperature=0`.** Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID.
+- **Tool calling.** With `openai` and `azure`, extraction and grading use structured output through function calling, so the model must support tools. `ollama` and `anthropic` ask for a JSON schema instead.
+- **`temperature=0`.** Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID. Claude is sent no temperature: current Claude models refuse sampling settings.
 - **A long enough context.** Without retrieval, the whole document goes in one request.
 
 ### Retrieval and embeddings { #embeddings }
@@ -136,25 +138,84 @@ qaechi-parser doctor     # Retrieval  ok  ollama  bge-m3  1024 dimensions, match
 
     Leave `OPENAI_BASE_URL` unset.
 
+=== "Claude (paid)"
+
+    ```bash
+    pip install "qaechi-parser[llm]"          # includes the Anthropic SDK
+    ant auth login                            # or: export ANTHROPIC_API_KEY=...
+    export QAECHI_LLM_PROVIDER=anthropic      # claude-opus-5-5 is the default model
+    export QAECHI_LLM_MODEL=claude-sonnet-5-5 # balanced cost; claude-haiku-5-5 for volume
+    qaechi-parser doctor                      # LLM  ok  anthropic  claude-sonnet-5-5  effort low
+    ```
+
+    | Setting | Default | What it does |
+    |---|---|---|
+    | `QAECHI_LLM_EFFORT` | `low` | How much Claude thinks before it answers: `low`, `medium`, `high`, `xhigh` or `max`. Higher costs more output tokens |
+    | `QAECHI_LLM_MAX_TOKENS` | `16000` | Longest answer. An answer cut at this limit fails with `upstream_error` instead of being saved |
+    | `ANTHROPIC_BASE_URL` | Anthropic's API | A gateway in front of the API |
+
+    The answer is held to the extraction schema by the API (JSON output format), not by tool
+    calling. A request Claude declines fails with `upstream_error` and the refusal category.
+    On models that offer it (Opus 5 and 5.5, Sonnet 5.5, Fable 5.1 and 5.2), the API first retries a declined
+    request on the model Anthropic recommends for it; the model that answered is logged.
+
+    Claude on Amazon Bedrock, Google Vertex AI and Microsoft Foundry is not supported yet.
+
+=== "Azure OpenAI (paid)"
+
+    ```bash
+    export QAECHI_LLM_PROVIDER=azure
+    export AZURE_OPENAI_ENDPOINT=https://my-resource.openai.azure.com
+    export AZURE_OPENAI_API_KEY=...
+    export OPENAI_API_VERSION=2025-04-01-preview
+    export QAECHI_LLM_MODEL=extract-prod   # the deployment name, not the model name
+    qaechi-parser doctor
+    ```
+
+    `doctor` checks the address and the key. Azure does not list deployments to a key, so a
+    wrong deployment name shows on the first document as `upstream_error`.
+
+## Grade with a stronger model { #grade-model }
+
+Every extraction is graded: a second call reads the values with their quotes and the source, and
+answers whether the source supports them (`groundedness`). The grade input is short, so the
+grade can go to a stronger paid model while extraction stays local and free:
+
+```bash
+export QAECHI_LLM_PROVIDER=ollama              # extraction: local, free
+export QAECHI_GRADE_PROVIDER=anthropic         # grading: Claude
+export QAECHI_GRADE_MODEL=claude-sonnet-5-5
+qaechi-parser doctor                           # adds a Grade line for the second model
+```
+
+| Variable | Default | What it does |
+|---|---|---|
+| `QAECHI_GRADE_PROVIDER` | `QAECHI_LLM_PROVIDER` | Provider for the grade |
+| `QAECHI_GRADE_MODEL` | `QAECHI_LLM_MODEL` with the same provider, else that provider's default | Model for the grade |
+
+- The grade model sees the source text, so it needs the same data agreement as extraction. A
+  separate grade sends each document's text to that provider.
+- A `no` from the grade sends the document through extraction once more with the full text, so
+  the grade model is part of the [cache key](caching-and-rate-limits.md): changing it does not
+  return results graded by the old one.
+- `/health` shows `grade_provider` and `grade_model`. Metrics label each call with its provider
+  and model, so the grade's cost shows on its own.
+
 ## The options compared
 
 Prices are standard-tier USD per 1M tokens, input / output, from the providers' pricing
 pages in **November 2026**. They change often; check
-[OpenAI](https://developers.openai.com/api/docs/pricing) and
+[OpenAI](https://developers.openai.com/api/docs/pricing),
+[Claude](https://platform.claude.com/docs/en/about-claude/pricing) and
 [Gemini](https://aistudio.google.com/docs/pricing) before you budget.
 
 | Option | Example models | Cost | Strengths | Trade-offs |
 |---|---|---|---|---|
 | **Local, open weights** | `qwen3.8:27b`, `nemotron-3.5-lightning` (Ollama) | Free (your hardware) | Documents never leave the machine; no rate limits; no per-token bill | Needs ~20 GB+ of GPU/unified memory for good models; slower on CPU; quality below frontier models on messy layouts |
 | **Gemini free tier** | `gemini-3.5-flash-lite`, `gemini-3.8-flash` | Free, rate-limited | Strong quality for free; long context; zero setup beyond a key | Content used to improve Google's products; per-project rate limits; models and quotas change without notice |
-| **Low-cost paid** | `gpt-6-luna` ($0.10 / $0.50), `gemini-3.5-flash-lite` paid ($0.30 / $2.50), `gpt-4o-mini` ($0.15 / $0.60, current default) | Cents per hundred pages | Cheap at volume; no training on your data; higher rate limits | Can miss values in dense tables or long contracts |
-| **Balanced paid** | `gpt-6.1-terra` ($1 / $5), `gemini-3.8-flash` paid ($0.75 / $3.75 until Dec 31, 2026) | Low | Good accuracy on tables and multi-page documents | Costs add up on large batches |
-| **High accuracy paid** | `gpt-6.2-sol` ($2 / $10), `gpt-6.2-astra` ($8 / $40) | Highest | Best on ambiguous wording, cross-page references and messy scans turned to text | 10 to 80 times the cost of the low-cost tier; slower |
-
-!!! note "Claude"
-    Claude models are not supported yet. Anthropic's OpenAI-compatible endpoint is meant for
-    testing and does not enforce tool schemas, so qaechi-parser does not rely on it. "More model
-    providers" is on the [roadmap](https://github.com/qaechi/qaechi-parser#roadmap).
+| **Low-cost paid** | `gpt-6-luna` ($0.10 / $0.50), `claude-haiku-5-5` ($0.10 / $0.50), `gemini-3.5-flash-lite` paid ($0.30 / $2.50), `gpt-4o-mini` ($0.15 / $0.60, current default) | Cents per hundred pages | Cheap at volume; no training on your data; higher rate limits | Can miss values in dense tables or long contracts |
+| **Balanced paid** | `gpt-6.1-terra` ($1 / $5), `claude-sonnet-5-5` ($2 / $10), `gemini-3.8-flash` paid ($0.75 / $3.75 until Dec 31, 2026) | Low | Good accuracy on tables and multi-page documents | Costs add up on large batches |
+| **High accuracy paid** | `gpt-6.2-sol` ($2 / $10), `claude-opus-5-5` ($4 / $20), `gpt-6.2-astra` ($8 / $40), `claude-fable-5-2` ($8 / $40) | Highest | Best on ambiguous wording, cross-page references and messy scans turned to text | 10 to 80 times the cost of the low-cost tier; slower |
 
 Whatever you pick, qaechi-parser's checks still apply: every quote is matched verbatim against
 the source, and each value is held against its own quote. A value with no quote, or one its quote
@@ -178,7 +239,7 @@ silently wrong numbers.
 | Domain | Typical documents | Recommendation |
 |---|---|---|
 | **Finance and accounting** | Ledgers, invoices, statements | Parser plugins for recurring layouts. Models: local or `gemini-3.8-flash`; step up to `gpt-6.1-terra` if totals or line items come back `null`. |
-| **Legal** | Contracts, amendments, NDAs | Local first. If accuracy is short, a paid tier with no training on your data (`gpt-6.1-terra` or `gpt-6.2-sol`). Never a free tier. |
+| **Legal** | Contracts, amendments, NDAs | Local first. If accuracy is short, grade with a paid model, then extract with one under a data agreement you accept (`claude-sonnet-5-5`, `gpt-6.1-terra` or `gpt-6.2-sol`). Never a free tier. |
 | **Healthcare, HR, public sector** | Records with personal data | Local only, unless your compliance team approves a provider. |
 | **Sales and marketing** | Decks, proposals, brochures | Gemini free tier; `gpt-6-luna` when you need volume without rate limits. |
 | **Operations and logistics** | Spreadsheets, delivery notes, forms | Parser plugins for stable forms; low-cost tier for the rest. |
@@ -191,7 +252,8 @@ silently wrong numbers.
 | Try qaechi-parser today, for free | Gemini free tier with non-sensitive files, or no key at all (stub mode) |
 | Keep every document private | Local model through Ollama |
 | Lowest cost at high volume | `gpt-6-luna`, or a local model if you own the hardware |
-| Highest accuracy on hard documents | `gpt-6.2-sol`; `gpt-6.2-astra` for the hardest cases |
+| Highest accuracy on hard documents | `claude-opus-5-5` or `gpt-6.2-sol`; `claude-fable-5-2` or `gpt-6.2-astra` for the hardest cases |
+| Local extraction with a stronger check | Extract with Ollama, [grade with a paid model](#grade-model) |
 | Reproducible results across months | Pin an exact model ID in `QAECHI_LLM_MODEL` and re-test before you change it |
 
 ## Measured: small local models on a CPU { #measured }

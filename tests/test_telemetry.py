@@ -108,9 +108,9 @@ def test_model_calls_record_tokens_and_time(otel, monkeypatch):
             raise RuntimeError("cut")
 
     reader, _ = otel
-    monkeypatch.setattr(llm, "provider", lambda: Provider())
+    monkeypatch.setattr(llm, "provider", lambda role="extract": Provider())
     llm.structured(Answer, "s", "u")
-    monkeypatch.setattr(llm, "provider", lambda: Broken())
+    monkeypatch.setattr(llm, "provider", lambda role="extract": Broken())
     with pytest.raises(RuntimeError):
         llm.structured(Answer, "s", "u")
 

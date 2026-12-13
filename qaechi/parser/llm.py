@@ -47,13 +47,17 @@ def check_embed_count(count: int) -> None:
             f"{count:,} chunks to embed, over the {limit:,} limit (QAECHI_EMBED_MAX_CHUNKS).")
 
 
-def provider() -> Provider:
-    return providers.get()
+def provider(role: str = "extract") -> Provider:
+    return providers.get(role)
 
 
-def structured(schema: type[T], system: str, user: str) -> T:
-    """One chat call answering with `schema`, under the rate limit, sized by the message text."""
-    p = provider()
+def structured(schema: type[T], system: str, user: str, role: str = "extract") -> T:
+    """One chat call answering with `schema`, under the rate limit, sized by the message text.
+
+    `role` picks the provider and model: `extract`, or `grade` for the groundedness grade,
+    which QAECHI_GRADE_PROVIDER and QAECHI_GRADE_MODEL can send elsewhere.
+    """
+    p = provider(role)
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     run = _measured(lambda: p.structured(schema, messages), "chat", p.name, p.model())
     return ratelimit.call(run, kind="chat", model=p.model(), chars=len(system) + len(user),

@@ -7,6 +7,9 @@
 The grader is also an LLM, so its errors correlate with the extractor's. Base hard
 decisions on deterministic checks (quote_check, arithmetic) on the caller side.
 No key means 'unknown', never an optimistic 'yes'.
+
+QAECHI_GRADE_PROVIDER and QAECHI_GRADE_MODEL send the grade to another model than the
+extraction, for example a stronger paid one that reads the short claim list on its own.
 """
 
 from __future__ import annotations
@@ -46,14 +49,14 @@ def claims(out: ParseOutput) -> list[str]:
 
 def grade(out: ParseOutput, chunks: list[Chunk]) -> Groundedness:
     rows = claims(out)
-    if not rows or not chunks or not config.llm_available():
+    if not rows or not chunks or not config.llm_available("grade"):
         return "unknown"
     context = "\n\n".join(c.content for c in chunks)
     try:
         llm.check_input_chars(context, "grade")
         verdict = llm.structured(
             Verdict, GRADE_SYSTEM_PROMPT,
-            f"Source:\n{fence(context)}\n\nValues:\n" + "\n".join(rows))
+            f"Source:\n{fence(context)}\n\nValues:\n" + "\n".join(rows), role="grade")
     except Exception:  # noqa: BLE001 - a failed grade must not fail the job
         log.exception("grade failed, leaving it unknown")
         return "unknown"

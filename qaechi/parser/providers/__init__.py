@@ -7,8 +7,10 @@
 A provider turns chat messages into an instance of a Pydantic schema. Rate limits,
 input limits and error codes stay in `llm`, so every provider gets them the same way.
 
-QAECHI_LLM_PROVIDER picks one: `openai` (default; any OpenAI-compatible server) or
-`ollama` (Ollama's own API, which can size the context per request).
+QAECHI_LLM_PROVIDER picks one: `openai` (default; any OpenAI-compatible server), `ollama`
+(Ollama's own API, which can size the context per request), `anthropic` (Claude through the
+Anthropic SDK) or `azure` (Azure OpenAI). QAECHI_GRADE_PROVIDER can send the groundedness
+grade to another one; each role gets its own provider object.
 """
 
 from __future__ import annotations
@@ -27,7 +29,7 @@ from .check import Check
 T = TypeVar("T", bound=BaseModel)
 
 log = logging.getLogger(__name__)
-_warned: set[str] = set()
+_warned: set[tuple[str, str]] = set()
 
 
 class UnknownProvider(ValueError):
@@ -36,6 +38,7 @@ class UnknownProvider(ValueError):
 
 class Provider(Protocol):
     name: str
+    role: str
 
     def model(self) -> str:
         """Model ID sent to the provider."""
@@ -73,18 +76,36 @@ def counting() -> Iterator[list[int]]:
         _usage.reset(token)
 
 
-def get() -> Provider:
-    name = config.llm_provider()
+_providers: dict[tuple[str, str], Provider] = {}
+
+
+def _make(name: str, role: str) -> Provider:
     if name == "openai":
-        from .openai import PROVIDER
-    elif name == "ollama":
-        from .ollama import PROVIDER
-    else:
+        from .openai import OpenAIProvider
+        return OpenAIProvider(role)
+    if name == "ollama":
+        from .ollama import OllamaProvider
+        return OllamaProvider(role)
+    if name == "anthropic":
+        from .anthropic import AnthropicProvider
+        return AnthropicProvider(role)
+    from .azure import AzureProvider
+    return AzureProvider(role)
+
+
+def get(role: str = "extract") -> Provider:
+    """The provider for `extract` (QAECHI_LLM_PROVIDER) or `grade` (QAECHI_GRADE_PROVIDER)."""
+    name = config.llm_provider(role)
+    if name not in config.LLM_PROVIDERS:
         # A typo must not quietly send documents to the default cloud provider.
-        if name not in _warned:
-            _warned.add(name)
-            log.warning("QAECHI_LLM_PROVIDER=%s is not one of %s; model extraction is off",
-                        name, ", ".join(config.LLM_PROVIDERS))
+        setting = "QAECHI_GRADE_PROVIDER" if role == "grade" else "QAECHI_LLM_PROVIDER"
+        if (setting, name) not in _warned:
+            _warned.add((setting, name))
+            log.warning("%s=%s is not one of %s; model extraction is off",
+                        setting, name, ", ".join(config.LLM_PROVIDERS))
         raise UnknownProvider(
-            f"QAECHI_LLM_PROVIDER={name} is not one of {', '.join(config.LLM_PROVIDERS)}")
-    return PROVIDER
+            f"{setting}={name} is not one of {', '.join(config.LLM_PROVIDERS)}")
+    key = (name, role)
+    if key not in _providers:
+        _providers[key] = _make(name, role)
+    return _providers[key]

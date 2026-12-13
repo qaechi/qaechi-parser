@@ -71,7 +71,7 @@ qaechi-parser parse examples/ledger.csv --doc-type ledger
 }
 ```
 
-Ask an LLM for free-form fields (needs `pip install "qaechi-parser[all]"` and `OPENAI_API_KEY`):
+Ask an LLM for free-form fields (needs `pip install "qaechi-parser[all]"` and a model: `OPENAI_API_KEY`, or a local Ollama model, Claude or Azure OpenAI as in [Choosing an LLM](https://qaechi.github.io/qaechi-parser/latest/models/)):
 
 ```bash
 qaechi-parser parse contract.pdf --doc-type contract \
@@ -282,8 +282,10 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_SOURCE_S3` | | read sources from `s3://bucket/prefix` (`[s3]` extra; AWS credentials from the standard chain). Wins over the two above |
 | `QAECHI_S3_ENDPOINT_URL` | | for S3-compatible stores (MinIO, Cloudflare R2, Supabase Storage). Unset for AWS S3 |
 | `OPENAI_API_KEY` | | enables model-based extraction and grading |
-| `QAECHI_LLM_PROVIDER` | `openai` | `openai` (any OpenAI-compatible server) or `ollama` (local models; sizes the context to each document) |
-| `QAECHI_LLM_MODEL` | `gpt-4o-mini`, `qwen3.8:27b` with `ollama` | |
+| `QAECHI_LLM_PROVIDER` | `openai` | `openai` (any OpenAI-compatible server), `ollama` (local models; sizes the context to each document), `anthropic` (Claude) or `azure` (Azure OpenAI) |
+| `QAECHI_LLM_MODEL` | `gpt-4o-mini`, `qwen3.8:27b` with `ollama`, `claude-opus-5-5` with `anthropic` | the deployment name with `azure` |
+| `QAECHI_LLM_EFFORT` | `low` | how much Claude thinks before answering (`anthropic`) |
+| `QAECHI_GRADE_PROVIDER` / `QAECHI_GRADE_MODEL` | extraction's | grade on another model, for example local extraction with a paid grade |
 | `QAECHI_OLLAMA_URL` / `QAECHI_OLLAMA_MAX_CTX` | `http://localhost:11434` / model maximum | Ollama server, and a context cap for machines with less memory |
 | `QAECHI_OLLAMA_CONCURRENCY` | `1` | Ollama calls at a time per process (RPM/TPM limits do not apply to Ollama) |
 | `QAECHI_LLM_THINK` | `off` | `on` or a level (`low`, `high`) for Ollama models that can reason before answering |
@@ -365,7 +367,8 @@ extras). For the whole stack (Kafka, PostgreSQL, parser workers, sink, batch, Gr
 ## Roadmap
 
 - [ ] Postgres / pgvector store
-- [ ] More model providers
+- [x] More model providers: Ollama, Claude, Azure OpenAI
+- [ ] Claude on Amazon Bedrock, Google Vertex AI and Microsoft Foundry
 - [x] OCR for scanned PDF pages and images (Tesseract)
 - [ ] Evaluation harness with golden sets
 

@@ -36,8 +36,9 @@ Turn it on with `QAECHI_CACHE=on`. Before extracting, qaechi-parser computes a k
 - the extraction settings: model (`QAECHI_LLM_MODEL`), prompt version, retrieval settings and
   plugin versions,
 - where the model runs: the provider and server address when they are not the default OpenAI API
-  (without user, password or query), and `QAECHI_LLM_THINK` for Ollama. The same model name on
-  another server can be another build of the model,
+  (without user, password or query), `QAECHI_LLM_THINK` for Ollama and `QAECHI_LLM_EFFORT` for
+  Claude. The same model name on another server can be another build of the model,
+- the [grade model](models.md#grade-model), when it differs from the extraction model,
 - the qaechi-parser version, so an upgrade never serves a result made by older code.
 
 Change any of these and the key changes, so a stale entry is never served.

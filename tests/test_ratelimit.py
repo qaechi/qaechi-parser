@@ -192,7 +192,7 @@ def test_structured_goes_through_the_limiter(monkeypatch):
     monkeypatch.setattr(llm.telemetry, "record_llm_call", lambda *a: calls.append(a))
 
     monkeypatch.setattr(ratelimit, "call", fake_call)
-    monkeypatch.setattr(openai, "chat_model", lambda: Chat())
+    monkeypatch.setattr(openai, "chat_model", lambda model=None: Chat())
     monkeypatch.setenv("QAECHI_LLM_MODEL", "some-model")
     out = llm.structured(Answer, "abc", "defgh")
     assert out == Answer(n=2)
