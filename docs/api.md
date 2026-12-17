@@ -679,6 +679,7 @@ Checks the setup and prints one line per part, with what to do under any line th
 |---|---|
 | `LLM` | Provider, model, and that the server answers. Ollama: the model is downloaded, its context and whether it can reason. OpenAI-compatible: the key is accepted and the model is listed |
 | `Retrieval` | Whether `QAECHI_RETRIEVE` can work with the provider |
+| `Masking` | Whether ID numbers leave with the documents. `warn` when a model is external and `QAECHI_MASK_FOR_MODEL` is off |
 | `Source` | Where the service reads documents from |
 | `Cache`, `Rate` | The result cache and the rate limit backends |
 

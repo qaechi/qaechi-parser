@@ -28,6 +28,16 @@ def _field(text: str) -> dict[str, str]:
     return {"name": name, "kind": kind or "text", "description": description}
 
 
+def _masking_ready() -> bool:
+    """Masking that cannot work stops the command instead of failing every job."""
+    from .pipeline.masking import setup_error
+
+    problem = setup_error()
+    if problem:
+        print(f"QAECHI_MASK_FOR_MODEL is on, but {problem[0]}: {problem[1]}", file=sys.stderr)
+    return problem is None
+
+
 def _serve(args: argparse.Namespace) -> int:
     try:
         import fastapi  # noqa: F401
@@ -35,6 +45,8 @@ def _serve(args: argparse.Namespace) -> int:
     except ImportError:
         print("The HTTP service needs the server extra: pip install 'qaechi-parser[server]'",
               file=sys.stderr)
+        return 2
+    if not _masking_ready():
         return 2
 
     from . import logs
@@ -56,12 +68,16 @@ def _worker(args: argparse.Namespace) -> int:
     if not config.kafka_bootstrap_servers():
         print("Set QAECHI_KAFKA_BOOTSTRAP_SERVERS (for example kafka:9092).", file=sys.stderr)
         return 2
+    if not _masking_ready():
+        return 2
     return worker.run(args.processes or config.worker_processes())
 
 
 def _parse(args: argparse.Namespace) -> int:
     from .pipeline import parse_file
 
+    if not _masking_ready():
+        return 2
     result = parse_file(args.file, args.doc_type, fields=[_field(f) for f in args.field],
                         lines=args.lines, period=args.period, source_kind=args.source_kind)
     print(json.dumps(result.model_dump(mode="json", by_alias=True), ensure_ascii=False, indent=2))

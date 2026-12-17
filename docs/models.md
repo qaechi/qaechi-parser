@@ -21,6 +21,7 @@ without sending a prompt, says what to fix, and exits with code 2 when something
 ```text
 LLM        ok    ollama  qwen3.8:27b  256K context, thinking off
 Retrieval  off
+Masking    off
 Source     ok    local
 Cache      off
 Rate       off
@@ -195,6 +196,8 @@ qaechi-parser doctor                           # adds a Grade line for the secon
 
 - The grade model sees the source text, so it needs the same data agreement as extraction. A
   separate grade sends each document's text to that provider.
+- `QAECHI_MASK_FOR_MODEL=external` replaces ID numbers before text goes to an external model and
+  puts them back in the answer. With local extraction and a paid grade, only the grade is covered.
 - A `no` from the grade sends the document through extraction once more with the full text, so
   the grade model is part of the [cache key](caching-and-rate-limits.md): changing it does not
   return results graded by the old one.

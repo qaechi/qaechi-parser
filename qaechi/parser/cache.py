@@ -209,6 +209,9 @@ def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
             extractor["hiddenText"] = config.hidden_text()
         if not config.instruction_check():
             extractor["instructionCheck"] = False
+        if config.mask_for_model() != "off":
+            extractor["maskForModel"] = config.mask_for_model()
+            extractor["maskKinds"] = sorted(set(config.mask_kinds()))
         from .pipeline.ocr import OcrSettings, is_image
 
         ocr = OcrSettings.from_config()

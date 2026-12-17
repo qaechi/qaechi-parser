@@ -36,7 +36,7 @@ def fake_llm(monkeypatch):
     """Model-based extraction without a model: a fixed answer with a quote."""
     calls = []
 
-    def run_llm(document_id, fields, lines, chunks):
+    def run_llm(document_id, fields, lines, chunks, masking=None):
         calls.append(document_id)
         prov = Provenance(document_id=document_id, quote="Party: Acme Corp", page=1)
         return ParseOutput(fields={"party": FieldValue(value="Acme Corp", confidence=0.9,
@@ -44,7 +44,7 @@ def fake_llm(monkeypatch):
 
     monkeypatch.setattr(config, "llm_available", lambda role="extract": True)
     monkeypatch.setattr(nodes.ex, "run_llm", run_llm)
-    monkeypatch.setattr(nodes, "grade", lambda out, ctx: "yes")
+    monkeypatch.setattr(nodes, "grade", lambda out, ctx, masking=None: "yes")
     return calls
 
 

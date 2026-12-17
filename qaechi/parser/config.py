@@ -115,6 +115,27 @@ def instruction_check() -> bool:
     return (_get("QAECHI_INSTRUCTION_CHECK") or "on").lower() not in ("0", "false", "off", "no")
 
 
+MASK_KINDS = ("rrn", "frn", "brn", "crn", "card", "account", "passport", "license", "secret")
+
+
+def mask_for_model() -> str:
+    """off (default), external or always: swap ID numbers for placeholders before a model call
+    (masking.py). `external` leaves local servers alone. A typo means always, the safe side."""
+    value = (_get("QAECHI_MASK_FOR_MODEL") or "off").lower()
+    if value in ("off", "0", "false", "no"):
+        return "off"
+    return value if value == "external" else "always"
+
+
+def mask_kinds() -> tuple[str, ...]:
+    """What QAECHI_MASK_FOR_MODEL covers. Phone numbers and email addresses are left out by
+    default, because the contact person of a document is often a field to extract."""
+    value = _get("QAECHI_MASK_KINDS")
+    if value is None:
+        return MASK_KINDS
+    return tuple(k.strip().lower() for k in value.split(",") if k.strip())
+
+
 # OCR for scanned PDF pages and image files. Off unless QAECHI_OCR=tesseract.
 OCR_ENGINES = ("off", "tesseract")
 
@@ -252,6 +273,52 @@ def public_endpoint(url: str | None) -> str | None:
     if parts.port:
         host += f":{parts.port}"
     return f"{parts.scheme}://{host}{parts.path.rstrip('/')}"
+
+
+def is_local(url: str) -> bool:
+    """Is this server on this machine or a private network, judged by its address alone?
+
+    No DNS lookup: a public-looking name counts as external even if it resolves to a private
+    address. A bare name (`ollama` in a compose file) can only be a local one.
+    """
+    import ipaddress
+    from urllib.parse import urlsplit
+
+    try:
+        host = (urlsplit(url).hostname or "").rstrip(".").lower()
+    except ValueError:
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        if host == "" or host.isdigit():  # http://134744072 is 8.8.8.8
+            return False
+        return "." not in host or host.endswith((".localhost", ".internal", ".local"))
+    return ip.is_loopback or ip.is_private
+
+
+def external(destination: str) -> bool:
+    """Does a call for `extract`, `grade` or `embed` leave this machine and its private network?"""
+    if destination == "embed":
+        provider, own = embedding_provider(), embedding_base_url()
+    else:
+        provider, own = llm_provider(destination), None
+        if provider == "ollama" and llm_model(destination).endswith(("-cloud", ":cloud")):
+            return True  # Ollama passes these models on to ollama.com, whatever its own address
+    if own:
+        urls = [own]
+    elif provider == "ollama":
+        urls = [ollama_url()]
+    elif provider == "anthropic":
+        urls = [anthropic_base_url()]
+    elif provider == "azure":
+        urls = [azure_endpoint()]
+    else:
+        # langchain-openai also reads the older OPENAI_API_BASE.
+        urls = [_get("OPENAI_BASE_URL"), _get("OPENAI_API_BASE")]
+    known = [u for u in urls if u]
+    # No address means the provider's public API.
+    return not known or not all(is_local(u) for u in known)
 
 
 def llm_endpoint(role: str = "extract") -> str | None:

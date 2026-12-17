@@ -20,6 +20,7 @@ from ..errors import InvalidRequest
 from ..registry import ParseInput, ParseOutput, ParserSpec
 from ..schemas import FieldKind, FieldSpec, FieldValue, LineItem, Provenance
 from .chunk import Chunk
+from .masking import PROMPT_RULE, Masking
 from .prompts import EXTRACT_SYSTEM_PROMPT, fence
 from .verbatim import find_chunk, iso_date
 
@@ -82,13 +83,19 @@ def cite(document_id: str, item: Cited | None, value: Any,
 
 
 def run_llm(document_id: str, fields: list[FieldSpec], lines: bool,
-            chunks: list[Chunk]) -> ParseOutput:
+            chunks: list[Chunk], masking: Masking | None = None) -> ParseOutput:
+    """With `masking` the model reads placeholders; quotes are still checked against `chunks`."""
     if not fields and not lines:
         raise InvalidRequest("nothing to extract: pass `fields` or set `lines` to true")
-    context = "\n\n".join(c.content for c in chunks)
+    sent = masking.chunks(chunks) if masking else chunks
+    context = "\n\n".join(c.content for c in sent)
     llm.check_input_chars(context, "extract")
-    data = llm.structured(output_model(fields, lines), EXTRACT_SYSTEM_PROMPT, fence(context))
-    return to_output(document_id, fields, lines, data, chunks)
+    prompt = EXTRACT_SYSTEM_PROMPT + (PROMPT_RULE if masking else "")
+    data = llm.structured(output_model(fields, lines), prompt, fence(context))
+    notes = masking.restore(data, [f.name for f in fields], lines) if masking else []
+    out = to_output(document_id, fields, lines, data, chunks)
+    out.notes.extend(notes)
+    return out
 
 
 def to_output(document_id: str, fields: list[FieldSpec], lines: bool, data: BaseModel,

@@ -132,6 +132,8 @@ def _install(tracer: Any, meter: Any) -> None:
                                        description="Characters no one can see, by reason"),
         "instructions": meter.create_counter("qaechi.security.instructions", unit="{page}",
                                              description="Pages with instruction-like text"),
+        "masked": meter.create_counter("qaechi.security.masked", unit="{value}",
+                                       description="ID numbers covered, by kind and stage"),
     })
 
 
@@ -206,6 +208,13 @@ def record_security(hidden: Any, instruction_pages: dict[int, int]) -> None:
         _m["hidden"].add(h.chars, {"reason": h.reason})
     if instruction_pages:
         _m["instructions"].add(len(instruction_pages))
+
+
+def record_masked(counts: dict[str, int], stage: str = "model") -> None:
+    """Distinct ID numbers covered in one document, by kind."""
+    if _m:
+        for kind, n in counts.items():
+            _m["masked"].add(n, {"kind": kind, "stage": stage})
 
 
 def record_message(outcome: str) -> None:

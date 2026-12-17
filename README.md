@@ -162,6 +162,29 @@ void". `notes` names their pages and the grade cannot stay `yes`
 (`QAECHI_INSTRUCTION_CHECK=off` turns this off). DOCX, XLSX and PPTX files that unpack past
 the HWPX limits (64 MB a part, 256 MB in all, or compressed more than 200 to 1) are refused.
 
+#### ID numbers and external models
+
+With `QAECHI_MASK_FOR_MODEL=external` (the `security` extra), ID numbers are replaced before text
+goes to a model outside your network, for extraction, grading and embeddings alike. The model reads
+`사업자등록번호: [BRN#1]` and answers `[BRN#1]`; the parser puts the number back and then checks
+the quote against the page as usual. A field that asks for the number itself still works, as long
+as its kind is `text`: the model cannot answer an `integer` field with a mark.
+
+| `QAECHI_MASK_FOR_MODEL` | Effect |
+|---|---|
+| `off` (default) | Text goes out as it is. `doctor` warns when a model is external |
+| `external` | Covers calls to a public address. A server on localhost, a private IP address or a bare host name such as `ollama` gets the text as it is |
+| `always` | Covers every call, local models too |
+
+Covered by default: resident, foreigner, business and corporate registration numbers, card,
+account, passport and driver's license numbers, and keys or tokens. `QAECHI_MASK_KINDS` changes the
+list; add `phone` and `email` there. Names and addresses are **not** covered, and neither are
+numbers inside a field description you send. `notes` says how many were covered:
+`masked for the model: 1 rrn, 2 brn`. When the model changes a mark or makes one up, that value is
+`null` with a note. The result, the cache and the database hold the real numbers as before.
+
+If you turn on LangSmith tracing, it records the whole pipeline state, real numbers included.
+
 ### 3. Chunk: how pages are cut
 
 | Rule | Why |
@@ -321,6 +344,8 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_HTML_MAIN` | `auto` | `auto` leaves page navigation and chrome out of HTML, `off` reads the whole page |
 | `QAECHI_HIDDEN_TEXT` | `drop` | text no one can see: `drop` leaves it out of what the model reads, `report` keeps it, both write a note; `keep` does not look |
 | `QAECHI_INSTRUCTION_CHECK` | `on` | `off` stops looking for text that addresses the model |
+| `QAECHI_MASK_FOR_MODEL` | `off` | `external` replaces ID numbers before text goes to a model outside your network, `always` before every model call (`security` extra) |
+| `QAECHI_MASK_KINDS` | `rrn,frn,brn,crn,card,account,passport,license,secret` | what is replaced; `phone` and `email` can be added |
 | `QAECHI_OCR` | `off` | `tesseract` reads scanned PDF pages and image files (`ocr` extra and Tesseract) |
 | `QAECHI_OCR_LANG` / `QAECHI_OCR_DPI` | `kor+eng` / `300` | Tesseract languages, PDF render resolution (150 to 600) |
 | `QAECHI_OCR_MAX_PAGES` / `QAECHI_OCR_PAGE_TIMEOUT_SECONDS` | `50` / `60` | pages read by OCR per document, seconds per page |
@@ -340,6 +365,7 @@ All variables: [`.env.example`](https://github.com/qaechi/qaechi-parser/blob/mai
 | `ocr` | OCR for scanned PDF pages and images: pytesseract, numpy, Pillow, pypdfium2. Needs the Tesseract program (`apt install tesseract-ocr tesseract-ocr-kor`). Not in `all` |
 | `pymupdf` | Optional PDF engine: PyMuPDF and pymupdf4llm. **AGPL-3.0**, see below |
 | `llm` | LLM extraction, grading, LangGraph |
+| `security` | Replaces ID numbers before model calls ([qaechi-security](https://github.com/qaechi/qaechi-security)) |
 | `otel` | OpenTelemetry metrics and traces ([Observability](https://qaechi.github.io/qaechi-parser/latest/observability/)) |
 | `kafka` | queue mode: `qaechi-parser worker` and `POST /jobs` publishing to Kafka ([Queue mode](https://qaechi.github.io/qaechi-parser/latest/queue-mode/)) |
 | `postgres`, `mysql`, `mongodb` | Job and result store shared by the API and workers: PostgreSQL (incl. Supabase, Neon), MySQL or MariaDB, MongoDB (incl. Atlas). Install the one you run |

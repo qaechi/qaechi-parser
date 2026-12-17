@@ -20,7 +20,7 @@ from ..providers import embeddings
 from ..schemas import Extraction, QuoteCheck
 from ..store import get_store, now
 from . import extract as ex
-from . import hidden, instructions
+from . import hidden, instructions, masking
 from . import index as vector
 from .chunk import chunk_pages
 from .grade import grade
@@ -101,7 +101,18 @@ def load_pages(state: PipelineState) -> dict[str, Any]:
 
 def chunk(state: PipelineState) -> dict[str, Any]:
     req = state["req"]
-    return {"chunks": chunk_pages(state["pages"], req.doc_type, req.period)}
+    chunks = chunk_pages(state["pages"], req.doc_type, req.period)
+    calls: tuple[masking.Destination, ...] = ("extract", "grade", "embed")
+    if any(masking.needed(call) for call in calls):
+        table = masking.Masking()
+        table.learn(chunks)
+        return {"chunks": chunks, "masking": table}
+    return {"chunks": chunks}
+
+
+def _masking(state: PipelineState, call: masking.Destination) -> masking.Masking | None:
+    """The job's table when this call leaves without ID numbers, else None."""
+    return state["masking"] if masking.needed(call) else None
 
 
 def index(state: PipelineState) -> dict[str, Any]:
@@ -113,7 +124,9 @@ def index(state: PipelineState) -> dict[str, Any]:
         log.warning("QAECHI_RETRIEVE is on, but %s; sending every chunk instead", reason)
         return {}
     try:
-        stored = vector.index.store(state["req"].document_id, state["chunks"])
+        table = _masking(state, "embed")
+        chunks = table.chunks(state["chunks"]) if table else state["chunks"]
+        stored = vector.index.store(state["req"].document_id, chunks)
         log.info("indexed %d chunks", stored)
     except Exception:  # noqa: BLE001
         log.warning("indexing failed, extraction continues", exc_info=True)
@@ -136,7 +149,7 @@ def extract(state: PipelineState) -> dict[str, Any]:
                 "context": []}
     context = state.get("context", [])
     t0 = time.monotonic()
-    out = ex.run_llm(req.document_id, req.fields, req.lines, context)
+    out = ex.run_llm(req.document_id, req.fields, req.lines, context, _masking(state, "extract"))
     log.info("llm extraction done in %.1fs over %d chunks", time.monotonic() - t0, len(context))
     return {"output": out}
 
@@ -144,7 +157,8 @@ def extract(state: PipelineState) -> dict[str, Any]:
 def grade_node(state: PipelineState) -> dict[str, Any]:
     if state["route"] == "stub":
         return {"verdict": "unknown"}
-    return {"verdict": grade(state["output"], state.get("context", []))}
+    return {"verdict": grade(state["output"], state.get("context", []),
+                             _masking(state, "grade"))}
 
 
 def after_grade(state: PipelineState) -> Literal["rewrite", "save"]:
@@ -208,6 +222,13 @@ def save(state: PipelineState) -> dict[str, Any]:
                          if route == "llm" and config.instruction_check() else {})
     if hidden_found or instruction_pages:
         telemetry.record_security(hidden_found, instruction_pages)
+
+    table = state.get("masking")
+    covered = table.counts() if table else {}
+    masked_note = masking.note(covered)
+    if masked_note:
+        notes.append(masked_note)
+        telemetry.record_masked(covered)
 
     groundedness = state.get("verdict", "unknown")
     read_by_ocr = [(name, fv) for name, fv in _cited(out) if fv.provenance and fv.provenance.ocr]

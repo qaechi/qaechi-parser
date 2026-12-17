@@ -7,6 +7,7 @@
     LLM        ok    ollama  qwen3.8:27b  256K context, thinking off
     Grade      ok    anthropic  claude-sonnet-5-5  effort low
     Retrieval  off
+    Masking    ok    external  grading: rrn,frn,brn,crn,card,account,passport,license,secret
     Source     ok    local
     Cache      off
     Rate       off
@@ -58,6 +59,31 @@ def grade(timeout: float = TIMEOUT_SECONDS) -> Check | None:
     return Check("Grade", result.state, result.summary, result.hint)
 
 
+def masking(timeout: float = TIMEOUT_SECONDS) -> Check:
+    """Do ID numbers leave this machine with the documents?"""
+    from .pipeline import masking as m
+
+    uses = {"extraction": "extract", "grading": "grade"}
+    if config.retrieve_enabled():
+        uses["embeddings"] = "embed"
+    uses = {k: v for k, v in uses.items() if v == "embed" or config.llm_available(v)}
+    outside = [k for k, v in uses.items() if config.external(v)]
+    mode = config.mask_for_model()
+    if mode == "off":
+        if not outside:
+            return Check("Masking", "off", "")
+        return Check("Masking", "warn", f"ID numbers go out as they are ({', '.join(outside)})",
+                     "QAECHI_MASK_FOR_MODEL=external covers them; "
+                     f"needs {m.INSTALL}")
+    problem = m.setup_error()
+    if problem:
+        return Check("Masking", "fail", f"{mode}  {problem[0]}", problem[1])
+    covered = [k for k, v in uses.items() if m.needed(v)]
+    return Check("Masking", "ok", f"{mode}  " + (
+        f"{', '.join(covered)}: {','.join(config.mask_kinds())}" if covered
+        else "every model is local, nothing to cover"))
+
+
 def _local_ollama(timeout: float) -> bool:
     try:
         import httpx
@@ -81,7 +107,8 @@ def source() -> Check:
 
 def run(timeout: float = TIMEOUT_SECONDS) -> list[Check]:
     graded = grade(timeout)
-    return [llm(timeout), *([graded] if graded else []), retrieval(timeout), source(),
+    return [llm(timeout), *([graded] if graded else []), retrieval(timeout),
+            masking(timeout), source(),
             _backend("Cache", cache.backend_name(), "QAECHI_CACHE and QAECHI_REDIS_URL"),
             _backend("Rate", ratelimit.backend_name(), "QAECHI_LLM_RPM, QAECHI_LLM_TPM and "
                      "QAECHI_REDIS_URL")]
