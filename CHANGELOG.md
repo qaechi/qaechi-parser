@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.15.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.14.0...qaechi-parser-v2.15.0) (2026-12-17)
+
+
+### Features
+
+* replace ID numbers before text goes to an external model, and put them back in the answer ([#86](https://github.com/qaechi/qaechi-parser/issues/86)) ([f771379](https://github.com/qaechi/qaechi-parser/commit/f7713799397046723729e7afebcd0840a71f2f49))
+
 ## [2.14.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.13.0...qaechi-parser-v2.14.0) (2026-12-13)
 
 
