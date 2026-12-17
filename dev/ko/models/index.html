@@ -1694,9 +1694,10 @@ Gemini API 무료 등급을 쓰세요. 유료 모델로 바꾸는 건 <em>내 �
 확인해 고칠 점을 알려 주며, 실패한 항목이 있으면 종료 코드 2로 끝납니다.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>LLM        ok    ollama  qwen3.8:27b  256K context, thinking off
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Retrieval  off
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Source     ok    local
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Cache      off
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Rate       off
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Masking    off
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Source     ok    local
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Cache      off
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Rate       off
 </span></code></pre></div>
 <p><code>QAECHI_LLM_PROVIDER</code>로 모델에 연결하는 방식을 고릅니다.</p>
 <table>
@@ -1982,6 +1983,8 @@ Sonnet 5.5, Fable 5.1과 5.2)에서는 API가 거절된 요청을 Anthropic이 �
 <ul>
 <li>판정 모델도 원문을 읽으므로 추출과 같은 수준의 데이터 약정이 필요합니다. 판정을 분리하면
   문서마다 원문이 그 공급자로 갑니다.</li>
+<li><code>QAECHI_MASK_FOR_MODEL=external</code>이면 외부 모델로 보내기 전에 식별번호를 자리표시로 바꾸고, 답에서 원래
+  번호로 되돌립니다. 추출은 로컬, 판정만 유료라면 판정 호출에만 적용합니다.</li>
 <li>판정이 <code>no</code>면 원문 전체로 한 번 더 추출하므로, 판정 모델도 <a href="../caching-and-rate-limits/">캐시 키</a>에
   들어갑니다. 판정 모델을 바꾸면 이전 모델이 판정한 결과를 다시 쓰지 않습니다.</li>
 <li><code>/health</code>에 <code>grade_provider</code>와 <code>grade_model</code>이 나옵니다. 지표는 호출마다 공급자와 모델을 붙이므로

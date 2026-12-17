@@ -1694,9 +1694,10 @@ Gemini API free tier when they are not. Move to a paid model only when an evalua
 without sending a prompt, says what to fix, and exits with code 2 when something fails:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>LLM        ok    ollama  qwen3.8:27b  256K context, thinking off
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Retrieval  off
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Source     ok    local
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Cache      off
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Rate       off
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Masking    off
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Source     ok    local
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Cache      off
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Rate       off
 </span></code></pre></div>
 <p><code>QAECHI_LLM_PROVIDER</code> picks how qaechi-parser talks to the model:</p>
 <table>
@@ -1983,6 +1984,8 @@ grade can go to a stronger paid model while extraction stays local and free:</p>
 <ul>
 <li>The grade model sees the source text, so it needs the same data agreement as extraction. A
   separate grade sends each document's text to that provider.</li>
+<li><code>QAECHI_MASK_FOR_MODEL=external</code> replaces ID numbers before text goes to an external model and
+  puts them back in the answer. With local extraction and a paid grade, only the grade is covered.</li>
 <li>A <code>no</code> from the grade sends the document through extraction once more with the full text, so
   the grade model is part of the <a href="../caching-and-rate-limits/">cache key</a>: changing it does not
   return results graded by the old one.</li>

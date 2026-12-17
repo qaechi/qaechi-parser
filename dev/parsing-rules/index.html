@@ -960,6 +960,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#id-numbers-and-external-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ID numbers and external models
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1497,6 +1508,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#id-numbers-and-external-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ID numbers and external models
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1672,6 +1694,41 @@ Visible lines that address the model ("ignore previous instructions", "이전 �
 void". <code>notes</code> names their pages and the grade cannot stay <code>yes</code>
 (<code>QAECHI_INSTRUCTION_CHECK=off</code> turns this off). DOCX, XLSX and PPTX files that unpack past
 the HWPX limits (64 MB a part, 256 MB in all, or compressed more than 200 to 1) are refused.</p>
+<h4 id="id-numbers-and-external-models">ID numbers and external models<a class="headerlink" href="#id-numbers-and-external-models" title="Permanent link">&para;</a></h4>
+<p>With <code>QAECHI_MASK_FOR_MODEL=external</code> (the <code>security</code> extra), ID numbers are replaced before text
+goes to a model outside your network, for extraction, grading and embeddings alike. The model reads
+<code>사업자등록번호: [BRN#1]</code> and answers <code>[BRN#1]</code>; the parser puts the number back and then checks
+the quote against the page as usual. A field that asks for the number itself still works, as long
+as its kind is <code>text</code>: the model cannot answer an <code>integer</code> field with a mark.</p>
+<table>
+<thead>
+<tr>
+<th><code>QAECHI_MASK_FOR_MODEL</code></th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>off</code> (default)</td>
+<td>Text goes out as it is. <code>doctor</code> warns when a model is external</td>
+</tr>
+<tr>
+<td><code>external</code></td>
+<td>Covers calls to a public address. A server on localhost, a private IP address or a bare host name such as <code>ollama</code> gets the text as it is</td>
+</tr>
+<tr>
+<td><code>always</code></td>
+<td>Covers every call, local models too</td>
+</tr>
+</tbody>
+</table>
+<p>Covered by default: resident, foreigner, business and corporate registration numbers, card,
+account, passport and driver's license numbers, and keys or tokens. <code>QAECHI_MASK_KINDS</code> changes the
+list; add <code>phone</code> and <code>email</code> there. Names and addresses are <strong>not</strong> covered, and neither are
+numbers inside a field description you send. <code>notes</code> says how many were covered:
+<code>masked for the model: 1 rrn, 2 brn</code>. When the model changes a mark or makes one up, that value is
+<code>null</code> with a note. The result, the cache and the database hold the real numbers as before.</p>
+<p>If you turn on LangSmith tracing, it records the whole pipeline state, real numbers included.</p>
 <h3 id="3-chunk-how-pages-are-cut">3. Chunk: how pages are cut<a class="headerlink" href="#3-chunk-how-pages-are-cut" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
