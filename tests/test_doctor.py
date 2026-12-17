@@ -146,7 +146,7 @@ def test_command_prints_lines_and_exits_2_on_a_failure(ollama_server, capsys):
     assert out[0].startswith("LLM        fail  ollama  qwen3.8:27b")
     assert out[1].strip() == "ollama pull qwen3.8:27b"
     assert [line.split()[0] for line in out if not line.startswith(" ")] == [
-        "LLM", "Retrieval", "Source", "Cache", "Rate"]
+        "LLM", "Retrieval", "Masking", "Source", "Cache", "Rate"]
 
 
 def test_command_exits_0_when_nothing_fails(capsys, monkeypatch):

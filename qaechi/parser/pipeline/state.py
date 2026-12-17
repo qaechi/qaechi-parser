@@ -16,6 +16,7 @@ from ..registry import ParseOutput, ParserSpec
 from ..schemas import Extraction, Groundedness, JobRequest, Route
 from .chunk import Chunk
 from .load import Page
+from .masking import Masking
 
 
 class PipelineState(TypedDict, total=False):
@@ -36,6 +37,8 @@ class PipelineState(TypedDict, total=False):
     output: ParseOutput
     verdict: Groundedness
     attempts: int
+    # QAECHI_MASK_FOR_MODEL: the job's placeholder table. Holds real ID numbers; never saved.
+    masking: Masking
     result: Extraction
     # Result cache (QAECHI_CACHE): the key for this request and, on a hit, the stored result.
     cache_key: str

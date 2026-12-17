@@ -23,6 +23,7 @@ from .. import config, llm
 from ..registry import ParseOutput
 from ..schemas import FieldValue, Groundedness
 from .chunk import Chunk
+from .masking import Masking
 from .prompts import GRADE_SYSTEM_PROMPT, fence
 
 log = logging.getLogger(__name__)
@@ -47,16 +48,19 @@ def claims(out: ParseOutput) -> list[str]:
     return rows
 
 
-def grade(out: ParseOutput, chunks: list[Chunk]) -> Groundedness:
+def grade(out: ParseOutput, chunks: list[Chunk], masking: Masking | None = None) -> Groundedness:
     rows = claims(out)
     if not rows or not chunks or not config.llm_available("grade"):
         return "unknown"
     context = "\n\n".join(c.content for c in chunks)
+    values = "\n".join(rows)
+    if masking:
+        context, values = masking.for_grading(context), masking.for_grading(values)
     try:
         llm.check_input_chars(context, "grade")
         verdict = llm.structured(
             Verdict, GRADE_SYSTEM_PROMPT,
-            f"Source:\n{fence(context)}\n\nValues:\n" + "\n".join(rows), role="grade")
+            f"Source:\n{fence(context)}\n\nValues:\n{values}", role="grade")
     except Exception:  # noqa: BLE001 - a failed grade must not fail the job
         log.exception("grade failed, leaving it unknown")
         return "unknown"

@@ -21,6 +21,7 @@ description: qaechi-parser를 로컬 모델, Gemini, OpenAI, Claude, Azure OpenA
 ```text
 LLM        ok    ollama  qwen3.8:27b  256K context, thinking off
 Retrieval  off
+Masking    off
 Source     ok    local
 Cache      off
 Rate       off
@@ -194,6 +195,8 @@ qaechi-parser doctor                           # 두 번째 모델을 확인하�
 
 - 판정 모델도 원문을 읽으므로 추출과 같은 수준의 데이터 약정이 필요합니다. 판정을 분리하면
   문서마다 원문이 그 공급자로 갑니다.
+- `QAECHI_MASK_FOR_MODEL=external`이면 외부 모델로 보내기 전에 식별번호를 자리표시로 바꾸고, 답에서 원래
+  번호로 되돌립니다. 추출은 로컬, 판정만 유료라면 판정 호출에만 적용합니다.
 - 판정이 `no`면 원문 전체로 한 번 더 추출하므로, 판정 모델도 [캐시 키](caching-and-rate-limits.md)에
   들어갑니다. 판정 모델을 바꾸면 이전 모델이 판정한 결과를 다시 쓰지 않습니다.
 - `/health`에 `grade_provider`와 `grade_model`이 나옵니다. 지표는 호출마다 공급자와 모델을 붙이므로

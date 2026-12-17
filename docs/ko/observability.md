@@ -53,6 +53,7 @@ Prometheus 호환 백엔드에서 보이는 이름입니다.
 | `qaechi_llm_tokens_total` | `call`, `provider`, `model`, `type` | 모델 서버가 센 토큰. `type`은 `input` 또는 `output`이며 실패한 호출도 셉니다 |
 | `qaechi_llm_call_duration_seconds` (histogram) | `call`, `provider`, `model` | 성공한 모델 호출 하나에 걸린 시간. 한도 대기는 빼고 잽니다 |
 | `qaechi_security_hidden_total` | `reason` | 보이지 않아 뺀(`report`면 찾기만 한) 글자 수. `white`, `tiny`, `off_page`, `invisible`, `hidden_format` |
+| `qaechi_security_masked_total` | `kind`, `stage` | 모델 호출 전에 바꾼 식별번호 수(`stage`는 `model`). 문서 안에서 같은 번호는 한 번만 셈: `rrn`, `brn`, `card` 등 |
 | `qaechi_security_instructions_total` | | 보이는 글자로 모델에게 말을 거는 쪽 수 |
 
 차별점은 품질 지표입니다. 모델이나 프롬프트를 바꾸면 근거가 확인된 값의 비율이 떨어지는지 바로 보입니다.
