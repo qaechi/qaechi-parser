@@ -97,6 +97,20 @@ def retrieval(timeout: float = TIMEOUT_SECONDS) -> Check:
     return embeddings.check(timeout)
 
 
+def stored() -> Check:
+    """Are ID numbers covered in stored quotes (QAECHI_MASK_OUTPUT)?"""
+    from .pipeline import output_mask
+
+    kinds = config.mask_output()
+    if not kinds:
+        return Check("Stored", "off", "quotes are stored as read; fields marked sensitive "
+                     "are still covered")
+    problem = output_mask.setup_error()
+    if problem:
+        return Check("Stored", "fail", problem[0], problem[1])
+    return Check("Stored", "ok", f"quotes covered: {','.join(kinds)}")
+
+
 def source() -> Check:
     backend = sources.backend()
     if backend is None:
@@ -108,7 +122,7 @@ def source() -> Check:
 def run(timeout: float = TIMEOUT_SECONDS) -> list[Check]:
     graded = grade(timeout)
     return [llm(timeout), *([graded] if graded else []), retrieval(timeout),
-            masking(timeout), source(),
+            masking(timeout), stored(), source(),
             _backend("Cache", cache.backend_name(), "QAECHI_CACHE and QAECHI_REDIS_URL"),
             _backend("Rate", ratelimit.backend_name(), "QAECHI_LLM_RPM, QAECHI_LLM_TPM and "
                      "QAECHI_REDIS_URL")]

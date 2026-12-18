@@ -167,6 +167,14 @@ def file_sha256(path: str) -> str:
     return digest.hexdigest()
 
 
+def _field_key(spec: Any) -> dict[str, Any]:
+    # `sensitive` is left out when false, so keys made before it existed stay valid.
+    data = spec.model_dump(mode="json", by_alias=True)
+    if not data.get("sensitive"):
+        data.pop("sensitive", None)
+    return data
+
+
 def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
     from .pipeline.prompts import PROMPT_VERSION
 
@@ -222,12 +230,15 @@ def key_for(path: str, req: JobRequest, spec: ParserSpec | None) -> str:
         "qaechi": __version__,
         "content": file_sha256(path),
         "docType": req.doc_type,
-        "fields": [f.model_dump(mode="json", by_alias=True) for f in req.fields],
+        "fields": [_field_key(f) for f in req.fields],
         "lines": req.lines,
         "period": req.period,
         "sourceKind": req.source_kind,
         "extractor": extractor,
     }
+    if config.mask_output():
+        # Stored results are covered, so a key without it would hand back uncovered quotes.
+        material["maskOutput"] = sorted(set(config.mask_output()))
     blob = json.dumps(material, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(blob.encode()).hexdigest()
 
