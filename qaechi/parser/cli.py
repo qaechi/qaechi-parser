@@ -30,12 +30,16 @@ def _field(text: str) -> dict[str, str]:
 
 def _masking_ready() -> bool:
     """Masking that cannot work stops the command instead of failing every job."""
-    from .pipeline.masking import setup_error
+    from .pipeline import masking, output_mask
 
-    problem = setup_error()
-    if problem:
-        print(f"QAECHI_MASK_FOR_MODEL is on, but {problem[0]}: {problem[1]}", file=sys.stderr)
-    return problem is None
+    ready = True
+    for name, check in (("QAECHI_MASK_FOR_MODEL is on", masking.setup_error),
+                        ("QAECHI_MASK_OUTPUT is set", output_mask.setup_error)):
+        problem = check()
+        if problem:
+            print(f"{name}, but {problem[0]}: {problem[1]}", file=sys.stderr)
+            ready = False
+    return ready
 
 
 def _serve(args: argparse.Namespace) -> int:

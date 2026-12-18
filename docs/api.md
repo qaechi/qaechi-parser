@@ -680,6 +680,7 @@ Checks the setup and prints one line per part, with what to do under any line th
 | `LLM` | Provider, model, and that the server answers. Ollama: the model is downloaded, its context and whether it can reason. OpenAI-compatible: the key is accepted and the model is listed |
 | `Retrieval` | Whether `QAECHI_RETRIEVE` can work with the provider |
 | `Masking` | Whether ID numbers leave with the documents. `warn` when a model is external and `QAECHI_MASK_FOR_MODEL` is off |
+| `Stored` | Which ID numbers are covered in stored quotes (`QAECHI_MASK_OUTPUT`) |
 | `Source` | Where the service reads documents from |
 | `Cache`, `Rate` | The result cache and the rate limit backends |
 
@@ -715,6 +716,7 @@ The result of one parse. A proposal: your code decides whether to accept it.
 | `payload` | object | `{}` | Extra data from a parser; `retrieval` details when `QAECHI_RETRIEVE` is on; `structuredData` (JSON-LD) from HTML |
 | `createdAt` | datetime | | ISO 8601, UTC |
 | `sourceUrl` | string \| null | `null` | The request's `sourceUrl`, as is |
+| `security` | [`SecurityReport`](#securityreport) \| null | `null` | What the security checks found. Always set on the `llm` route; on other routes only when numbers were covered |
 
 ### FieldValue
 
@@ -734,6 +736,18 @@ The result of one parse. A proposal: your code decides whether to accept it.
 | `quote` | string | | The text the value was read from, cut from the source as is |
 | `locator` | string \| null | `null` | Where the section starts in an HTML document: `#anchor` or CSS path |
 | `ocr` | boolean | `false` | The page was read by OCR (`QAECHI_OCR`). The quote is in the OCR text, which can differ from the paper: review the value |
+| `masked` | boolean | `false` | ID numbers in the quote, or in the value of a sensitive field, were covered (`QAECHI_MASK_OUTPUT`, `sensitive`). The quote was checked before |
+
+### SecurityReport
+
+Page numbers and counts only, never text.
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `hiddenTextPages` | integer[] | `[]` | Pages with text no reader sees (`QAECHI_HIDDEN_TEXT`) |
+| `instructionPages` | integer[] | `[]` | Pages with visible lines that address the model (`QAECHI_INSTRUCTION_CHECK`) |
+| `maskedForModel` | map of integer | `{}` | Distinct ID numbers replaced before model calls, by kind (`QAECHI_MASK_FOR_MODEL`) |
+| `maskedInOutput` | map of integer | `{}` | Distinct ID numbers covered in this result, by kind |
 
 ### LineItem
 
@@ -771,6 +785,7 @@ The grader is also a model, so treat it as a signal. Base hard decisions on `stu
 | `name` | string | | yes | Letters, digits and `_`, starting with a letter or `_`, up to 64 characters |
 | `kind` | `text` \| `integer` \| `number` \| `date` | `text` | no | Value type. `integer` and `number` turn `1,200` into `1200` and `(5000)` into `-5000` |
 | `description` | string | `""` | no | Hint for the model, up to 500 characters |
+| `sensitive` | boolean | `false` | no | Cover ID numbers in the value and its quote before the result is stored, and the same numbers in other quotes, line labels and notes. Needs the `security` extra; without it the job fails with `invalid_request` |
 
 ### JobRequest
 
@@ -922,6 +937,16 @@ before turning them on.
 | `QAECHI_RETRIEVE_MIN_CHARS` | `12000` | Documents shorter than this are sent whole |
 | `QAECHI_SEARCH_MIN_SCORE` | `0.30` | Lowest similarity kept by retrieval, 0 to 1 |
 | `QAECHI_REWRITE` | off | `on` extracts once more with the full text when grading says `no` |
+
+### Security
+
+| Variable | Default | Description |
+|---|---|---|
+| `QAECHI_HIDDEN_TEXT` | `drop` | Text no reader sees: `drop` leaves it out of what the model reads, `report` keeps it, both write a note; `keep` does not look |
+| `QAECHI_INSTRUCTION_CHECK` | `on` | `off` stops looking for visible lines that address the model |
+| `QAECHI_MASK_FOR_MODEL` | `off` | `external` replaces ID numbers before text goes to a model outside your network, `always` before every model call (`security` extra) |
+| `QAECHI_MASK_KINDS` | `rrn,frn,brn,crn,card,account,passport,license,secret` | What `QAECHI_MASK_FOR_MODEL` replaces; `phone` and `email` can be added |
+| `QAECHI_MASK_OUTPUT` | | Kinds covered in stored quotes, such as `rrn,brn`, or `default` for the list above (`security` extra). A wrong kind stops `serve`, `worker` and `parse` at start |
 
 ### Storage, queue, cache and telemetry
 

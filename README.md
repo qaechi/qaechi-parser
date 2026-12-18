@@ -181,9 +181,34 @@ account, passport and driver's license numbers, and keys or tokens. `QAECHI_MASK
 list; add `phone` and `email` there. Names and addresses are **not** covered, and neither are
 numbers inside a field description you send. `notes` says how many were covered:
 `masked for the model: 1 rrn, 2 brn`. When the model changes a mark or makes one up, that value is
-`null` with a note. The result, the cache and the database hold the real numbers as before.
+`null` with a note. The result, the cache and the database hold the real numbers unless you
+cover them as below.
 
 If you turn on LangSmith tracing, it records the whole pipeline state, real numbers included.
+
+#### ID numbers in stored results
+
+`QAECHI_MASK_OUTPUT` (the `security` extra) covers ID numbers in quotes before the result is
+cached or stored: `대표자 주민등록번호: 900101-1******`. Give the kinds, such as `rrn,brn`, or
+`default` for the `QAECHI_MASK_KINDS` default list. The quote check runs first, on the full quote,
+so `quoteCheck` and the grade mean what they did. Values are kept, since your code asked for them.
+Mark a field `"sensitive": true` to cover its value as well (`900101-1******`); that works even
+when `QAECHI_MASK_OUTPUT` is empty. A value written without hyphens is covered digit by digit
+(`12345*****`), and a sensitive `integer` value becomes text. A number found in a sensitive field is
+also covered in the quotes of other fields and lines, which can cite the same line; the values of
+fields you did not mark are kept. Line labels, notes and the payload are covered the same way,
+since they can repeat a quote.
+
+A covered quote has `provenance.masked: true`. Every result of the `llm` route carries a
+`security` summary with page numbers and counts only:
+
+```json
+"security": {"hiddenTextPages": [2], "instructionPages": [], "maskedForModel": {"brn": 1},
+             "maskedInOutput": {"rrn": 1}}
+```
+
+Covering happens in the parser. Results stored before you turned it on, and copies a sink or your
+own code made, keep the numbers.
 
 ### 3. Chunk: how pages are cut
 
@@ -346,6 +371,7 @@ JSON is camelCase. Full contract: [`docs/api.md`](https://github.com/qaechi/qaec
 | `QAECHI_INSTRUCTION_CHECK` | `on` | `off` stops looking for text that addresses the model |
 | `QAECHI_MASK_FOR_MODEL` | `off` | `external` replaces ID numbers before text goes to a model outside your network, `always` before every model call (`security` extra) |
 | `QAECHI_MASK_KINDS` | `rrn,frn,brn,crn,card,account,passport,license,secret` | what is replaced; `phone` and `email` can be added |
+| `QAECHI_MASK_OUTPUT` | | kinds covered in stored quotes, such as `rrn,brn`, or `default` (`security` extra) |
 | `QAECHI_OCR` | `off` | `tesseract` reads scanned PDF pages and image files (`ocr` extra and Tesseract) |
 | `QAECHI_OCR_LANG` / `QAECHI_OCR_DPI` | `kor+eng` / `300` | Tesseract languages, PDF render resolution (150 to 600) |
 | `QAECHI_OCR_MAX_PAGES` / `QAECHI_OCR_PAGE_TIMEOUT_SECONDS` | `50` / `60` | pages read by OCR per document, seconds per page |

@@ -40,6 +40,9 @@ class Provenance(Base):
     # The page was read by OCR: the quote matches the OCR text, which may differ from the
     # paper. Never graded `yes`; send the value for review. contracts 1.3.
     ocr: bool = False
+    # ID numbers in the quote, or in the value of a sensitive field, were covered before the
+    # result was stored. The quote check ran on the full quote. contracts 1.4.
+    masked: bool = False
 
 
 class FieldValue(Base):
@@ -59,11 +62,23 @@ class FieldSpec(Base):
     name: str = Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
     kind: FieldKind = "text"
     description: str = Field(default="", max_length=500)
+    # The value itself is personal data: ID numbers in it are covered in the stored result,
+    # as well as in its quote (output_mask.py). contracts 1.4.
+    sensitive: bool = False
 
 
 class QuoteCheck(Base):
     checked: int = 0
     not_in_source: list[str] = Field(default_factory=list)
+
+
+class SecurityReport(Base):
+    """What the security checks found: pages and counts only, never text. contracts 1.4."""
+
+    hidden_text_pages: list[int] = Field(default_factory=list)
+    instruction_pages: list[int] = Field(default_factory=list)
+    masked_for_model: dict[str, int] = Field(default_factory=dict)
+    masked_in_output: dict[str, int] = Field(default_factory=dict)
 
 
 class Extraction(Base):
@@ -88,6 +103,8 @@ class Extraction(Base):
     created_at: datetime
     # The request's sourceUrl, returned as is.
     source_url: str | None = Field(default=None, max_length=2000)
+    # Present when the LLM route ran its checks, or when numbers were covered. contracts 1.4.
+    security: SecurityReport | None = None
 
 
 class ExtractionSummary(Base):

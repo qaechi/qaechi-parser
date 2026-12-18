@@ -136,6 +136,17 @@ def mask_kinds() -> tuple[str, ...]:
     return tuple(k.strip().lower() for k in value.split(",") if k.strip())
 
 
+def mask_output() -> tuple[str, ...]:
+    """Kinds of ID numbers covered in stored quotes (output_mask.py). Empty (the default) or
+    off: none. `default` means the QAECHI_MASK_KINDS default list."""
+    value = (_get("QAECHI_MASK_OUTPUT") or "").strip().lower()
+    if value in ("", "off", "0", "false", "no"):
+        return ()
+    kinds = [k.strip() for k in value.split(",") if k.strip()]
+    return tuple(dict.fromkeys(k for part in kinds
+                               for k in (MASK_KINDS if part == "default" else (part,))))
+
+
 # OCR for scanned PDF pages and image files. Off unless QAECHI_OCR=tesseract.
 OCR_ENGINES = ("off", "tesseract")
 

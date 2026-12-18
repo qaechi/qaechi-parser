@@ -17,10 +17,10 @@ from typing import Any, Literal
 
 from .. import cache, config, registry, sources, telemetry
 from ..providers import embeddings
-from ..schemas import Extraction, QuoteCheck
+from ..schemas import Extraction, QuoteCheck, SecurityReport
 from ..store import get_store, now
 from . import extract as ex
-from . import hidden, instructions, masking
+from . import hidden, instructions, masking, output_mask
 from . import index as vector
 from .chunk import chunk_pages
 from .grade import grade
@@ -36,6 +36,7 @@ log = logging.getLogger("qaechi.parser.pipeline")
 
 def fetch(state: PipelineState) -> dict[str, Any]:
     req = state["req"]
+    output_mask.check_request(req.fields)
     path = state.get("local_path")
     if path is None:
         fetched = sources.fetch(req.source)
@@ -276,6 +277,15 @@ def save(state: PipelineState) -> dict[str, Any]:
         created_at=now(),
         source_url=req.source_url,
     )
+    covered_out = output_mask.apply(result, req.fields)
+    if covered_out:
+        result.notes.append(output_mask.note(covered_out) or "")
+        telemetry.record_masked(covered_out, "output")
+    if route == "llm" or covered_out:
+        result.security = SecurityReport(
+            hidden_text_pages=sorted({h.page for h in hidden_found if h.page is not None}),
+            instruction_pages=sorted(instruction_pages),
+            masked_for_model=covered, masked_in_output=covered_out)
     key = state.get("cache_key")
     active = cache.get_cache() if key else None
     if active is not None and key:
