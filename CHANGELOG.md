@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.16.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.15.0...qaechi-parser-v2.16.0) (2026-12-18)
+
+
+### Features
+
+* cover ID numbers in stored results, and report what the security checks found ([#88](https://github.com/qaechi/qaechi-parser/issues/88)) ([d0d519f](https://github.com/qaechi/qaechi-parser/commit/d0d519f4ce888f591577bdce67cfbe0c0b86dc68))
+
 ## [2.15.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.14.0...qaechi-parser-v2.15.0) (2026-12-17)
 
 
