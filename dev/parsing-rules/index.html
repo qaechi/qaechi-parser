@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/brand/qaechi-avatar-96.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
     
@@ -63,7 +63,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -971,6 +971,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#id-numbers-in-stored-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ID numbers in stored results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1519,6 +1530,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#id-numbers-in-stored-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ID numbers in stored results
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1727,8 +1749,27 @@ account, passport and driver's license numbers, and keys or tokens. <code>QAECHI
 list; add <code>phone</code> and <code>email</code> there. Names and addresses are <strong>not</strong> covered, and neither are
 numbers inside a field description you send. <code>notes</code> says how many were covered:
 <code>masked for the model: 1 rrn, 2 brn</code>. When the model changes a mark or makes one up, that value is
-<code>null</code> with a note. The result, the cache and the database hold the real numbers as before.</p>
+<code>null</code> with a note. The result, the cache and the database hold the real numbers unless you
+cover them as below.</p>
 <p>If you turn on LangSmith tracing, it records the whole pipeline state, real numbers included.</p>
+<h4 id="id-numbers-in-stored-results">ID numbers in stored results<a class="headerlink" href="#id-numbers-in-stored-results" title="Permanent link">&para;</a></h4>
+<p><code>QAECHI_MASK_OUTPUT</code> (the <code>security</code> extra) covers ID numbers in quotes before the result is
+cached or stored: <code>대표자 주민등록번호: 900101-1******</code>. Give the kinds, such as <code>rrn,brn</code>, or
+<code>default</code> for the <code>QAECHI_MASK_KINDS</code> default list. The quote check runs first, on the full quote,
+so <code>quoteCheck</code> and the grade mean what they did. Values are kept, since your code asked for them.
+Mark a field <code>"sensitive": true</code> to cover its value as well (<code>900101-1******</code>); that works even
+when <code>QAECHI_MASK_OUTPUT</code> is empty. A value written without hyphens is covered digit by digit
+(<code>12345*****</code>), and a sensitive <code>integer</code> value becomes text. A number found in a sensitive field is
+also covered in the quotes of other fields and lines, which can cite the same line; the values of
+fields you did not mark are kept. Line labels, notes and the payload are covered the same way,
+since they can repeat a quote.</p>
+<p>A covered quote has <code>provenance.masked: true</code>. Every result of the <code>llm</code> route carries a
+<code>security</code> summary with page numbers and counts only:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">"security"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"hiddenTextPages"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="nt">"instructionPages"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"maskedForModel"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"brn"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">             </span><span class="nt">"maskedInOutput"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"rrn"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}}</span>
+</span></code></pre></div>
+<p>Covering happens in the parser. Results stored before you turned it on, and copies a sink or your
+own code made, keep the numbers.</p>
 <h3 id="3-chunk-how-pages-are-cut">3. Chunk: how pages are cut<a class="headerlink" href="#3-chunk-how-pages-are-cut" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

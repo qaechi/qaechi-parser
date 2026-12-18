@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/brand/qaechi-avatar-96.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
     
@@ -63,7 +63,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1224,6 +1224,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#securityreport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SecurityReport
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#lineitem" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1416,6 +1427,17 @@
     <span class="md-ellipsis">
       
         Limits and pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
       
     </span>
   </a>
@@ -2148,6 +2170,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#securityreport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SecurityReport
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#lineitem" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2340,6 +2373,17 @@
     <span class="md-ellipsis">
       
         Limits and pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
       
     </span>
   </a>
@@ -3575,6 +3619,10 @@ separated by tabs.</p>
 <td>Whether ID numbers leave with the documents. <code>warn</code> when a model is external and <code>QAECHI_MASK_FOR_MODEL</code> is off</td>
 </tr>
 <tr>
+<td><code>Stored</code></td>
+<td>Which ID numbers are covered in stored quotes (<code>QAECHI_MASK_OUTPUT</code>)</td>
+</tr>
+<tr>
 <td><code>Source</code></td>
 <td>Where the service reads documents from</td>
 </tr>
@@ -3703,6 +3751,12 @@ form (<code>documentId</code> → <code>document_id</code>). Python models live 
 <td><code>null</code></td>
 <td>The request's <code>sourceUrl</code>, as is</td>
 </tr>
+<tr>
+<td><code>security</code></td>
+<td><a href="#securityreport"><code>SecurityReport</code></a> | null</td>
+<td><code>null</code></td>
+<td>What the security checks found. Always set on the <code>llm</code> route; on other routes only when numbers were covered</td>
+</tr>
 </tbody>
 </table>
 <h3 id="fieldvalue">FieldValue<a class="headerlink" href="#fieldvalue" title="Permanent link">&para;</a></h3>
@@ -3782,6 +3836,50 @@ form (<code>documentId</code> → <code>document_id</code>). Python models live 
 <td>boolean</td>
 <td><code>false</code></td>
 <td>The page was read by OCR (<code>QAECHI_OCR</code>). The quote is in the OCR text, which can differ from the paper: review the value</td>
+</tr>
+<tr>
+<td><code>masked</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>ID numbers in the quote, or in the value of a sensitive field, were covered (<code>QAECHI_MASK_OUTPUT</code>, <code>sensitive</code>). The quote was checked before</td>
+</tr>
+</tbody>
+</table>
+<h3 id="securityreport">SecurityReport<a class="headerlink" href="#securityreport" title="Permanent link">&para;</a></h3>
+<p>Page numbers and counts only, never text.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hiddenTextPages</code></td>
+<td>integer[]</td>
+<td><code>[]</code></td>
+<td>Pages with text no reader sees (<code>QAECHI_HIDDEN_TEXT</code>)</td>
+</tr>
+<tr>
+<td><code>instructionPages</code></td>
+<td>integer[]</td>
+<td><code>[]</code></td>
+<td>Pages with visible lines that address the model (<code>QAECHI_INSTRUCTION_CHECK</code>)</td>
+</tr>
+<tr>
+<td><code>maskedForModel</code></td>
+<td>map of integer</td>
+<td><code>{}</code></td>
+<td>Distinct ID numbers replaced before model calls, by kind (<code>QAECHI_MASK_FOR_MODEL</code>)</td>
+</tr>
+<tr>
+<td><code>maskedInOutput</code></td>
+<td>map of integer</td>
+<td><code>{}</code></td>
+<td>Distinct ID numbers covered in this result, by kind</td>
 </tr>
 </tbody>
 </table>
@@ -3892,6 +3990,13 @@ table pipes, bold markers and runs of spaces; digits, signs and order must match
 <td><code>""</code></td>
 <td>no</td>
 <td>Hint for the model, up to 500 characters</td>
+</tr>
+<tr>
+<td><code>sensitive</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>no</td>
+<td>Cover ID numbers in the value and its quote before the result is stored, and the same numbers in other quotes, line labels and notes. Needs the <code>security</code> extra; without it the job fails with <code>invalid_request</code></td>
 </tr>
 </tbody>
 </table>
@@ -4398,6 +4503,43 @@ before turning them on.</p>
 <td><code>QAECHI_REWRITE</code></td>
 <td>off</td>
 <td><code>on</code> extracts once more with the full text when grading says <code>no</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QAECHI_HIDDEN_TEXT</code></td>
+<td><code>drop</code></td>
+<td>Text no reader sees: <code>drop</code> leaves it out of what the model reads, <code>report</code> keeps it, both write a note; <code>keep</code> does not look</td>
+</tr>
+<tr>
+<td><code>QAECHI_INSTRUCTION_CHECK</code></td>
+<td><code>on</code></td>
+<td><code>off</code> stops looking for visible lines that address the model</td>
+</tr>
+<tr>
+<td><code>QAECHI_MASK_FOR_MODEL</code></td>
+<td><code>off</code></td>
+<td><code>external</code> replaces ID numbers before text goes to a model outside your network, <code>always</code> before every model call (<code>security</code> extra)</td>
+</tr>
+<tr>
+<td><code>QAECHI_MASK_KINDS</code></td>
+<td><code>rrn,frn,brn,crn,card,account,passport,license,secret</code></td>
+<td>What <code>QAECHI_MASK_FOR_MODEL</code> replaces; <code>phone</code> and <code>email</code> can be added</td>
+</tr>
+<tr>
+<td><code>QAECHI_MASK_OUTPUT</code></td>
+<td></td>
+<td>Kinds covered in stored quotes, such as <code>rrn,brn</code>, or <code>default</code> for the list above (<code>security</code> extra). A wrong kind stops <code>serve</code>, <code>worker</code> and <code>parse</code> at start</td>
 </tr>
 </tbody>
 </table>
