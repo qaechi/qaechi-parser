@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.16.2](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.16.1...qaechi-parser-v2.16.2) (2026-12-19)
+
+
+### Documentation
+
+* keep the logo and Kkachi out of the Apache-2.0 license ([#92](https://github.com/qaechi/qaechi-parser/issues/92)) ([05973ff](https://github.com/qaechi/qaechi-parser/commit/05973ff27594f141f01c75a7680c67a2b02a9902))
+
 ## [2.16.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.16.0...qaechi-parser-v2.16.1) (2026-12-19)
 
 
