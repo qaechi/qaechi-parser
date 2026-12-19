@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.16.1](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.16.0...qaechi-parser-v2.16.1) (2026-12-19)
+
+
+### Documentation
+
+* use the logo with Kkachi the magpie ([#90](https://github.com/qaechi/qaechi-parser/issues/90)) ([de6ceac](https://github.com/qaechi/qaechi-parser/commit/de6ceac9e1e16d54cc96fc3fece6cac0779325d2))
+
 ## [2.16.0](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.15.0...qaechi-parser-v2.16.0) (2026-12-18)
 
 
