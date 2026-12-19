@@ -1,6 +1,7 @@
 # REUSE specification 3.3: https://reuse.software/spec-3.3/
 # Python sources carry their own SPDX header. This file covers everything else:
-# docs, config, workflows, examples, benchmark data and brand images.
+# docs, config, workflows, examples and benchmark data. The logo and Kkachi the magpie are
+# not Apache-2.0: the last block below covers them.
 version = 1
 
 [[annotations]]
@@ -8,3 +9,9 @@ path = "**"
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Taeyong Kang and qaechi-parser contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["docs/assets/brand/**", "docs/assets/logo.svg"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 qaechi Foundation"
+SPDX-License-Identifier = "LicenseRef-qaechi-Brand"

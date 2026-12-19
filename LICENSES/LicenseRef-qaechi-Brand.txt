@@ -1,0 +1,19 @@
+qaechi brand assets
+
+Copyright 2026 qaechi Foundation. All rights reserved.
+
+The qaechi name, the qaechi mark and the Kkachi (magpie) character are trademarks and
+copyrighted works of qaechi Foundation. They are not covered by the Apache-2.0 license
+that applies to the code in this repository.
+
+- Apache-2.0, section 6, grants no trademark rights.
+- You may show the unchanged files to refer to qaechi: in an article, a talk, a list of
+  tools you use, or an integration that works with qaechi. Don't imply that we made,
+  sponsor or endorse your work.
+- Anything else, including changed versions, merchandise, ads, or training or prompting AI
+  models to make look-alikes, needs written permission first.
+- Don't use the name, the mark or the magpie in your own product, company, domain or
+  merchandise.
+
+Usage rules: https://qaechi.github.io/brand/
+Contact: ceo.cntsoft@gmail.com
