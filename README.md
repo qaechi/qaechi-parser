@@ -487,6 +487,9 @@ This background shapes qaechi's next modules: batch processing and event streami
 
 [Apache-2.0](https://github.com/qaechi/qaechi-parser/blob/main/LICENSE) © 2026 Taeyong Kang
 
+The qaechi name, logo and magpie are not covered by Apache-2.0. See the
+[brand usage rules](https://qaechi.github.io/brand/).
+
 Every file carries an SPDX license tag and the repository follows the
 [REUSE](https://reuse.software/) specification (`reuse lint` runs in CI). Optional
 dependencies keep their own licenses; see [NOTICE](https://github.com/qaechi/qaechi-parser/blob/main/NOTICE).

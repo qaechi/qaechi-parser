@@ -258,6 +258,8 @@ extra 선택). Kafka, PostgreSQL, parser worker, sink, batch, Grafana까지 한 
 
 [Apache-2.0](LICENSE) © 2026 Taeyong Kang
 
+qaechi 이름, 로고, 까치는 Apache-2.0에 포함되지 않습니다. [브랜드 사용 규칙](https://qaechi.github.io/ko/brand/)을 확인하세요.
+
 모든 파일에 SPDX 라이선스 표기가 있고 [REUSE](https://reuse.software/) 규격을 따릅니다(CI 에서 `reuse lint`).
 
 **선택 의존성 라이선스.** extra 는 MIT/BSD/ISC/Apache 계열 패키지를 설치하며, 예외는 둘입니다.
