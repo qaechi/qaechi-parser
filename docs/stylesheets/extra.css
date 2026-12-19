@@ -77,7 +77,8 @@ body, input { -webkit-font-smoothing: antialiased; }
 .md-header--shadow { box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
 .md-header__inner { align-items: center; }
 .md-header__button.md-logo { margin: .3rem .3rem .3rem .4rem; }
-.md-header__button.md-logo img { height: 1.5rem; }
+/* The mark with Kkachi the magpie is taller than the three bars alone, so it needs more height. */
+.md-header__button.md-logo img { height: 1.9rem; width: auto; }
 .md-header__topic:first-child { font-weight: 700; letter-spacing: -.01em; }
 /* Every control on the right sits on the same center line. */
 .md-header__option { display: flex; align-items: center; align-self: center; }
@@ -367,6 +368,8 @@ body, input { -webkit-font-smoothing: antialiased; }
 .qaechi-hero.is-live .qm-b2 { animation: qh-in-left .6s cubic-bezier(.16, 1, .3, 1) .8s both; }
 .qaechi-hero.is-live .qm-glow { animation: qh-breathe 4.5s ease-in-out 1.6s infinite; }
 .qaechi-hero.is-live .qm-shine { animation: qh-shine 7s ease-in-out 1.4s infinite; }
+/* Kkachi lands on the highlighter once it is drawn. Tail and body are two groups, as the tail goes behind it. */
+.qaechi-hero.is-live .qm-bird { animation: qh-land .75s cubic-bezier(.2, .9, .3, 1.15) 1.05s both; }
 .qaechi-hero.is-live .qaechi-mark-wrap svg { animation: qh-pop .7s cubic-bezier(.3, 0, .2, 1) 1.15s both; }
 .qaechi-hero.is-live .qaechi-mark-wrap { animation: qh-float 8s ease-in-out 2s infinite; }
 .qaechi-hero.is-live .qaechi-flare { animation: qh-flare 1.3s cubic-bezier(.2, .7, .2, 1) 1.15s both; }
@@ -379,6 +382,8 @@ body, input { -webkit-font-smoothing: antialiased; }
 @keyframes qh-in-left { from { transform: translateX(-90px); opacity: 0; } }
 @keyframes qh-in-right { from { transform: translateX(90px); opacity: 0; } }
 @keyframes qh-stroke { from { transform: scaleX(0); } }
+@keyframes qh-land { 0% { transform: translate(70px, -90px); opacity: 0; } 55% { opacity: 1; }
+  80% { transform: translate(0, 5px); } 100% { transform: none; opacity: 1; } }
 @keyframes qh-pop { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.08); } }
 @keyframes qh-flare { 0% { transform: translate(-50%, -50%) scaleX(0); opacity: 0; } 12% { opacity: 1; }
   100% { transform: translate(-50%, -50%) scaleX(1); opacity: 0; } }
