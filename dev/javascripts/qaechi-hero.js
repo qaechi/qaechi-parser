@@ -20,21 +20,24 @@ const start = () => {
   const setVw = () => root.style.setProperty("--qaechi-vw", root.clientWidth + "px");
   setVw();
 
-  // ---- The mark, drawn in pieces (same shapes as assets/brand/qaechi-avatar.svg, no square) ----
+  // ---- The mark, drawn in pieces (same shapes as assets/brand/qaechi-mark-dark.svg): three lines of
+  // text, the highlighter (only it tilts), and Kkachi the magpie landing on its right end ----
   const img = hero.querySelector("img.qaechi-mark");
   if (img) {
     const wrap = document.createElement("div");
     wrap.className = "qaechi-mark-wrap";
     wrap.innerHTML =
       '<span class="qaechi-flare" aria-hidden="true"></span>' +
-      '<svg viewBox="70 130 360 240" role="img" aria-label="qaechi">' +
+      '<svg viewBox="74 80 396 284" role="img" aria-label="qaechi">' +
       "<defs>" +
       '<clipPath id="qm-clip"><rect x="88" y="212" width="324" height="76" rx="14" transform="rotate(-2 250 250)"/></clipPath>' +
       '<linearGradient id="qm-shine-g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/>' +
       '<stop offset=".5" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="qm-kk" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B4C7E"/><stop offset="1" stop-color="#2F8A86"/></linearGradient>' +
       '<filter id="qm-blur" x="-40%" y="-120%" width="180%" height="340%"><feGaussianBlur stdDeviation="14"/></filter>' +
       "</defs>" +
-      '<rect class="qm-b1" x="110" y="152" width="280" height="36" rx="18" fill="#4A5562"/>' +
+      '<rect class="qm-b1" x="110" y="152" width="140" height="36" rx="18" fill="#4A5562"/>' +
+      '<g class="qm-bird"><g transform="translate(222 52) scale(0.62)"><path d="M176,182 L52,268 C38,278 48,298 64,290 L192,222 Z" fill="url(#qm-kk)"/></g></g>' +
       '<g class="qm-hl">' +
       '<rect class="qm-glow" x="88" y="212" width="324" height="76" rx="14" fill="#FFD84D" filter="url(#qm-blur)" transform="rotate(-2 250 250)"/>' +
       '<rect x="88" y="212" width="324" height="76" rx="14" fill="#FFD84D" transform="rotate(-2 250 250)"/>' +
@@ -42,6 +45,7 @@ const start = () => {
       '<rect class="qm-b2" x="110" y="232" width="230" height="36" rx="18" fill="#101418"/>' +
       '<g clip-path="url(#qm-clip)"><rect class="qm-shine" x="-60" y="190" width="110" height="120" fill="url(#qm-shine-g)" transform="skewX(-20)"/></g>' +
       '<rect class="qm-b3" x="110" y="312" width="180" height="36" rx="18" fill="#4A5562"/>' +
+      '<g class="qm-bird"><g transform="translate(222 52) scale(0.62)"><g stroke="#F3F0EA" stroke-width="8" stroke-linecap="round"><path d="M226,232 L222,252"/><path d="M252,230 L250,252"/></g><path d="M262,80 C292,60 332,72 338,102 L378,117 L336,130 C338,192 300,234 236,238 C202,240 172,226 158,204 C148,186 160,166 182,148 C204,128 232,104 248,90 C252,86 256,83 262,80 Z" fill="#F3F0EA"/><path d="M337,138 C336,200 298,236 236,238 C206,238 184,230 170,218 C232,216 300,194 337,138 Z" fill="#101418"/><path d="M200,148 C222,126 252,116 272,122 C262,144 236,160 196,168 C192,160 194,154 200,148 Z" fill="#101418"/><circle cx="314" cy="102" r="7" fill="#101418"/></g></g>' +
       "</svg>";
     img.replaceWith(wrap);
   }
