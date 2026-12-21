@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 from ..errors import UnsupportedFormat
-from .hidden import Hidden, attach, glyph_reason, is_ocr_layer, is_white, tally
+from .hidden import Glyph, Hidden, attach, glyph_reasons, is_ocr_layer, is_white, tally
 
 if TYPE_CHECKING:
     from .ocr import OcrSettings
@@ -130,32 +130,58 @@ def _pymupdf_hidden(doc: Any, mode: str) -> list[Hidden]:
     so pymupdf4llm never reads them. The file on disk is not touched."""
     import pymupdf
 
+    from .pdf_paint import SEE_THROUGH, SOLID, Cover, Covers, near, rgb
+
     found: list[Hidden] = []
     for page_no, page in enumerate(doc, start=1):
+        # Glyphs, paint and redactions are placed on the page as it was before it was turned.
+        turned = page.rotation
+        page.set_rotation(0)
         r = page.rect
         box = (r.x0, r.y0, r.x1, r.y1)
-        images = [tuple(info["bbox"]) for info in page.get_image_info()]
-        painted = list(images)
+        # The page's paint log: the position in it is the order things were drawn in.
+        solid = [Cover(order, tuple(area), None, True)
+                 for order, (kind, area) in enumerate(page.get_bboxlog()) if kind == "fill-image"]
+        painted = [tuple(info["bbox"]) for info in page.get_image_info()]
+        ocr_layer = is_ocr_layer(painted, box)
         for drawing in page.get_drawings():
             fill = drawing.get("fill")
-            if fill is not None and not is_white(fill) and (drawing.get("fill_opacity") or 1) > 0:
+            if fill is None:
+                continue
+            opacity = drawing.get("fill_opacity")
+            opacity = 1 if opacity is None else opacity
+            if not is_white(fill) and opacity > 0:
                 painted.append(tuple(drawing["rect"]))
-        ocr_layer = is_ocr_layer(images, box)
-        reasons: list[str] = []
-        doomed: list[Any] = []
+            if opacity >= SOLID:
+                solid.append(Cover(drawing["seqno"], tuple(drawing["rect"]), rgb(fill), False))
+        covers = Covers(solid)
+        pictures = _PymupdfPictures(doc, page)
+        glyphs: list[Glyph] = []
         for span in page.get_texttrace():
-            invisible = span.get("type") == 3 or span.get("opacity", 1) == 0
+            order, color = span.get("seqno", 0), span.get("color")
+            invisible = span.get("type") == 3 or span.get("opacity", 1) <= SEE_THROUGH
+            same = rgb(color)
             for ch in span["chars"]:
                 if chr(ch[0]).isspace():
                     continue
-                glyph = tuple(ch[3])
-                reason = glyph_reason(glyph, span.get("size"), span.get("color"), invisible,
-                                      box, painted, ocr_layer)
-                if reason:
-                    reasons.append(reason)
-                    if reason != "off_page":  # never on the page, nothing to redact
-                        doomed.append(glyph)
-        found.extend(tally(page_no, reasons))
+                area = tuple(ch[3])
+                near_by = covers.at(area)
+                above = [c for c in near_by if c.order > order]
+                over: Literal["box", "image"] | None = None
+                # The order says what may be covered, the pixels whether it is: a marker pen
+                # lets the text through, and a frame has a hole.
+                if above and pictures.unchanged(area):
+                    over = "image" if all(c.image for c in above) else "box"
+                below = same is not None and any(
+                    c.order < order and c.color is not None and near(c.color, same)
+                    for c in near_by)
+                glyphs.append(Glyph(area, span.get("size"), (color,), invisible, over,
+                                    same if below else None, chr(ch[0])))
+        reasons = glyph_reasons(glyphs, box, painted, ocr_layer, pictures.without_text)
+        found.extend(tally(page_no, [reason for reason in reasons if reason]))
+        # Off the page there is nothing to redact, and redacting a copy takes the glyph it copies.
+        doomed = [g.box for g, reason in zip(glyphs, reasons, strict=True)
+                  if reason and reason != "off_page"]
         if mode == "drop" and doomed:
             for x0, y0, x1, y1 in doomed:
                 # A small box at the glyph's centre, so a neighbour is not caught as well.
@@ -164,7 +190,60 @@ def _pymupdf_hidden(doc: Any, mode: str) -> list[Hidden]:
                 page.add_redact_annot(pymupdf.Rect(cx - dx, cy - dy, cx + dx, cy + dy))
             page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE,
                                   graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
+        page.set_rotation(turned)
     return found
+
+
+class _PymupdfPictures:
+    """One page drawn with and without its text, each on first use. None when it cannot be
+    drawn; the checks that need pixels are then left out and the text stays."""
+
+    def __init__(self, doc: Any, page: Any):
+        self._doc, self._page = doc, page
+        self._drawn: dict[str, Any] = {}
+
+    def _once(self, name: str, draw: Any) -> Any:
+        if name not in self._drawn:
+            try:
+                self._drawn[name] = draw()
+            except Exception:  # noqa: BLE001
+                log.debug("page cannot be drawn for the hidden-text check", exc_info=True)
+                self._drawn[name] = None
+        return self._drawn[name]
+
+    def _draw(self, page: Any) -> Any:
+        import pymupdf
+
+        from .pdf_paint import Backdrop, render_scale
+
+        scale = render_scale(page.rect.width, page.rect.height)
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), colorspace=pymupdf.csRGB,
+                              alpha=False, annots=False)
+        return Backdrop(pix.width, pix.height, pix.stride, bytes(pix.samples), scale)
+
+    def without_text(self) -> Any:
+        return self._once("without", self._draw_without_text)
+
+    def _draw_without_text(self) -> Any:
+        import pymupdf
+
+        copy = pymupdf.open()
+        try:
+            copy.insert_pdf(self._doc, from_page=self._page.number, to_page=self._page.number,
+                            annots=False)
+            page = copy[0]
+            page.add_redact_annot(page.rect, fill=False)
+            page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE,
+                                  graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
+            return self._draw(page)
+        finally:
+            copy.close()
+
+    def unchanged(self, box: Any) -> bool:
+        """The page looks the same there with and without the text."""
+        shown = self._once("with", lambda: self._draw(self._page))
+        bare = self.without_text()
+        return shown is not None and bare is not None and shown.same_as(bare, box)
 
 
 def _load_pdf_pymupdf(path: str, password: str | None, hidden: str = "keep") -> list[Page]:
@@ -223,75 +302,61 @@ def _pdfplumber_page_text(page: Any) -> str:
     return "\n\n".join(parts)
 
 
-def _glyph_key(text: str, x0: float, y0: float) -> tuple[str, float, float]:
-    return (text, round(x0, 1), round(y0, 1))
-
-
-def _invisible_glyphs(page: Any) -> set[tuple[str, float, float]] | None:
-    """Glyphs drawn in an invisible render mode (3, or 7 which only clips).
-
-    pdfplumber does not expose the render mode, but pdfminer hands the text state to the
-    device with a fresh copy of the graphics state for each string. A device that copies the
-    mode onto that graphics state lets each LTChar carry it. The layout is then given to
-    pdfplumber as the page's own, so `page.chars` come from the same pass. None when this
-    pdfplumber cannot do it; the other checks still run."""
-    try:
-        from pdfminer.layout import LTChar, LTContainer
-        from pdfminer.pdfinterp import PDFPageInterpreter
-        from pdfplumber.page import PDFPageAggregatorWithMarkedContent
-
-        class Device(PDFPageAggregatorWithMarkedContent):  # type: ignore[misc]
-            def render_string(self, textstate: Any, seq: Any, ncs: Any,
-                              graphicstate: Any) -> None:
-                graphicstate.qaechi_invisible = textstate.render in (3, 7)
-                super().render_string(textstate, seq, ncs, graphicstate)
-
-        device = Device(page.pdf.rsrcmgr, pageno=page.page_number, laparams=page.pdf.laparams)
-        PDFPageInterpreter(page.pdf.rsrcmgr, device).process_page(page.page_obj)
-        layout = device.get_result()
-        page._layout = layout
-    except Exception:  # noqa: BLE001
-        log.debug("render modes not available from this pdfplumber", exc_info=True)
-        return None
-
-    out: set[tuple[str, float, float]] = set()
-
-    def walk(item: Any) -> None:
-        if isinstance(item, LTChar):
-            if getattr(item.graphicstate, "qaechi_invisible", False):
-                out.add(_glyph_key(item.get_text(), item.x0, item.y0))
-        elif isinstance(item, LTContainer):
-            for child in item:
-                walk(child)
-
-    walk(layout)
-    return out
-
-
-def _pdfplumber_hidden(page: Any, page_no: int, mode: str) -> tuple[Any, list[Hidden]]:
+def _pdfplumber_hidden(page: Any, page_no: int, mode: str,
+                       backdrops: Any) -> tuple[Any, list[Hidden]]:
     """The page with glyphs no one can see filtered out (`drop`), and what was found."""
-    invisible = _invisible_glyphs(page) or set()
+    from .pdf_paint import SEE_THROUGH, Covers, Trace, glyph_key, near, rgb, trace
+
+    how = trace(page) or Trace()
+    covers = Covers(how.covers)
     images = [(i["x0"], i["top"], i["x1"], i["bottom"]) for i in page.images]
     painted = list(images) + [
         (s["x0"], s["top"], s["x1"], s["bottom"]) for s in (*page.rects, *page.curves)
         if s.get("fill") and not is_white(s.get("non_stroking_color"))]
-    ocr_layer = is_ocr_layer(images, page.bbox)
-    doomed: set[tuple[str, float, float]] = set()
-    reasons: list[str] = []
+    # What a viewer shows is the crop box; pdfplumber reads the whole media box.
+    crop = page.cropbox
+    shown = (max(crop[0], page.bbox[0]), max(crop[1], page.bbox[1]),
+             min(crop[2], page.bbox[2]), min(crop[3], page.bbox[3]))
+    width, height = shown[2] - shown[0], shown[3] - shown[1]
+    ocr_layer = is_ocr_layer(images, shown)
+
+    keys: list[tuple[str, float, float]] = []
+    glyphs: list[Glyph] = []
     for c in page.chars:
         if c["text"].isspace():
             continue
-        key = _glyph_key(c["text"], c["x0"], c["y0"])
-        reason = glyph_reason((c["x0"], c["top"], c["x1"], c["bottom"]), c.get("size"),
-                              c.get("non_stroking_color"), key in invisible, page.bbox,
-                              painted, ocr_layer)
-        if reason:
-            reasons.append(reason)
-            doomed.add(key)
+        key = glyph_key(c["text"], c["x0"] - page.mediabox[0], c["y0"])
+        # Equal glyphs at one spot come in the order they were painted, here and in the trace.
+        drawn = how.glyphs[key].pop(0) if how.glyphs.get(key) else None
+        fill, outline = c.get("non_stroking_color"), c.get("stroking_color")
+        colors: tuple[Any, ...] = (fill,)
+        invisible, covered, same = False, None, None
+        if drawn is not None:
+            invisible = (drawn.mode in (3, 7) or drawn.alpha <= SEE_THROUGH
+                         or drawn.string in how.clipped)
+            colors = {1: (outline,), 5: (outline,), 2: (fill, outline),
+                      6: (fill, outline)}.get(drawn.mode, (fill,))
+            color = rgb(fill) if len(colors) == 1 and colors[0] is fill else None
+            for cover in covers.at(drawn.box):
+                if cover.order > drawn.order:
+                    covered = "box" if covered == "box" or not cover.image else "image"
+                elif color is not None and cover.color is not None and near(cover.color, color):
+                    same = color
+        keys.append(glyph_key(c["text"], c["x0"], c["y0"]))
+        glyphs.append(Glyph((c["x0"] - shown[0], c["top"] - shown[1],
+                             c["x1"] - shown[0], c["bottom"] - shown[1]),
+                            c.get("size"), colors, invisible, covered, same, c["text"]))
+    reasons = glyph_reasons(
+        glyphs, (0, 0, width, height),
+        [(p[0] - shown[0], p[1] - shown[1], p[2] - shown[0], p[3] - shown[1]) for p in painted],
+        ocr_layer, lambda: backdrops.page(page_no - 1, width, height))
+    doomed = {key for key, reason in zip(keys, reasons, strict=True) if reason is not None}
     if mode == "drop" and doomed:
+        # The same glyph drawn again on top, where it can be seen, stays.
+        doomed -= {key for key, reason in zip(keys, reasons, strict=True) if reason is None}
         page = page.filter(lambda o: o.get("object_type") != "char"
-                           or _glyph_key(o["text"], o["x0"], o["y0"]) not in doomed)
-    return page, tally(page_no, reasons)
+                           or glyph_key(o["text"], o["x0"], o["y0"]) not in doomed)
+    return page, tally(page_no, [reason for reason in reasons if reason])
 
 
 def _load_pdf_pdfplumber(path: str, password: str | None, hidden: str = "keep") -> list[Page]:
@@ -303,14 +368,20 @@ def _load_pdf_pdfplumber(path: str, password: str | None, hidden: str = "keep") 
         if _wrong_password(exc):
             raise UnsupportedFormat("encrypted PDF: set QAECHI_PDF_PASSWORD") from None
         raise
+    from .pdf_paint import PdfiumBackdrops
+
     pages: list[Page] = []
     found: list[Hidden] = []
+    backdrops = PdfiumBackdrops(path, password)
     with pdf:
-        for i, page in enumerate(pdf.pages, start=1):
-            if hidden != "keep":
-                page, seen = _pdfplumber_hidden(page, i, hidden)
-                found.extend(seen)
-            pages.append(Page(page_no=i, text=_pdfplumber_page_text(page), kind="pdf"))
+        try:
+            for i, page in enumerate(pdf.pages, start=1):
+                if hidden != "keep":
+                    page, seen = _pdfplumber_hidden(page, i, hidden, backdrops)
+                    found.extend(seen)
+                pages.append(Page(page_no=i, text=_pdfplumber_page_text(page), kind="pdf"))
+        finally:
+            backdrops.close()
     attach(pages, found)
     return pages
 

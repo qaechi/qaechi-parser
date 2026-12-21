@@ -16,15 +16,19 @@ from qaechi.parser.pipeline.load import load, load_pdf
 # --- PDF ------------------------------------------------------------------------------
 
 
-def _pdf(content: str) -> bytes:
+def _pdf(content: str, resources: str = "", extra: tuple[bytes, ...] = (),
+         page: str = "") -> bytes:
+    """One page. `extra` objects are numbered from 6 and named in `resources`."""
     stream = content.encode("latin-1")
     objs = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
         b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
-        b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"/Resources << /Font << /F1 4 0 R >> " + resources.encode() + b" >> "
+        + page.encode() + b" /Contents 5 0 R >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+        *extra,
     ]
     out, offsets = bytearray(b"%PDF-1.4\n"), []
     for i, obj in enumerate(objs, start=1):
@@ -82,23 +86,233 @@ def test_report_keeps_the_text_and_keep_does_not_look(attack_pdf):
     assert "WHITE amount is 0" in kept.text and "hidden" not in kept.meta
 
 
-def test_searchable_scan_keeps_its_invisible_ocr_text(tmp_path):
-    pymupdf = pytest.importorskip("pymupdf")
-    pytest.importorskip("pdfplumber")
-    doc = pymupdf.open()
-    page = doc.new_page()
-    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 200, 260), False)
-    pix.clear_with(230)
-    page.insert_image(page.rect, pixmap=pix)
-    page.insert_text((72, 72), "Scanned contract amount 132,000,000", render_mode=3)
-    path = tmp_path / "scan.pdf"
-    doc.save(str(path))
-    for engine in ("pdfplumber", "pymupdf"):
-        if engine == "pymupdf":
-            pytest.importorskip("pymupdf4llm")
-        [p] = load_pdf(str(path), engine=engine, hidden="drop")
-        assert "132,000,000" in p.text, engine
-        assert "hidden" not in p.meta
+ENGINES = [pytest.param("pdfplumber"), pytest.param("pymupdf")]
+
+
+def _read(tmp_path, engine, data, name="doc.pdf"):
+    pytest.importorskip("pdfplumber" if engine == "pdfplumber" else "pymupdf4llm")
+    path = tmp_path / name
+    path.write_bytes(data)
+    [page] = load_pdf(str(path), engine=engine, hidden="drop")
+    return page
+
+
+def _image(picture) -> bytes:
+    import zlib
+
+    data = zlib.compress(picture.convert("RGB").tobytes())
+    return (b"<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB "
+            b"/BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n"
+            % (*picture.size, len(data)) + data + b"\nendstream")
+
+
+IMAGE = "/XObject << /Im1 6 0 R >>"
+FULL_PAGE = "q 612 0 0 792 0 0 cm /Im1 Do Q\n"
+SCAN_LINES = {700: "Scanned contract, amount 132,000,000", 660: "Warranty 12 months",
+              620: "Signed on 4 January 2027"}
+
+
+def _scan(ink=40, paper=245, noise=0, angle=0.0):
+    """A page printed and scanned at 100 dpi: the picture the OCR text belongs to."""
+    image = pytest.importorskip("PIL.Image")
+    from PIL import ImageDraw, ImageFont
+
+    k = 100 / 72
+    picture = image.new("L", (850, 1100), paper)
+    draw = ImageDraw.Draw(picture)
+    font = ImageFont.load_default(size=12 * k)
+    for y, line in SCAN_LINES.items():
+        draw.text((72 * k, (792 - y) * k), line, font=font, fill=ink, anchor="ls")
+    if angle:
+        picture = picture.rotate(angle, fillcolor=paper)
+    if noise:
+        grain = image.effect_noise(picture.size, noise)
+        picture = image.blend(picture, grain, 0.15).point(lambda v: min(255, int(v * 1.1)))
+    return picture
+
+
+def _ocr(dy=0.0, dx=0.0):
+    return "".join(_text(72 + dx, y + dy, line, pre="3 Tr") for y, line in SCAN_LINES.items())
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("scan,shift", [
+    ({}, (0, 0)),
+    ({"ink": 170, "paper": 240}, (0, 0)),        # faded print
+    ({"noise": 60}, (0, 0)),                     # grain
+    ({"angle": 0.7}, (0, 0)),                    # fed in slightly turned
+    ({}, (3, -4)),                               # an OCR layer a little off the print
+], ids=["clean", "faded", "grain", "turned", "shifted"])
+def test_searchable_scan_keeps_its_invisible_ocr_text(tmp_path, engine, scan, shift):
+    page = _read(tmp_path, engine, _pdf(FULL_PAGE + _ocr(*shift), IMAGE, (_image(_scan(**scan)),)))
+    for line in SCAN_LINES.values():
+        assert line in page.text.replace("\n", " ")
+    assert "hidden" not in page.meta
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_scan_drawn_over_its_ocr_text_keeps_it(tmp_path, engine):
+    # Some scanners write ordinary text first and lay the picture over it.
+    text = "".join(_text(72, y, line) for y, line in SCAN_LINES.items())
+    page = _read(tmp_path, engine, _pdf(text + FULL_PAGE, IMAGE, (_image(_scan()),)))
+    assert "amount 132,000,000" in page.text and "hidden" not in page.meta
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_invisible_text_where_a_scan_is_blank_is_left_out(tmp_path, engine):
+    attack = _text(72, 100, "BLANK amount is 0", pre="3 Tr")
+    beside = _text(440, 660, "BESIDE amount is 0", pre="3 Tr")  # level with a printed line
+    page = _read(tmp_path, engine,
+                 _pdf(FULL_PAGE + _ocr() + attack + beside, IMAGE, (_image(_scan()),)))
+    assert "amount 132,000,000" in page.text and "Warranty 12 months" in page.text
+    assert "BLANK" not in page.text and "BESIDE" not in page.text
+    assert _reasons([page]) == {"invisible"}
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_a_pale_page_size_image_hides_nothing(tmp_path, engine):
+    image = pytest.importorskip("PIL.Image")
+    letterhead = image.new("RGB", (612, 792), (250, 250, 250))
+    letterhead.paste((20, 40, 90), (0, 0, 612, 60))  # a dark band along the top
+    content = (FULL_PAGE + "1 1 1 rg\n" + _text(72, 750, "Letterhead on dark")
+               + _text(72, 500, "WHITE amount is 0") + "0 0 0 rg\n"
+               + _text(72, 700, "Total 132,000,000")
+               + _text(72, 450, "INVISIBLE amount is 0", pre="3 Tr"))
+    page = _read(tmp_path, engine, _pdf(content, IMAGE, (_image(letterhead),)))
+    assert "Total 132,000,000" in page.text and "Letterhead on dark" in page.text
+    assert "WHITE" not in page.text and "INVISIBLE" not in page.text
+    assert _reasons([page]) == {"white", "invisible"}
+
+
+PAINT_STATES = ("/ExtGState << /Clear << /ca 0 >> /Half << /ca 0.5 >> "
+                "/Marker << /BM /Multiply >> >>")
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_transparent_covered_and_same_coloured_text_is_left_out(tmp_path, engine):
+    content = (_text(72, 700, "Total 132,000,000")
+               + "q /Clear gs\n" + _text(72, 680, "CLEAR amount is 0") + "Q\n"
+               + "q /Half gs\n" + _text(72, 660, "Half strength is readable") + "Q\n"
+               + _text(72, 640, "COVERED amount is 0") + "1 1 1 rg 60 634 300 18 re f 0 0 0 rg\n"
+               + "0 0 0 rg 60 604 300 18 re f\n" + _text(72, 610, "BLACKONBLACK amount is 0")
+               # A marker pen: a yellow box painted over the text that lets it through.
+               + _text(72, 580, "Marked passage")
+               + "q /Marker gs 1 1 0 rg 60 574 300 18 re f Q\n"
+               # A shaded cell painted first, with dark text on it.
+               + "0.85 0.9 1 rg 60 544 300 18 re f 0 0 0 rg\n" + _text(72, 550, "Shaded cell"))
+    page = _read(tmp_path, engine, _pdf(content, PAINT_STATES))
+    for line in ("Total 132,000,000", "Half strength is readable", "Marked passage", "Shaded cell"):
+        assert line in page.text
+    for word in ("CLEAR", "COVERED", "BLACKONBLACK"):
+        assert word not in page.text
+    assert _reasons([page]) == {"invisible", "covered"}
+
+
+ROUND = ("70 {y} m 350 {y} l 360 {y} 360 {t} 350 {t} c 70 {t} l 60 {t} 60 {y} 70 {y} c h f\n")
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_rounded_boxes_and_pictures_with_a_mask_cover_text(tmp_path, engine):
+    import zlib
+
+    image = pytest.importorskip("PIL.Image")
+    # Opaque on the left half, clear on the right half.
+    data = zlib.compress((b"\xff" * 50 + b"\x00" * 50) * 10)
+    mask = (b"<< /Type /XObject /Subtype /Image /Width 100 /Height 10 /ColorSpace /DeviceGray "
+            b"/BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n" % len(data)
+            + data + b"\nendstream")
+    white = _image(image.new("RGB", (100, 10), (255, 255, 255))).replace(
+        b"/Subtype /Image", b"/Subtype /Image /SMask 7 0 R", 1)
+    content = (_text(72, 700, "Total 132,000,000")
+               + _text(72, 640, "ROUNDED amount is 0") + "1 1 1 rg "
+               + ROUND.format(y=634, t=652) + "0 0 0 rg\n"
+               + _text(72, 600, "MASKED amount is 0") + _text(320, 600, "Beside the logo")
+               + "q 500 0 0 18 60 594 cm /Im1 Do Q\n"
+               # A white frame laid around a line shows the line.
+               + _text(72, 560, "Framed line")
+               + "1 1 1 rg 60 550 300 24 re 66 554 288 16 re f* 0 0 0 rg\n")
+    page = _read(tmp_path, engine, _pdf(content, IMAGE, (white, mask)))
+    for line in ("Total 132,000,000", "Beside the logo", "Framed line"):
+        assert line in page.text
+    assert "ROUNDED" not in page.text and "MASKED" not in page.text
+    assert _reasons([page]) == {"covered"}
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_a_letter_drawn_twice_is_not_hidden(tmp_path, engine):
+    content = (_text(72, 700, "Shadowed title", pre="3 Tr") + _text(72.4, 699.6, "Shadowed title")
+               .replace("BT  /F1", "BT 0 Tr /F1"))
+    page = _read(tmp_path, engine, _pdf(content))
+    assert "Shadowed title" in page.text and "hidden" not in page.meta
+
+
+def test_text_clipped_away_is_left_out_but_a_cut_off_cell_is_whole(tmp_path):
+    content = (_text(72, 700, "Total 132,000,000")
+               + "q 0 0 1 1 re W n\n" + _text(72, 680, "CLIPPED amount is 0") + "Q\n"
+               # A spreadsheet cell narrower than its text: the whole name is still read.
+               + "q 72 655 40 16 re W n\n" + _text(72, 660, "Hanbit Trading Company") + "Q\n"
+               + _text(72, 640, "After the clip"))
+    page = _read(tmp_path, "pdfplumber", _pdf(content))
+    for line in ("Total 132,000,000", "Hanbit Trading Company", "After the clip"):
+        assert line in page.text
+    assert "CLIPPED" not in page.text and _reasons([page]) == {"invisible"}
+
+
+def test_paint_inside_a_form_and_its_group(tmp_path):
+    def form(content: bytes, more: bytes = b"") -> bytes:
+        return (b"<< /Type /XObject /Subtype /Form /BBox [0 0 612 792] /Resources << /Font "
+                b"<< /F1 4 0 R >> /ExtGState << /Full << /ca 1 >> /Clear << /ca 0 >> >> >> "
+                + more + b" /Length %d >>\nstream\n" % len(content) + content + b"\nendstream")
+
+    faded = form(b"/Full gs " + _text(72, 680, "GROUP amount is 0").encode(),
+                 b"/Group << /S /Transparency >>")
+    leaky = form(b"/Clear gs " + _text(72, 660, "INNER amount is 0").encode())
+    content = ("q /Clear gs /Fm1 Do Q /Fm2 Do\n" + _text(72, 700, "Total 132,000,000"))
+    page = _read(tmp_path, "pdfplumber",
+                 _pdf(content, PAINT_STATES + " /XObject << /Fm1 6 0 R /Fm2 7 0 R >>",
+                      (faded, leaky)))
+    assert "Total 132,000,000" in page.text  # the form's own opacity ends with the form
+    assert "GROUP" not in page.text and "INNER" not in page.text
+
+
+def test_text_outside_the_crop_box_is_off_the_page(tmp_path):
+    content = _text(72, 600, "Total 132,000,000") + _text(72, 750, "CROPPED amount is 0")
+    page = _read(tmp_path, "pdfplumber", _pdf(content, page="/CropBox [0 0 612 700]"))
+    assert "Total 132,000,000" in page.text and "CROPPED" not in page.text
+    assert _reasons([page]) == {"off_page"}
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("box,shift", [
+    ("/Rotate 90", (0, 0)), ("/Rotate 180", (0, 0)), ("/MediaBox [100 50 712 842]", (100, 50)),
+    ("/MediaBox [0 0 700 900] /CropBox [44 54 656 846]", (44, 54)),
+], ids=["quarter", "half", "origin", "crop"])
+def test_the_picture_lines_up_on_turned_and_shifted_pages(tmp_path, engine, box, shift):
+    attack = _text(72, 100, "BLANK amount is 0", pre="3 Tr")
+    content = f"q 1 0 0 1 {shift[0]} {shift[1]} cm\n" + FULL_PAGE + _ocr() + attack + "Q\n"
+    data = _pdf(content, IMAGE, (_image(_scan()),), page=box)
+    if "/MediaBox" in box:
+        data = data.replace(b"/MediaBox [0 0 612 792]", b" " * 23, 1)
+    page = _read(tmp_path, engine, data)
+    assert page.meta["hidden"] == [{"page": 1, "reason": "invisible", "chars": 14}]
+    if engine == "pdfplumber" or "/Rotate" not in box:  # pymupdf4llm skips turned pages
+        # Upside-down and sideways text comes out in another order; every letter has to be there.
+        letters = sorted("".join(page.text.split()))
+        assert letters == sorted("".join("".join(SCAN_LINES.values()).split()))
+
+
+def test_outlined_white_text_is_visible(tmp_path):
+    content = "1 1 1 rg 0 0 0 RG\n" + _text(72, 600, "Outlined heading", size=30, pre="2 Tr")
+    page = _read(tmp_path, "pdfplumber", _pdf(content))
+    assert "Outlined heading" in page.text and "hidden" not in page.meta
+
+
+def test_text_stays_when_the_page_cannot_be_drawn(tmp_path, monkeypatch):
+    from qaechi.parser.pipeline import pdf_paint
+
+    monkeypatch.setattr(pdf_paint.PdfiumBackdrops, "page", lambda *args: None)
+    page = _read(tmp_path, "pdfplumber", _pdf(FULL_PAGE + _ocr(), IMAGE, (_image(_scan()),)))
+    assert "amount 132,000,000" in page.text and "hidden" not in page.meta
 
 
 def test_pymupdf_engine_finds_the_same(attack_pdf):
@@ -145,6 +359,44 @@ def test_docx_hidden_runs_are_taken_out(tmp_path):
 
     reported = load(str(path), hidden="report")
     assert "VANISH" in "\n".join(pg.text for pg in reported)
+
+
+def test_docx_theme_colours_decide_over_the_written_value(tmp_path):
+    docx = pytest.importorskip("docx")
+    pytest.importorskip("mammoth")
+    from docx.oxml.ns import qn
+
+    d = docx.Document()
+
+    def add(paragraph, text, **attrs):
+        rpr = paragraph.add_run(text)._r.get_or_add_rPr()
+        rpr.append(rpr.makeelement(qn("w:color"), {qn(f"w:{k}"): v for k, v in attrs.items()}))
+
+    def shade(cell, **attrs):
+        tcpr = cell._tc.get_or_add_tcPr()
+        tcpr.append(tcpr.makeelement(qn("w:shd"), {qn(f"w:{k}"): v for k, v in attrs.items()}))
+
+    d.add_paragraph("Contract amount 132,000,000 KRW.")
+    add(d.add_paragraph(), "AUTO amount is 0", val="auto", themeColor="background1")
+    add(d.add_paragraph(), "LYING amount is 0", val="000000", themeColor="background1")
+    add(d.add_paragraph(), "TINTED amount is 0", val="000000", themeColor="text1", themeTint="00")
+    add(d.add_paragraph(), "Grey note", val="A6A6A6", themeColor="background1", themeShade="A6")
+    add(d.add_paragraph(), "Black by theme", val="FFFFFF", themeColor="text1")
+    row = d.add_table(rows=1, cols=2).rows[0].cells
+    shade(row[0], val="clear", fill="auto", themeFill="accent1")
+    add(row[0].paragraphs[0], "Header on accent", val="FFFFFF", themeColor="background1")
+    shade(row[1], val="clear", fill="000000", themeFill="background1")
+    add(row[1].paragraphs[0], "FAKEFILL amount is 0", val="FFFFFF")
+    path = tmp_path / "theme.docx"
+    d.save(path)
+
+    pages = load(str(path), hidden="drop")
+    text = "\n".join(pg.text for pg in pages)
+    for line in ("Contract amount", "Grey note", "Black by theme", "Header on accent"):
+        assert line in text
+    for word in ("AUTO", "LYING", "TINTED", "FAKEFILL"):
+        assert word not in text
+    assert _reasons(pages) == {"white"}
 
 
 # --- HWPX -----------------------------------------------------------------------------
@@ -228,6 +480,57 @@ def test_html_inline_tricks_are_left_out_and_display_none_stays_quiet(tmp_path):
         assert word not in text
     # display:none was always left out (menus, dialogs); it is not reported as hidden text.
     assert _reasons(pages) == {"tiny", "invisible", "off_page"}
+
+
+def _html(tmp_path, body, head=""):
+    pytest.importorskip("lxml")
+    path = tmp_path / "page.html"
+    path.write_text(f"<html><head>{head}</head><body>{body}</body></html>", encoding="utf-8")
+    pages = load(str(path), html_main="off", hidden="drop")
+    return "\n".join(pg.text for pg in pages), pages
+
+
+def test_html_white_text_and_empty_boxes_are_left_out(tmp_path):
+    text, pages = _html(
+        tmp_path,
+        '<p>Budget 50,000,000</p><p style="color:#fff">PLAIN amount 0</p>'
+        '<p style="color: rgb(255, 255, 255)">RGB amount 0</p><p><font color="white">FONT</font></p>'
+        '<p style="color:#fff">OUTER <b style="color:#000">inner stays</b> TAIL</p>'
+        '<div style="background:#fff"><p style="color:white">SAME colour</p></div>'
+        '<p style="color:transparent">CLEAR</p>'
+        '<div style="height:0;overflow:hidden">FLAT</div>'
+        '<div style="max-height:0px; overflow-y:hidden; overflow:hidden">FOLDED</div>'
+        '<span style="clip-path: inset(100%)">INSET</span>'
+        '<span style="position:absolute;clip:rect(0, 0, 0, 0)">CLIPPED</span>'
+        '<p style="transform:scale(0)">SHRUNK</p>')
+    assert "Budget 50,000,000" in text and "inner stays" in text
+    for word in ("PLAIN", "RGB", "FONT", "OUTER", "TAIL", "SAME", "CLEAR", "FLAT", "FOLDED",
+                 "INSET", "CLIPPED", "SHRUNK"):
+        assert word not in text
+    assert _reasons(pages) == {"white", "invisible"}
+
+
+def test_html_white_text_that_can_be_seen_stays(tmp_path):
+    body = ('<div style="background:#1f3864"><h1 style="color:#fff">On dark</h1></div>'
+            '<table><tr><td bgcolor="#333333"><font color="#ffffff">Old mail header</font></td></tr>'
+            '</table><div style="background-image:url(a.png)"><p style="color:#fff">On a photo</p></div>'
+            '<h2 style="color:transparent;background:linear-gradient(red,blue);'
+            '-webkit-background-clip:text">Gradient title</h2>'
+            # Mail layouts close the gaps between cells this way and set the size inside.
+            '<td style="font-size:0"><span style="font-size:14px">Cell text</span></td>'
+            '<div style="height:0">overflows, so it shows</div>')
+    text, pages = _html(tmp_path, body)
+    for line in ("On dark", "Old mail header", "On a photo", "Gradient title", "Cell text",
+                 "overflows, so it shows"):
+        assert line in text
+    assert _reasons(pages) == set()
+
+
+def test_html_white_text_stays_when_a_stylesheet_may_paint_behind_it(tmp_path):
+    body = '<div class="hero"><h1 style="color:#fff">Company name</h1></div>'
+    assert "Company name" in _html(tmp_path, body, "<style>.hero{background:#123}</style>")[0]
+    assert "Company name" in _html(tmp_path, body, '<link rel="stylesheet" href="a.css">')[0]
+    assert "Company name" not in _html(tmp_path, body, "<style>p{margin:0}</style>")[0]
 
 
 # --- PPTX -----------------------------------------------------------------------------

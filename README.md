@@ -149,10 +149,10 @@ the model reads, so a quote from it fails the quote check, and `notes` says wher
 
 | Format | Counted as hidden |
 |---|---|
-| PDF | white text with no filled shape or image under it, text under 1 pt, text outside the page, invisible text (render mode 3) unless the page is a scanned image with an OCR layer |
-| DOCX | Hidden font (also from a style), white text with no shading, text under 1 pt |
+| PDF | white text on a white page or image, text in the colour of the box under it, fully transparent or clipped text, text covered by a shape or image painted later, text under 1 pt, text outside the page, invisible text (render mode 3) unless a scanned image shows print at that spot |
+| DOCX | Hidden font (also from a style), white text (theme colours included) with no shading, text under 1 pt |
 | HWPX | white text with no shade and not in a filled cell, text under 1 pt |
-| HTML | inline `font-size` under 1, `opacity: 0`, the same colour as the background, text pushed 999 px or more off the page. `display:none` was always left out and is not reported |
+| HTML | inline styles only: `font-size` under 1, `opacity: 0`, the same colour as the background, white on a page with no background set, a zero-height or zero-width box that hides its overflow, text clipped away, text pushed 999 px or more off the page. `display:none` was always left out and is not reported |
 | PPTX | shapes entirely off the slide, text under 1 pt. A hidden slide is still read and marked `[hidden slide]`, like a hidden sheet |
 
 `report` keeps the text and still writes the note; `keep` reads everything as before 2.14.
