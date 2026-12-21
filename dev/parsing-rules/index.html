@@ -1690,11 +1690,11 @@ the model reads, so a quote from it fails the quote check, and <code>notes</code
 <tbody>
 <tr>
 <td>PDF</td>
-<td>white text with no filled shape or image under it, text under 1 pt, text outside the page, invisible text (render mode 3) unless the page is a scanned image with an OCR layer</td>
+<td>white text on a white page or image, text in the colour of the box under it, fully transparent or clipped text, text covered by a shape or image painted later, text under 1 pt, text outside the page, invisible text (render mode 3) unless a scanned image shows print at that spot</td>
 </tr>
 <tr>
 <td>DOCX</td>
-<td>Hidden font (also from a style), white text with no shading, text under 1 pt</td>
+<td>Hidden font (also from a style), white text (theme colours included) with no shading, text under 1 pt</td>
 </tr>
 <tr>
 <td>HWPX</td>
@@ -1702,7 +1702,7 @@ the model reads, so a quote from it fails the quote check, and <code>notes</code
 </tr>
 <tr>
 <td>HTML</td>
-<td>inline <code>font-size</code> under 1, <code>opacity: 0</code>, the same colour as the background, text pushed 999 px or more off the page. <code>display:none</code> was always left out and is not reported</td>
+<td>inline styles only: <code>font-size</code> under 1, <code>opacity: 0</code>, the same colour as the background, white on a page with no background set, a zero-height or zero-width box that hides its overflow, text clipped away, text pushed 999 px or more off the page. <code>display:none</code> was always left out and is not reported</td>
 </tr>
 <tr>
 <td>PPTX</td>
