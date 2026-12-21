@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ..errors import UnsupportedFormat
-from .hidden import Hidden, tally
+from .hidden import WHITE, Hidden, tally
 
 HtmlMain = Literal["auto", "off"]
 HTML_EXTENSIONS = (".html", ".htm", ".xhtml")
@@ -202,21 +202,57 @@ def _length(value: str | None) -> tuple[float, str] | None:
     return (float(m.group(1)), m.group(2) or "px") if m else None
 
 
+_NAMED = {"white": "ffffff", "snow": "fffafa", "ivory": "fffff0", "ghostwhite": "f8f8ff",
+          "floralwhite": "fffaf0", "mintcream": "f5fffa", "azure": "f0ffff", "black": "000000", "transparent": "00000000"}
+_HEX = re.compile(r"^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$")
+_RGB = re.compile(r"^rgba?\(([^)]*)\)$")
+_PAINT = re.compile(r"background|bgcolor", re.I)
+NO_FILL = ("", "transparent", "none", "inherit", "initial", "unset")
+
+
+def _color(value: str | None) -> tuple[int, int, int, float] | None:
+    """A CSS colour as red, green, blue (0..255) and opacity. None for what is not read."""
+    v = (value or "").replace("!important", "").strip().lower()
+    v = f"#{_NAMED[v]}" if v in _NAMED else v
+    if m := _HEX.match(v):
+        h = m.group(1)
+        h = "".join(c * 2 for c in h) if len(h) < 6 else h
+        return (int(h[:2], 16), int(h[2:4], 16), int(h[4:6], 16),
+                int(h[6:], 16) / 255 if len(h) == 8 else 1.0)
+    if m := _RGB.match(v):
+        parts = re.split(r"[\s,/]+", m.group(1).strip())
+        try:
+            r, g, b = (round(float(p.rstrip("%")) * (2.55 if p.endswith("%") else 1))
+                       for p in parts[:3])
+            alpha = (float(parts[3].rstrip("%")) / (100 if parts[3].endswith("%") else 1)
+                     if len(parts) > 3 else 1.0)
+        except (ValueError, IndexError):
+            return None
+        return (r, g, b, alpha)
+    return None
+
+
+def _white(color: tuple[int, int, int, float] | None) -> bool:
+    return color is not None and all(v >= WHITE * 255 for v in color[:3])
+
+
 def _concealed(el: Any) -> str | None:
-    """Inline styles that hide text while the element stays in the page: the tricks a
-    `display:none` check misses. Class-based styles in a stylesheet are not read."""
+    """Inline styles that hide an element and everything in it while it stays in the page: the
+    tricks a `display:none` check misses. Class-based styles in a stylesheet are not read."""
     style = _style(el)
     if not style:
         return None
-    size = _length(style.get("font-size"))
-    if size is not None and size[0] < 1 and size[1] in ("px", "pt", "em", "rem", "%"):
-        return "tiny"
     opacity = _length(style.get("opacity"))
     if opacity is not None and opacity[0] == 0:
         return "invisible"
-    color = style.get("color")
-    background = style.get("background-color") or style.get("background")
-    if color and background and color.replace(" ", "") == background.replace(" ", ""):
+    if "hidden" in style.get("overflow", "") or "clip" in style.get("overflow", ""):
+        for side in ("height", "max-height", "width", "max-width"):
+            size = _length(style.get(side))
+            if size is not None and size[0] == 0:
+                return "invisible"
+    if _clipped_away(style):
+        return "invisible"
+    if re.search(r"scale[xy]?\(\s*0*\.?0*\s*[,)]", style.get("transform", "")):
         return "invisible"
     indent = _length(style.get("text-indent"))
     if indent is not None and indent[0] <= -FAR_OFF_PX:
@@ -229,14 +265,98 @@ def _concealed(el: Any) -> str | None:
     return None
 
 
-def _conceal(root: Any, mode: str) -> list[Hidden]:
-    """Find (and with `drop`, remove) concealed elements. Counted once, at the outermost."""
+def _clipped_away(style: dict[str, str]) -> bool:
+    path = style.get("clip-path", "")
+    if m := re.match(r"inset\(\s*([\d.]+)%\s*\)", path):
+        return float(m.group(1)) >= 50
+    if re.match(r"(circle|ellipse)\(\s*0(px|%)?[\s)]", path):
+        return True
+    if style.get("position") in ("absolute", "fixed") and (
+            m := re.match(r"rect\(([^)]*)\)", style.get("clip", ""))):
+        sides = [_length(v) for v in re.split(r"[\s,]+", m.group(1).strip())]
+        if len(sides) == 4 and all(sides):
+            top, right, bottom, left = (s[0] for s in sides if s)
+            return right <= left or bottom <= top
+    return False
+
+
+@dataclass(frozen=True)
+class _Look:
+    """What an element's own text looks like, from inline styles and the old attributes."""
+
+    color: tuple[int, int, int, float] | None = None
+    # White until something says otherwise; None when it cannot be told (a picture, a gradient,
+    # a colour this module does not read).
+    behind: tuple[int, int, int, float] | None = (255, 255, 255, 1.0)
+    assumed: bool = True        # no element has set what is behind
+    tiny: bool = False
+
+    def inside(self, el: Any) -> _Look:
+        style = _style(el)
+        color, behind, assumed, tiny = self.color, self.behind, self.assumed, self.tiny
+        own = style.get("color") or (el.get("color") if _tag(el) == "font" else None)
+        if own and own.strip() != "inherit":
+            color = _color(own)
+        fill = (style.get("background") or style.get("background-color") or el.get("bgcolor")
+                or "").replace("!important", "").strip()
+        if style.get("background-image", "none") != "none" or el.get("background"):
+            behind, assumed = None, False
+        elif fill.lower() not in NO_FILL:
+            behind, assumed = _color(fill), False
+            if behind is not None and behind[3] < 1:
+                behind = None
+        size = _length(style.get("font-size"))
+        if size is not None:
+            relative = size[1] in ("em", "%")
+            tiny = size[0] < (0.01 if size[1] == "rem" or relative else 1) or (tiny and relative)
+        return _Look(color, behind, assumed, tiny)
+
+    def reason(self) -> str | None:
+        if self.tiny:
+            return "tiny"
+        if self.color is None:
+            return None
+        if self.behind is None:  # letters cut out of a gradient are "transparent" too
+            return None
+        if self.color[3] == 0:
+            return "invisible"
+        if self.color[:3] == self.behind[:3] and not self.assumed:
+            return "invisible"
+        return "white" if _white(self.color) and _white(self.behind) else None
+
+
+def _styled_elsewhere(root: Any) -> bool:
+    """A stylesheet may paint backgrounds, so white text can be on anything."""
+    for el in root.iter():
+        if _tag(el) == "link" and "stylesheet" in (el.get("rel") or "").lower():
+            return True
+        if _tag(el) == "style" and _PAINT.search(el.text or ""):
+            return True
+    return False
+
+
+def _conceal(root: Any, mode: str, styled_elsewhere: bool = False) -> list[Hidden]:
+    """Find (and with `drop`, remove) text no one can see. A concealed element goes with all
+    it contains; colour and size are judged text by text, since an inner element can set its
+    own and be read."""
     if mode == "keep":
         return []
     reasons: list[str] = []
     doomed: list[Any] = []
-    for el in root.iter():
-        if not _tag(el) or any(a in doomed for a in el.iterancestors()):
+
+    def judge(text: str | None, look: _Look) -> str | None:
+        reason = look.reason() if text and not text.isspace() else None
+        # White on an assumed white page: only when no stylesheet can say otherwise.
+        if reason == "white" and styled_elsewhere and look.assumed:
+            reason = None
+        if reason:
+            reasons.extend([reason] * len("".join((text or "").split())))
+        return reason
+
+    stack = [(root, _Look())]
+    while stack:
+        el, outer = stack.pop()
+        if not _tag(el):
             continue
         reason = _concealed(el)
         if reason:
@@ -244,6 +364,14 @@ def _conceal(root: Any, mode: str) -> list[Hidden]:
             if chars:
                 reasons.extend([reason] * chars)
                 doomed.append(el)
+            continue
+        look = outer.inside(el)
+        if judge(el.text, look) and mode == "drop":
+            el.text = " "
+        for child in el:
+            if judge(child.tail, look) and mode == "drop":
+                child.tail = " "
+            stack.append((child, look))
     if mode == "drop":
         for el in doomed:
             _remove(el)
@@ -645,8 +773,9 @@ def parse_html(text: str, main: str = "auto", hidden: str = "keep") -> HtmlDoc:
         return HtmlDoc(sections=[(None, "")])
     parser = lxml.html.HTMLParser(remove_comments=True, remove_pis=True)
     root = lxml.html.document_fromstring(text, parser=parser)
+    styled_elsewhere = _styled_elsewhere(root)
     structured = _clean(root)
-    concealed = _conceal(root, hidden)
+    concealed = _conceal(root, hidden, styled_elsewhere)
     body = root.find("body")
     if body is None:
         body = root

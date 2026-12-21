@@ -10,7 +10,8 @@ formatting, its character style or its paragraph's style says:
 - `w:vanish` (Format > Font > Hidden), unless switched off with w:val="0"/"false"
 - a font size under 1 pt (`w:sz` is in half points)
 - white text (`w:color`) with no shading or highlight behind it: not on the run, not on the
-  paragraph and not in the table cell (white text in a dark header cell is visible)
+  paragraph and not in the table cell (white text in a dark header cell is visible). Word can
+  name a theme colour instead of a value, and then shows that one whatever the value says
 
 Table styles and page colours are not read, so white text on a page whose background was
 set to a dark colour would be counted as hidden. That layout is rare in business documents.
@@ -18,6 +19,7 @@ set to a dark colour would be counted as hidden. That layout is rare in business
 
 from __future__ import annotations
 
+import colorsys
 import io
 import zipfile
 from typing import Any
@@ -28,6 +30,15 @@ from .zipguard import read_part
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 DOCUMENT = "word/document.xml"
 STYLES = "word/styles.xml"
+THEME = "word/theme/theme1.xml"
+SETTINGS = "word/settings.xml"
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+# What a theme colour name means unless the document maps it otherwise (w:clrSchemeMapping).
+THEME_SLOTS = {"background1": "lt1", "text1": "dk1", "background2": "lt2", "text2": "dk2",
+               "light1": "lt1", "dark1": "dk1", "light2": "lt2", "dark2": "dk2",
+               "hyperlink": "hlink", "followedHyperlink": "folHlink"}
+MAPPED = {"bg1": "background1", "t1": "text1", "bg2": "background2", "t2": "text2"}
+OFFICE_COLORS = {"lt1": "FFFFFF", "dk1": "000000"}
 OFF = ("0", "false", "off")
 MAX_STYLE_DEPTH = 10
 
@@ -51,20 +62,65 @@ def _size(rpr: Any) -> int | None:
     return int(value) if value and value.isdigit() else None
 
 
-def _color(rpr: Any) -> str | None:
+class _Theme:
+    """The document's theme colours: slot (`lt1`, `accent1`) to RRGGBB."""
+
+    def __init__(self, theme: Any | None, settings: Any | None):
+        self.colors = dict(OFFICE_COLORS)
+        self.slots = dict(THEME_SLOTS)
+        scheme = next(theme.iter(f"{A}clrScheme"), None) if theme is not None else None
+        for slot in scheme if scheme is not None else ():
+            for color in slot:
+                value = color.get("lastClr") or color.get("val") or ""
+                if isinstance(slot.tag, str) and len(value) == 6:
+                    self.colors[slot.tag.removeprefix(A)] = value
+        mapping = (next(settings.iter(f"{W}clrSchemeMapping"), None)
+                   if settings is not None else None)
+        for key, name in MAPPED.items():
+            target = mapping.get(f"{W}{key}") if mapping is not None else None
+            if target in THEME_SLOTS:
+                self.slots[name] = THEME_SLOTS[target]
+
+    def value(self, el: Any, value: str, theme: str) -> str | None:
+        """The colour in effect: the theme's (attribute `theme`, with its tint or shade) when
+        one is named, else the plain value."""
+        name = el.get(f"{W}{theme}Color" if theme == "theme" else f"{W}{theme}")
+        base = self.colors.get(self.slots.get(name or "", name or ""))
+        if base is None:
+            return el.get(f"{W}{value}")
+        try:
+            r, g, b = (int(base[i:i + 2], 16) / 255 for i in (0, 2, 4))
+            hue, light, sat = colorsys.rgb_to_hls(r, g, b)
+            shade, tint = el.get(f"{W}{theme}Shade"), el.get(f"{W}{theme}Tint")
+            if shade:
+                light *= int(shade, 16) / 255
+            if tint:
+                part = int(tint, 16) / 255
+                light = light * part + 1 - part
+            return "".join(f"{round(v * 255):02X}" for v in colorsys.hls_to_rgb(hue, light, sat))
+        except ValueError:
+            return el.get(f"{W}{value}")
+
+
+def _color(rpr: Any, theme: _Theme) -> str | None:
     color = rpr.find(f"{W}color") if rpr is not None else None
-    return color.get(f"{W}val") if color is not None else None
+    return theme.value(color, "val", "theme") if color is not None else None
 
 
-def _filled(ppr_or_rpr: Any) -> bool:
+def _filled(ppr_or_rpr: Any, theme: _Theme) -> bool:
     if ppr_or_rpr is None:
         return False
     shd = ppr_or_rpr.find(f"{W}shd")
-    fill = (shd.get(f"{W}fill") or "").lower() if shd is not None else ""
-    if fill and fill != "auto" and not hex_is_white(fill):
-        return True
+    if shd is not None:
+        solid = (shd.get(f"{W}val") or "").lower() == "solid"  # the pattern colour covers the fill
+        fill = (theme.value(shd, "color", "theme") if solid
+                else theme.value(shd, "fill", "themeFill")) or ""
+        if fill.lower() == "auto":
+            fill = "000000" if solid else ""
+        if fill and not hex_is_white(fill):
+            return True
     hl = ppr_or_rpr.find(f"{W}highlight")
-    return hl is not None and (hl.get(f"{W}val") or "none").lower() != "none"
+    return hl is not None and (hl.get(f"{W}val") or "none").lower() not in ("none", "white")
 
 
 class _Styles:
@@ -103,7 +159,7 @@ def _first(props: list[Any], get: Any) -> Any:
     return None
 
 
-def _reason(run: Any, styles: _Styles) -> str | None:
+def _reason(run: Any, styles: _Styles, theme: _Theme) -> str | None:
     rpr = run.find(f"{W}rPr")
     para = next((a for a in run.iterancestors() if a.tag == f"{W}p"), None)
     ppr = para.find(f"{W}pPr") if para is not None else None
@@ -118,10 +174,10 @@ def _reason(run: Any, styles: _Styles) -> str | None:
     size = _first(props, _size)
     if size is not None and 0 < size < 2:
         return "tiny"
-    if hex_is_white(_first(props, _color)):
+    if hex_is_white(_first(props, lambda p: _color(p, theme))):
         cell = next((a for a in run.iterancestors() if a.tag == f"{W}tc"), None)
         tcpr = cell.find(f"{W}tcPr") if cell is not None else None
-        if not (_filled(rpr) or _filled(ppr) or _filled(tcpr)):
+        if not any(_filled(p, theme) for p in (rpr, ppr, tcpr)):
             return "white"
     return None
 
@@ -136,12 +192,15 @@ def strip_hidden(path: str, mode: str) -> tuple[bytes | None, list[Hidden]]:
         if DOCUMENT not in names:
             return None, []
         doc = _parse(read_part(zf, DOCUMENT, ".docx"), DOCUMENT)
-        styles = _Styles(_parse(read_part(zf, STYLES, ".docx"), STYLES)
-                         if STYLES in names else None)
+
+        def part(name: str) -> Any | None:
+            return _parse(read_part(zf, name, ".docx"), name) if name in names else None
+
+        styles, theme = _Styles(part(STYLES)), _Theme(part(THEME), part(SETTINGS))
         reasons: list[str] = []
         doomed: list[Any] = []
         for run in doc.iter(f"{W}r"):
-            reason = _reason(run, styles)
+            reason = _reason(run, styles, theme)
             if reason is None:
                 continue
             chars = sum(len((t.text or "").strip()) for t in run.iter(f"{W}t"))
