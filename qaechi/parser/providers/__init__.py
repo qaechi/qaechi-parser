@@ -39,6 +39,9 @@ class UnknownProvider(ValueError):
 class Provider(Protocol):
     name: str
     role: str
+    # Whether the model reads the schema, field descriptions included. When it only limits the
+    # form of the answer, extraction writes the fields into the prompt.
+    shows_schema: bool
 
     def model(self) -> str:
         """Model ID sent to the provider."""

@@ -37,6 +37,7 @@ def chat_model(model: str | None = None) -> Any:
 
 class OpenAIProvider:
     name = "openai"
+    shows_schema = True
 
     def __init__(self, role: str = "extract") -> None:
         self.role = role

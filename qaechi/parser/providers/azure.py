@@ -37,6 +37,7 @@ def chat_model(deployment: str) -> Any:
 
 class AzureProvider:
     name = "azure"
+    shows_schema = True
 
     def __init__(self, role: str = "extract") -> None:
         self.role = role

@@ -106,6 +106,19 @@ def test_format_requires_every_key_so_quotes_are_written():
     assert {"type": "null"} in cited["properties"]["quote"]["anyOf"]
 
 
+def test_a_field_is_never_null_as_a_whole_only_its_value():
+    # Given the choice, a small model answered null for every field and skipped the document.
+    from qaechi.parser.pipeline.extract import output_model
+    from qaechi.parser.schemas import FieldSpec
+
+    schema = ollama.required_format(output_model([FieldSpec(name="fee", kind="integer")], True))
+    for name in ("fee", "total"):
+        (only,) = schema["properties"][name]["anyOf"]
+        assert "$ref" in only
+    fee = next(d for name, d in schema["$defs"].items() if name.startswith("Field_fee"))
+    assert {"type": "null"} in fee["properties"]["value"]["anyOf"]
+
+
 def test_the_grade_answer_is_held_to_yes_or_no():
     # Free text let a small model answer ":" here, read as "no", and extract again.
     from qaechi.parser.pipeline.grade import Verdict
@@ -191,3 +204,60 @@ def test_tokens_are_summed_over_retries_and_the_call_is_timed(server, monkeypatc
     ((call, provider, model, seconds, tokens_in, tokens_out),) = calls
     assert (call, provider, model) == ("chat", "ollama", "qwen3.8:27b")
     assert (tokens_in, tokens_out) == (17_000, 212) and seconds >= 0
+
+
+def _extract(fields, lines=False):
+    from qaechi.parser.pipeline.chunk import chunk_pages
+    from qaechi.parser.pipeline.extract import run_llm
+    from qaechi.parser.pipeline.load import Page
+
+    chunks = chunk_pages([Page(page_no=1, text="Notice: two months before the end.")],
+                         "lease", None)
+    return run_llm("doc", fields, lines, chunks)
+
+
+NOTICE = {"quote": "two months before the end", "page": 1, "confidence": 1, "value": "two months"}
+
+
+def test_the_model_reads_the_questions_after_the_document(server):
+    # `format` never reaches the model: it answered from the field name alone, often with null.
+    from qaechi.parser.schemas import FieldSpec
+
+    fake = server(FakeOllama([reply(json.dumps({"notice": NOTICE, "pets": None}))]))
+    out = _extract([FieldSpec(name="notice", description="How early to\n give notice"),
+                    FieldSpec(name="pets")])
+    assert out.fields["notice"].value == "two months"
+    asked = fake.chat_requests[0]["messages"][1]["content"].split("</document>\n\n")[1]
+    assert asked.startswith("Fields to extract:\n"
+                            "- notice (text): How early to give notice\n"
+                            "- pets (text)\n\n")
+    # Last, or a small model quotes the question instead of the document.
+    assert asked.endswith("The list of fields is not part of the document.")
+
+
+def test_line_items_and_the_total_are_asked_for_too(server):
+    fake = server(FakeOllama([reply('{"lines": [], "total": null}')]))
+    _extract([], lines=True)
+    asked = fake.chat_requests[0]["messages"][1]["content"].split("</document>")[1]
+    assert "- lines: " in asked and "- total: " in asked
+
+
+def test_only_ollama_needs_the_questions_in_the_prompt(monkeypatch):
+    # The others hand the schema, descriptions included, to the model.
+    shows = {}
+    for name in config.LLM_PROVIDERS:
+        monkeypatch.setenv("QAECHI_LLM_PROVIDER", name)
+        shows[name] = get().shows_schema
+    assert shows == {name: name != "ollama" for name in config.LLM_PROVIDERS}
+
+
+def test_a_provider_that_shows_the_schema_gets_the_document_alone(monkeypatch):
+    from qaechi.parser.pipeline.extract import output_model
+    from qaechi.parser.schemas import FieldSpec
+
+    fields, sent = [FieldSpec(name="notice", description="How early")], []
+    monkeypatch.setenv("QAECHI_LLM_PROVIDER", "openai")
+    monkeypatch.setattr(llm, "structured", lambda schema, system, user: (
+        sent.append(user), output_model(fields, False)())[1])
+    _extract(fields)
+    assert sent[0].endswith("</document>")
