@@ -12,7 +12,8 @@ fits the input (`num_ctx`), and an answer whose prompt still filled the whole co
 treated as cut and retried with a larger one, or failed. It is never saved as a result.
 
 Structured output uses Ollama's `format` with the Pydantic JSON schema, then the same
-Pydantic model checks the answer. Needs only `httpx`.
+Pydantic model checks the answer. Ollama does not show that schema to the model, so the
+fields and their descriptions also go into the prompt (`shows_schema`). Needs only `httpx`.
 """
 
 from __future__ import annotations
@@ -149,9 +150,15 @@ def required_format(schema: type[BaseModel]) -> dict[str, Any]:
     must: with `quote` optional it left the quote out of every value, so nothing could be
     checked against the source. Required here means the key is written; null is still
     allowed where the type allows it, and the answer is validated by the Pydantic model.
+
+    A whole field is never null, only the value inside it: a small model asked for several
+    fields otherwise wrote null for each one without looking in the document.
     """
     def walk(node: Any) -> None:
         if isinstance(node, dict):
+            options = node.get("anyOf")
+            if isinstance(options, list) and any("$ref" in option for option in options):
+                node["anyOf"] = [o for o in options if o != {"type": "null"}]
             if node.get("type") == "object" and isinstance(node.get("properties"), dict):
                 node["required"] = list(node["properties"])
             for value in node.values():
@@ -178,6 +185,7 @@ def _think(info: ModelInfo) -> bool | str | None:
 
 class OllamaProvider:
     name = "ollama"
+    shows_schema = False  # `format` limits the answer; the model never reads it
 
     def __init__(self, role: str = "extract") -> None:
         self.role = role

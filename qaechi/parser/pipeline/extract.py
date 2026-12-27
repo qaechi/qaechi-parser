@@ -21,7 +21,7 @@ from ..registry import ParseInput, ParseOutput, ParserSpec
 from ..schemas import FieldKind, FieldSpec, FieldValue, LineItem, Provenance
 from .chunk import Chunk
 from .masking import PROMPT_RULE, Masking
-from .prompts import EXTRACT_SYSTEM_PROMPT, fence
+from .prompts import EXTRACT_SYSTEM_PROMPT, QUOTE_RULE, fence
 from .verbatim import find_chunk, iso_date
 
 _TYPES: dict[FieldKind, type] = {"text": str, "integer": int, "number": float, "date": str}
@@ -59,6 +59,16 @@ def output_model(fields: list[FieldSpec], lines: bool) -> type[BaseModel]:
     return create_model("Extracted", **defs)
 
 
+def field_list(fields: list[FieldSpec], lines: bool) -> str:
+    """The request in words, for a model that does not read the output schema."""
+    rows = [f"- {f.name} ({f.kind})" + (f": {' '.join(f.description.split())}"
+                                        if f.description.strip() else "") for f in fields]
+    if lines:
+        rows += ["- lines: every line item, with its label and amount",
+                 "- total: the document total, with its label and amount"]
+    return "Fields to extract:\n" + "\n".join(rows) + "\n\n" + QUOTE_RULE
+
+
 def _number(value: float | None) -> int | float | None:
     # Keep integers as integers so amounts do not come back as 1000.0.
     if value is None:
@@ -91,7 +101,11 @@ def run_llm(document_id: str, fields: list[FieldSpec], lines: bool,
     context = "\n\n".join(c.content for c in sent)
     llm.check_input_chars(context, "extract")
     prompt = EXTRACT_SYSTEM_PROMPT + (PROMPT_RULE if masking else "")
-    data = llm.structured(output_model(fields, lines), prompt, fence(context))
+    user = fence(context)
+    if not getattr(llm.provider(), "shows_schema", True):
+        # After the document: asked before it, a small model left every value empty.
+        user += "\n\n" + field_list(fields, lines)
+    data = llm.structured(output_model(fields, lines), prompt, user)
     notes = masking.restore(data, [f.name for f in fields], lines) if masking else []
     out = to_output(document_id, fields, lines, data, chunks)
     out.notes.extend(notes)

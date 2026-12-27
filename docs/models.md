@@ -50,7 +50,7 @@ your provider's requests and tokens per minute, see [Caching and rate limits](ca
 
 What qaechi-parser asks of the model:
 
-- **Tool calling.** With `openai` and `azure`, extraction and grading use structured output through function calling, so the model must support tools. `ollama` and `anthropic` ask for a JSON schema instead.
+- **Tool calling.** With `openai` and `azure`, extraction and grading use structured output through function calling, so the model must support tools. `ollama` and `anthropic` ask for a JSON schema instead. Ollama does not show that schema to the model, so with `ollama` the field names and descriptions are also written after the document.
 - **`temperature=0`.** Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID. Claude is sent no temperature: current Claude models refuse sampling settings.
 - **A long enough context.** Without retrieval, the whole document goes in one request.
 
@@ -261,17 +261,25 @@ silently wrong numbers.
 
 ## Measured: small local models on a CPU { #measured }
 
-Measured on 2026-12-13 on a Windows laptop with an Intel Core Ultra 5 125H, 32 GB of memory and
-no GPU in use (Ollama 0.40.21), with 24 synthetic Korean documents: 8 contracts, 8 quotations and
+Measured on 2026-12-28 on a Windows laptop with an Intel Core Ultra 5 125H, 32 GB of memory and
+no GPU in use (Ollama 0.40.26), with 24 synthetic Korean documents: 8 contracts, 8 quotations and
 8 tender notices, 18 PDF and 6 HWPX, 131 fields with an answer. One run per model, temperature 0.
 
-| Model | Matches (of 131) | Empty | Wrong | Values with a quote | Time per document |
+| Model | Matches (of 131) | Empty | Wrong | Quotes found in the source | Time per document |
 |---|---:|---:|---:|---:|---:|
-| `gemma4:e2b` | 104 (79%) | 12 | 17 | 121 / 121 | 40 s |
-| `gemma4:e4b` | 123 (94%) | 2 | 7 | 130 / 130 | 85 s |
+| `gemma4:e2b` | 129 (98%) | 0 | 3 | 132 / 132 | 44 s |
+| `gemma4:e4b` | 131 (100%) | 0 | 1 | 130 / 132 | 78 s |
 
 - `gemma4:e4b` is the better default on CPU. `gemma4:e2b` is about twice as fast; check the
   values that carry a note.
+- Wrong counts include a value for a field the document does not have. One quotation states no VAT,
+  and both models filled it in: `gemma4:e4b` subtracted two amounts, and that quote is reported in
+  `quoteCheck.notInSource`; `gemma4:e2b` returned the total, which is in the source, so no check
+  marks it.
+- These documents are short and ask for one plain value per field. Where a later clause overrides an
+  earlier one, `gemma4:e4b` got 6 of 8 values right in a separate test with 3 documents.
+- Up to 2.16.4, Ollama models did not see the field descriptions. The same documents matched 79% and
+  94% on 2026-12-13.
 - Small models skip keys they are not required to write. The format sent to Ollama therefore
   requires every key (a value can still be `null`). With `quote` optional, as in 2.12.0, the
   same models returned no quote at all and matched 34% and 46%.
