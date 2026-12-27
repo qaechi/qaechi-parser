@@ -1763,7 +1763,7 @@ without sending a prompt, says what to fix, and exits with code 2 when something
 your provider's requests and tokens per minute, see <a href="../caching-and-rate-limits/">Caching and rate limits</a>.</p>
 <p>What qaechi-parser asks of the model:</p>
 <ul>
-<li><strong>Tool calling.</strong> With <code>openai</code> and <code>azure</code>, extraction and grading use structured output through function calling, so the model must support tools. <code>ollama</code> and <code>anthropic</code> ask for a JSON schema instead.</li>
+<li><strong>Tool calling.</strong> With <code>openai</code> and <code>azure</code>, extraction and grading use structured output through function calling, so the model must support tools. <code>ollama</code> and <code>anthropic</code> ask for a JSON schema instead. Ollama does not show that schema to the model, so with <code>ollama</code> the field names and descriptions are also written after the document.</li>
 <li><strong><code>temperature=0</code>.</strong> Extraction should be repeatable. If a provider rejects the parameter, open an issue with the model ID. Claude is sent no temperature: current Claude models refuse sampling settings.</li>
 <li><strong>A long enough context.</strong> Without retrieval, the whole document goes in one request.</li>
 </ul>
@@ -2162,8 +2162,8 @@ silently wrong numbers.</p>
 </tbody>
 </table>
 <h2 id="measured">Measured: small local models on a CPU<a class="headerlink" href="#measured" title="Permanent link">&para;</a></h2>
-<p>Measured on 2026-12-13 on a Windows laptop with an Intel Core Ultra 5 125H, 32 GB of memory and
-no GPU in use (Ollama 0.40.21), with 24 synthetic Korean documents: 8 contracts, 8 quotations and
+<p>Measured on 2026-12-28 on a Windows laptop with an Intel Core Ultra 5 125H, 32 GB of memory and
+no GPU in use (Ollama 0.40.26), with 24 synthetic Korean documents: 8 contracts, 8 quotations and
 8 tender notices, 18 PDF and 6 HWPX, 131 fields with an answer. One run per model, temperature 0.</p>
 <table>
 <thead>
@@ -2172,32 +2172,40 @@ no GPU in use (Ollama 0.40.21), with 24 synthetic Korean documents: 8 contracts,
 <th style="text-align: right;">Matches (of 131)</th>
 <th style="text-align: right;">Empty</th>
 <th style="text-align: right;">Wrong</th>
-<th style="text-align: right;">Values with a quote</th>
+<th style="text-align: right;">Quotes found in the source</th>
 <th style="text-align: right;">Time per document</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>gemma4:e2b</code></td>
-<td style="text-align: right;">104 (79%)</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">17</td>
-<td style="text-align: right;">121 / 121</td>
-<td style="text-align: right;">40 s</td>
+<td style="text-align: right;">129 (98%)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">132 / 132</td>
+<td style="text-align: right;">44 s</td>
 </tr>
 <tr>
 <td><code>gemma4:e4b</code></td>
-<td style="text-align: right;">123 (94%)</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">130 / 130</td>
-<td style="text-align: right;">85 s</td>
+<td style="text-align: right;">131 (100%)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">130 / 132</td>
+<td style="text-align: right;">78 s</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li><code>gemma4:e4b</code> is the better default on CPU. <code>gemma4:e2b</code> is about twice as fast; check the
   values that carry a note.</li>
+<li>Wrong counts include a value for a field the document does not have. One quotation states no VAT,
+  and both models filled it in: <code>gemma4:e4b</code> subtracted two amounts, and that quote is reported in
+  <code>quoteCheck.notInSource</code>; <code>gemma4:e2b</code> returned the total, which is in the source, so no check
+  marks it.</li>
+<li>These documents are short and ask for one plain value per field. Where a later clause overrides an
+  earlier one, <code>gemma4:e4b</code> got 6 of 8 values right in a separate test with 3 documents.</li>
+<li>Up to 2.16.4, Ollama models did not see the field descriptions. The same documents matched 79% and
+  94% on 2026-12-13.</li>
 <li>Small models skip keys they are not required to write. The format sent to Ollama therefore
   requires every key (a value can still be <code>null</code>). With <code>quote</code> optional, as in 2.12.0, the
   same models returned no quote at all and matched 34% and 46%.</li>
