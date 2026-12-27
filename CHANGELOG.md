@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.16.5](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.16.4...qaechi-parser-v2.16.5) (2026-12-27)
+
+
+### Bug Fixes
+
+* show the requested fields to Ollama models ([#99](https://github.com/qaechi/qaechi-parser/issues/99)) ([9b249fd](https://github.com/qaechi/qaechi-parser/commit/9b249fd4c36c3f1ca6c0f69c501153a7d51b2753))
+
 ## [2.16.4](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.16.3...qaechi-parser-v2.16.4) (2026-12-21)
 
 
