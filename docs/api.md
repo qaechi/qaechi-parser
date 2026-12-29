@@ -784,7 +784,7 @@ The grader is also a model, so treat it as a signal. Base hard decisions on `stu
 |---|---|---|---|---|
 | `name` | string | | yes | Letters, digits and `_`, starting with a letter or `_`, up to 64 characters |
 | `kind` | `text` \| `integer` \| `number` \| `date` | `text` | no | Value type. `integer` and `number` turn `1,200` into `1200` and `(5000)` into `-5000` |
-| `description` | string | `""` | no | Hint for the model, up to 500 characters |
+| `description` | string | `""` | no | The question the value answers, such as `How long before the end must the tenant give notice?`. The model reads it together with `name`, so write it when the name alone is not clear. Up to 500 characters |
 | `sensitive` | boolean | `false` | no | Cover ID numbers in the value and its quote before the result is stored, and the same numbers in other quotes, line labels and notes. Needs the `security` extra; without it the job fails with `invalid_request` |
 
 ### JobRequest

@@ -105,6 +105,7 @@ def _report(response: Any) -> None:
 
 class AnthropicProvider:
     name = "anthropic"
+    shows_schema = True
 
     def __init__(self, role: str = "extract") -> None:
         self.role = role
