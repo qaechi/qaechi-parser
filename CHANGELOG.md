@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.16.6](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.16.5...qaechi-parser-v2.16.6) (2026-12-30)
+
+
+### Bug Fixes
+
+* give the evidence checks public names for qaechi-eval ([#101](https://github.com/qaechi/qaechi-parser/issues/101)) ([c470ccb](https://github.com/qaechi/qaechi-parser/commit/c470ccb1a36e15bf5cd11e59b11d2f7d71c19683))
+
 ## [2.16.5](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.16.4...qaechi-parser-v2.16.5) (2026-12-27)
 
 
