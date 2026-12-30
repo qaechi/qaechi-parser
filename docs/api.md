@@ -169,6 +169,27 @@ print(error_code(FileNotFoundError("a.pdf")))           # internal
 #     code = error_code(exc)
 ```
 
+### Evidence checks {#evidence}
+
+`qaechi.parser.evidence` holds the checks behind a result, for programs that look at results
+afterwards. A stored result has quotes, not the document, so these read the document again.
+
+| Function | Returns | Description |
+|---|---|---|
+| `read_pages(path)` | `list[Page]` | The pages extraction would read, with the same settings (`page_no`, `text`) |
+| `quote_in_source(quote, pages)` | `bool` | Is the quote on one of the pages |
+| `value_in_quote(value, quote, kind)` | `bool | None` | Is the value what its quote says. `None` when the quote cannot tell |
+| `fence(text)` | `str` | Wraps document text for a prompt, so that it reads as data |
+| `ask_model(schema, system, user)` | `schema` | One call to the [grade model](#model), with the rate limit, the input limit and ID number masking |
+
+```python
+from qaechi.parser.evidence import quote_in_source, read_pages, value_in_quote
+
+pages = read_pages("quote.pdf")
+quote_in_source("합계 1,320,000원", pages)                    # True when the page has it
+value_in_quote(1320000, "합계 1,320,000원", "integer")        # True
+```
+
 ### Parser plugins
 
 A parser reads one fixed layout directly and never calls a model. Its values get
