@@ -60,7 +60,8 @@ ocr = [
   "pytesseract>=0.3.13,<1",
 ]
 # Opt-in PDF engine. PyMuPDF and pymupdf4llm are AGPL-3.0 (or an Artifex commercial
-# license), so they are kept out of `parse` and `all`. See NOTICE.
+# license), so they are kept out of `parse` and `all`. See the license note in README.md.
+# Keep these license names out of NOTICE: scanners read it as this package's own license.
 pymupdf = [
   "pymupdf>=1.24,<3",
   "pymupdf4llm>=0.0.17",
