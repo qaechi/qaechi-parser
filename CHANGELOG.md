@@ -3,6 +3,13 @@
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/)
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2.16.7](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.16.6...qaechi-parser-v2.16.7) (2027-01-01)
+
+
+### Bug Fixes
+
+* keep optional dependency licenses out of NOTICE ([#103](https://github.com/qaechi/qaechi-parser/issues/103)) ([cf75e51](https://github.com/qaechi/qaechi-parser/commit/cf75e51c5aa7899c68fc299437f9f2646029dd2a))
+
 ## [2.16.6](https://github.com/qaechi/qaechi-parser/compare/qaechi-parser-v2.16.5...qaechi-parser-v2.16.6) (2026-12-30)
 
 
