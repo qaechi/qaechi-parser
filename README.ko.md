@@ -265,4 +265,4 @@ qaechi 이름, 로고, 까치는 Apache-2.0에 포함되지 않습니다. [브�
 **선택 의존성 라이선스.** extra 는 MIT/BSD/ISC/Apache 계열 패키지를 설치하며, 예외는 둘입니다.
 `postgres` 의 psycopg 는 LGPL-3.0 이고, `pymupdf` extra(PyMuPDF, pymupdf4llm)는 **AGPL-3.0** 또는 Artifex 상용 라이선스이므로 조건이 맞을 때만
 설치하세요. 두 엔진이 모두 있으면 `auto` 가 기존 출력 유지를 위해 pymupdf 를 고르므로,
-AGPL 코드를 프로세스에서 빼려면 `QAECHI_PDF_ENGINE=pdfplumber` 로 지정합니다. 자세한 내용은 [NOTICE](NOTICE).
+AGPL 코드를 프로세스에서 빼려면 `QAECHI_PDF_ENGINE=pdfplumber` 로 지정합니다.

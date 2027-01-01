@@ -492,4 +492,5 @@ The qaechi name, logo and magpie are not covered by Apache-2.0. See the
 
 Every file carries an SPDX license tag and the repository follows the
 [REUSE](https://reuse.software/) specification (`reuse lint` runs in CI). Optional
-dependencies keep their own licenses; see [NOTICE](https://github.com/qaechi/qaechi-parser/blob/main/NOTICE).
+dependencies keep their own licenses; see the license note in
+[Install options](#install-options).
